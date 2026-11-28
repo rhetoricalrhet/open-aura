@@ -1,0 +1,464 @@
+<title>Aura Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an instrument. Visual field (what you see) beside a flattened map of visual cortex (where the wave is), one shared timeline, controls below, then the science behind every modelling choice. */
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --ink:#151a2d; --muted:#5b6482; --line:#dde1ec;
+  --accent:#3c4fd6; --accent-soft:#e7eafc; --spark:#c97a0c; --spark-soft:#fbf0dc; --warn:#b8382a;
+  --cortex:#e9e3f3; --cortex-line:#b9b0cf;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Helvetica Neue",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c0f1d; --surface:#141a2e; --ink:#e8ebf7; --muted:#9aa3c2; --line:#272e4c;
+  --accent:#8e9cff; --accent-soft:#1f2650; --spark:#f3b34c; --spark-soft:#3a2c12; --warn:#ff8270;
+  --cortex:#231f36; --cortex-line:#4a4266; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c0f1d; --surface:#141a2e; --ink:#e8ebf7; --muted:#9aa3c2; --line:#272e4c;
+  --accent:#8e9cff; --accent-soft:#1f2650; --spark:#f3b34c; --spark-soft:#3a2c12; --warn:#ff8270;
+  --cortex:#231f36; --cortex-line:#4a4266; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:76rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.15;text-wrap:balance}
+header.top{padding-block:1.6rem 1rem}
+header.top h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;letter-spacing:-.02em}
+header.top p{margin:.4rem 0 0;color:var(--muted);max-width:52rem}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.app{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.8rem;min-width:0}
+.panel h2{font-size:1rem;font-weight:600;display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;margin-bottom:.5rem}
+.panel h2 span{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-weight:400}
+#field{width:100%;aspect-ratio:16/10;display:block;border-radius:10px;background:#121218}
+#brain{width:100%;aspect-ratio:4/3;display:block;border-radius:10px}
+
+.stage{margin-top:.7rem;min-height:3.2em;font-size:.98rem}
+.stage b{font-family:var(--f-display)}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.7rem}
+.ro{background:var(--bg);border-radius:8px;padding:.5rem .6rem}
+.ro b{display:block;font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ro span{font-size:.75rem;color:var(--muted)}
+
+.timeline{margin-top:1rem}
+.tl-row{display:flex;gap:.7rem;align-items:center}
+.play{font:inherit;font-weight:700;border:0;border-radius:999px;width:2.8rem;height:2.8rem;flex:none;background:var(--accent);color:var(--surface);cursor:pointer;font-size:1rem}
+.play:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);padding-left:3.5rem;padding-right:4.9rem;margin-top:.1rem}
+.time{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;min-width:4.2rem;text-align:right}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.9rem 1.2rem;margin-top:1rem}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-bottom:.3rem}
+.ctl label output{font-family:var(--f-mono);font-weight:400;color:var(--muted)}
+.ctl small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:.2rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:.85rem;padding:.4rem .5rem;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--spark);outline-offset:-2px}
+.btn{font:inherit;font-size:.85rem;font-weight:600;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--accent)}
+.panel h2{flex-wrap:wrap}
+@media (max-width:640px){
+  #field{aspect-ratio:4/3}
+  #brain{aspect-ratio:5/4}
+  .panel{padding:.6rem;border-radius:12px}
+  header.top{padding-block:1.1rem .7rem}
+  .readouts{gap:.35rem}
+  .ro{padding:.4rem .45rem}
+  .ro b{font-size:.92rem}
+  .ro span{font-size:.7rem;line-height:1.25;display:block}
+  .seg button{padding:.55rem .3rem;font-size:.82rem}
+  input[type=range]{height:2rem}
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .ticks{padding-left:3.4rem;padding-right:3.6rem}
+  .play{width:2.6rem;height:2.6rem}
+}
+.safety{font-size:.8rem;color:var(--muted);margin-top:.8rem;border-left:3px solid var(--spark);padding-left:.7rem}
+
+.notes{max-width:48rem;padding-block:2.5rem 3rem}
+.notes h2{font-size:1.6rem;font-weight:800;margin-bottom:.4rem}
+.notes h3{font-size:1.08rem;margin-top:1.4rem}
+.notes p{margin:.5rem 0}
+.notes .mono{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);padding:.05em .35em;border-radius:4px}
+.notes ul{padding-left:1.2rem}
+.sources{font-size:.85rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Simulation built from cortex maps and published aura drawings</span>
+    <h1>Aura Simulator</h1>
+    <p>Left: what a typical visual aura looks like, centred on where you're looking. Right: the electrical wave on a flattened map of your visual cortex that causes it. Press play, or drag the timeline. The wave moves at a steady speed in the brain, and the brain's map turns that steady speed into the growing, speeding-up arc you see.</p>
+  </header>
+
+  <div class="app">
+    <div class="panel">
+      <h2>What you see <span id="fieldLabel">right half of vision · eyes fixed on the cross</span></h2>
+      <canvas id="field" aria-label="Simulated visual field showing a migraine aura"></canvas>
+      <div class="timeline">
+        <div class="tl-row">
+          <button class="play" id="play" aria-label="Play">▶</button>
+          <input type="range" id="time" min="0" max="30" step="0.01" value="0" aria-label="Minutes since aura onset">
+          <span class="time" id="clock">0:00</span>
+        </div>
+        <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 min</span></div>
+      </div>
+      <p class="stage" id="stage"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Where the wave is <span id="brainLabel">left visual cortex (V1), flattened</span></h2>
+      <canvas id="brain" aria-label="Flattened map of primary visual cortex with the spreading depression wave"></canvas>
+      <div class="readouts">
+        <div class="ro"><b id="roDist">0 mm</b><span>wave has travelled</span></div>
+        <div class="ro"><b id="roEcc">–</b><span>leading edge from centre of gaze</span></div>
+        <div class="ro"><b id="roZig">–</b><span>zigzag size at leading edge</span></div>
+      </div>
+      <p class="safety">Real auras flicker rapidly. The shimmer here is slowed down on purpose, because fast flashing light can trigger migraine. With reduced motion turned on in your system settings, the shimmer stops.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1rem">
+    <h2>Tune it to your aura <span>defaults = textbook typical aura</span></h2>
+    <div class="controls">
+      <div class="ctl"><span class="lab">Side of vision</span>
+        <div class="seg" data-key="side"><button data-v="-1" aria-pressed="false">Left</button><button data-v="1" aria-pressed="true">Right</button></div>
+        <small>An aura stays on one side of the vertical midline. Right side = wave in the left brain.</small></div>
+      <div class="ctl"><span class="lab">Background</span>
+        <div class="seg" data-key="scene"><button data-v="dark" aria-pressed="true">Eyes closed</button><button data-v="text" aria-pressed="false">Reading</button><button data-v="room" aria-pressed="false">Room</button></div>
+        <small>Reading shows why the first sign is often missing parts of words.</small></div>
+      <div class="ctl"><span class="lab">Shimmer colour</span>
+        <div class="seg" data-key="colored"><button data-v="0" aria-pressed="true">Silver / white</button><button data-v="1" aria-pressed="false">Coloured</button></div>
+        <small>People report both. Coloured fringes appear in many historical drawings.</small></div>
+      <div class="ctl"><label for="fov">Field of view <output id="fovOut">±40°</output></label>
+        <input type="range" id="fov" min="12" max="70" step="1" value="40">
+        <small>Zoom in to watch the first minutes near the centre of gaze.</small></div>
+      <div class="ctl"><label for="e0">Starting point: distance from centre <output id="e0Out">2.5°</output></label>
+        <input type="range" id="e0" min="0.5" max="12" step="0.5" value="2.5">
+        <small>Most auras start within a few degrees of where you're looking.</small></div>
+      <div class="ctl"><label for="th0">Starting point: above or below <output id="th0Out">15° above</output></label>
+        <input type="range" id="th0" min="-70" max="70" step="5" value="15"></div>
+      <div class="ctl"><label for="spd">Wave speed in cortex <output id="spdOut">3.0 mm/min</output></label>
+        <input type="range" id="spd" min="2" max="5" step="0.5" value="3">
+        <small>Measured range is about 2–5 mm/min. Slower means a longer aura.</small></div>
+      <div class="ctl"><span class="lab">Play speed</span>
+        <div class="seg" data-key="rate"><button data-v="30" aria-pressed="false">30×</button><button data-v="60" aria-pressed="true">60×</button><button data-v="120" aria-pressed="false">120×</button></div>
+        <small>60× plays 30 real minutes in 30 seconds.</small></div>
+      <div class="ctl"><span class="lab">Overlays</span>
+        <div class="seg" data-key="grid"><button data-v="1" aria-pressed="true">Degree rings on</button><button data-v="0" aria-pressed="false">Off</button></div>
+        <div style="margin-top:.5rem"><button class="btn" id="reset">Reset to textbook aura</button></div></div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>How this is built, and why it's accurate</h2>
+    <p>Every shape and timing comes from a measurement, not an artistic choice. These are the five ingredients.</p>
+
+    <h3>1. The wave moves at constant speed through cortex</h3>
+    <p>Cortical spreading depression travels at about 2–5 mm per minute. Lashley estimated ~3 mm/min from his own aura drawings in 1941. fMRI measured 3.5 ± 1.1 mm/min (Hadjikhani et al., 2001). A 2025 electrode recording during an aura found ~3 mm/min (McLeod et al.). The simulation advances the wave front by exactly the speed you set, in millimetres of cortex.</p>
+
+    <h3>2. The brain's map between cortex and vision</h3>
+    <p>Visual cortex is a distorted map of what you see. The centre of vision gets huge amounts of cortex; the edges get very little. This is modelled with Schwartz's complex-logarithm map, <span class="mono">w = k · log(z + a)</span>, using the human values measured by Horton &amp; Hoyt (1991): <span class="mono">k = 17.3 mm</span>, <span class="mono">a = 0.75°</span>. In plain terms, near the centre 1° of vision takes about 6–20 mm of cortex, while at 40° out it takes less than half a millimetre. That's why a steadily moving wave makes the arc start tiny and slow, then sweep outward faster and faster.</p>
+
+    <h3>3. One side only</h3>
+    <p>Each half of visual cortex maps the opposite half of vision, and the wave can't jump between hemispheres. So the arc is cut off at the vertical midline, just as real auras are. The simulation doesn't force this: it falls out of the map, because points past the midline don't exist on that side's cortex.</p>
+
+    <h3>4. The zigzags</h3>
+    <p>Each zig is drawn at a fixed size <em>in cortex</em> (about 2.2 mm, roughly one "hypercolumn", the patch of V1 that covers every line angle at one spot). In what you see, that fixed brain size becomes tiny zigzags near the centre and large ones near the edge, which matches drawings by Airy (1870), Lashley (1941) and Richards (1971). The angle between zig segments is set to about 60°. Because the log map preserves angles locally, that angle stays the same everywhere in the arc, as people describe. The idea that zigzags come from V1's angle-tuned neurons is the leading hypothesis, not a proven fact.</p>
+
+    <h3>5. A wave segment, a blind zone, and recovery</h3>
+    <p>The wave isn't drawn as a full expanding circle. Real auras are C-shaped and don't engulf the whole half of vision, which Dahlem and colleagues model as a <em>travelling wave segment</em>: a front of limited width. Here the front spans ±70° around its direction of travel. Behind the front, cortex is silent for a few minutes (the blind patch, drawn as smudged loss of detail rather than black, because the brain tends to fill gaps in), then recovers over several more minutes. So vision clears from the centre outward while the arc is still moving at the edge.</p>
+
+    <h3>What this can't show</h3>
+    <ul>
+      <li>Real V1 is folded inside the calcarine fissure and varies in size between people by up to about 2–3 times. The map here is an average, flattened.</li>
+      <li>Not every aura is typical. Some start in the periphery and move inward, some are blind spots without zigzags, and some are heat-haze distortions. The controls cover the common range.</li>
+      <li>The rate of flicker, colours and exact zig size vary between people and between attacks.</li>
+      <li>The room and reading scenes aren't drawn to true scale. Text is sized at 0.9° per letter so it stays legible; real print is smaller, so a real early scotoma blocks more letters than shown.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul class="sources">
+      <li>Schwartz EL. Spatial mapping in the primate sensory projection: analytic structure and relevance to perception. Biol Cybern, 1977.</li>
+      <li>Horton JC, Hoyt WF. The representation of the visual field in human striate cortex: a revision of the classic Holmes map. Arch Ophthalmol, 1991.</li>
+      <li>Lashley KS. Patterns of cerebral integration indicated by the scotomas of migraine. Arch Neurol Psychiatry, 1941.</li>
+      <li>Richards W. The fortification illusions of migraines. Scientific American, 1971.</li>
+      <li>Airy H. On a distinct form of transient hemiopsia. Phil Trans R Soc Lond, 1870.</li>
+      <li>Hadjikhani N et al. Mechanisms of migraine aura revealed by functional MRI in human visual cortex. PNAS, 2001.</li>
+      <li>Dahlem MA, Hadjikhani N. Migraine aura: retracting particle-like waves in weakly susceptible cortex. PLoS One, 2009.</li>
+      <li>McLeod et al. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
+    </ul>
+    <p class="sources">For learning only. A first aura, sudden onset, weakness, or loss of vision in one eye needs urgent medical care.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+const K=17.3, A=0.75, PHI=70*Math.PI/180, LAMBDA=2.2, HZ=0.43*LAMBDA;
+const DEF={t:0,playing:false,rate:60,side:1,scene:'dark',colored:0,fov:40,E0:2.5,th0:15,v:3,grid:1};
+const st=Object.assign({},DEF);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+function f2c(x,y){const u=x+A;return [K*Math.log(Math.hypot(u,y)),K*Math.atan2(y,u)]}
+function c2f(wr,wi){const e=Math.exp(wr/K),a=wi/K;return [e*Math.cos(a)-A,e*Math.sin(a)]}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+
+/* ---------- canvases ---------- */
+const fc=$('field'), fx=fc.getContext('2d');
+const scene=document.createElement('canvas'), deg=document.createElement('canvas'), tmp=document.createElement('canvas'), mask=document.createElement('canvas');
+const bc=$('brain'), bx=bc.getContext('2d');
+let W=0,H=0,dpr=1,ppd=1,cxp=0,cyp=0,MW=160,MH=100,maskData=null,BW=0,BH=0;
+
+function layout(){
+  dpr=Math.min(devicePixelRatio||1,2);
+  W=Math.max(2,Math.round(fc.clientWidth*dpr)); H=Math.max(2,Math.round(fc.clientHeight*dpr));
+  [fc,scene,deg,tmp].forEach(c=>{c.width=W;c.height=H});
+  MH=Math.max(10,Math.round(MW*H/W)); mask.width=MW; mask.height=MH;
+  maskData=mask.getContext('2d').createImageData(MW,MH);
+  BW=Math.max(2,Math.round(bc.clientWidth*dpr)); BH=Math.max(2,Math.round(bc.clientHeight*dpr)); bc.width=BW; bc.height=BH;
+  drawScene();
+}
+
+/* ---------- background scenes ---------- */
+const PASSAGE="The first sign was small. Halfway through a sentence, a few letters just to the side of the word I was reading went missing, as if someone had rubbed them out. I looked straight at the gap and it moved with my eyes. A minute later the gap had a bright, flickering edge, and the edge began to curve and grow, drifting outward like a ripple on a pond. Inside it the page was smudged and hard to see. I closed my eyes and the shimmering arc was still there, so I knew it was not in the room but in my head. Over the next twenty minutes it slid toward the edge of my vision, the zigzags getting bigger as it went, until it broke apart and faded, and the words in the middle came back one by one. ";
+function drawScene(){
+  // On narrow screens the aura only ever uses one half, so move the fixation cross toward the opposite edge and give the aura side the full width.
+  const narrow=fc.clientWidth<640;
+  cxp=narrow?(st.side>0?W*0.1:W*0.9):W/2; cyp=H/2;
+  ppd=(st.side>0?W-cxp:cxp)/st.fov;
+  const s=scene.getContext('2d'); s.setTransform(1,0,0,1,0,0); s.filter='none';
+  let wash;
+  if(st.scene==='dark'){
+    s.fillStyle='#121218'; s.fillRect(0,0,W,H);
+    let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+    for(let i=0;i<W*H/900;i++){s.fillStyle='rgba(180,180,210,'+(rnd()*0.05)+')';s.fillRect(rnd()*W,rnd()*H,dpr,dpr)}
+    wash='rgba(70,72,90,0.35)';
+  }else if(st.scene==='text'){
+    s.fillStyle='#f1f1ec'; s.fillRect(0,0,W,H);
+    const fs=Math.max(9*dpr,0.9*ppd), lh=fs*1.55, m=W*0.05;
+    s.font=fs+'px Georgia, "Times New Roman", serif'; s.fillStyle='#262626'; s.textBaseline='alphabetic';
+    const words=PASSAGE.split(' ').filter(Boolean); let wi=0, y=m*0.6+fs;
+    while(y<H-m*0.3){let line='';
+      while(true){const w=words[wi%words.length];const test=line?line+' '+w:w;if(s.measureText(test).width>W-2*m&&line)break;line=test;wi++;}
+      s.fillText(line,m,y); y+=lh;}
+    wash='rgba(214,214,206,0.62)';
+  }else{
+    const g=s.createLinearGradient(0,0,0,H); g.addColorStop(0,'#cfd3d8'); g.addColorStop(.68,'#bcc0c6'); g.addColorStop(.68,'#8a6e55'); g.addColorStop(1,'#6e5642');
+    s.fillStyle=g; s.fillRect(0,0,W,H);
+    // window
+    const wx=W*.58,wy=H*.12,ww=W*.3,wh=H*.42; const sky=s.createLinearGradient(0,wy,0,wy+wh); sky.addColorStop(0,'#7fb3e6'); sky.addColorStop(1,'#d6ecff');
+    s.fillStyle=sky; s.fillRect(wx,wy,ww,wh); s.fillStyle='#55a05a'; s.beginPath(); s.ellipse(wx+ww*.3,wy+wh,ww*.35,wh*.3,0,Math.PI,0); s.fill(); s.beginPath(); s.ellipse(wx+ww*.8,wy+wh,ww*.3,wh*.22,0,Math.PI,0); s.fill();
+    s.strokeStyle='#f6f6f6'; s.lineWidth=W*.008; s.strokeRect(wx,wy,ww,wh); s.beginPath(); s.moveTo(wx+ww/2,wy); s.lineTo(wx+ww/2,wy+wh); s.moveTo(wx,wy+wh/2); s.lineTo(wx+ww,wy+wh/2); s.stroke();
+    // picture
+    s.fillStyle='#3d4a6b'; s.fillRect(W*.12,H*.16,W*.16,H*.2); s.fillStyle='#e0a84a'; s.beginPath(); s.arc(W*.2,H*.24,H*.05,0,7); s.fill(); s.strokeStyle='#2a2a2a'; s.lineWidth=W*.006; s.strokeRect(W*.12,H*.16,W*.16,H*.2);
+    // door
+    s.fillStyle='#9a8268'; s.fillRect(W*.34,H*.2,W*.13,H*.48); s.fillStyle='#d8c27a'; s.beginPath(); s.arc(W*.445,H*.46,W*.006,0,7); s.fill();
+    // table + lamp + mug
+    s.fillStyle='#5a4535'; s.fillRect(W*.05,H*.6,W*.36,H*.04); s.fillRect(W*.07,H*.64,W*.02,H*.24); s.fillRect(W*.37,H*.64,W*.02,H*.24);
+    s.fillStyle='#e9e2c9'; s.beginPath(); s.moveTo(W*.1,H*.43); s.lineTo(W*.17,H*.43); s.lineTo(W*.19,H*.52); s.lineTo(W*.08,H*.52); s.fill(); s.fillStyle='#333'; s.fillRect(W*.132,H*.52,W*.006,H*.08);
+    s.fillStyle='#c0392b'; s.fillRect(W*.27,H*.555,W*.03,H*.045);
+    // plant
+    s.fillStyle='#b5651d'; s.fillRect(W*.78,H*.72,W*.07,H*.12); s.fillStyle='#2f7d3a'; [[.79,.66],[.84,.64],[.815,.6],[.77,.69],[.86,.69]].forEach(p=>{s.beginPath();s.arc(W*p[0],H*p[1],H*.05,0,7);s.fill()});
+    wash='rgba(180,180,182,0.5)';
+  }
+  // degraded (scotoma) version
+  const d=deg.getContext('2d'); d.clearRect(0,0,W,H);
+  const canFilter=('filter' in d);
+  if(canFilter){d.filter='blur('+Math.max(6*dpr,1.4*ppd)+'px) saturate(0.4)';}
+  d.drawImage(scene,0,0); d.filter='none';
+  d.fillStyle=wash; d.fillRect(0,0,W,H);
+}
+
+/* ---------- derived quantities ---------- */
+function start(){const t=st.th0*Math.PI/180;return f2c(st.E0*Math.cos(t),st.E0*Math.sin(t))}
+function radius(){return st.v*st.t+0.3}
+function edgeTime(){const [w0r]=start();const t=st.th0*Math.PI/180;const [wr]=f2c(60*Math.cos(t),60*Math.sin(t));return (wr-w0r-0.3)/st.v}
+const DZ=()=>st.v*4, RZ=()=>st.v*5;
+
+/* ---------- visual field render ---------- */
+function renderField(now){
+  fx.setTransform(1,0,0,1,0,0);
+  fx.drawImage(scene,0,0);
+  const [w0r,w0i]=start(), r=radius(), dz=DZ(), rz=RZ();
+  // scotoma mask
+  const data=maskData.data; let any=false;
+  for(let j=0;j<MH;j++){const py=(j+.5)/MH*H, y=(cyp-py)/ppd;
+    for(let i=0;i<MW;i++){const px=(i+.5)/MW*W, x=st.side*(px-cxp)/ppd; let a=0;
+      if(x>0){const u=x+A, wr=K*Math.log(Math.hypot(u,y)), wi=K*Math.atan2(y,u);
+        const dr=wr-w0r, di=wi-w0i, dd=Math.hypot(dr,di), s=r-dd;
+        if(s>0){const ang=1-smooth(.78,1.08,Math.abs(Math.atan2(di,dr))/PHI);
+          let v=s<dz?smooth(0,1.6,s):1-smooth(dz,dz+rz,s); a=v*ang*0.94;}}
+      const k=(j*MW+i)*4; data[k+3]=a*255|0; if(a>0.01)any=true;}}
+  if(any){
+    mask.getContext('2d').putImageData(maskData,0,0);
+    const t=tmp.getContext('2d'); t.globalCompositeOperation='source-over'; t.clearRect(0,0,W,H); t.drawImage(deg,0,0);
+    t.globalCompositeOperation='destination-in'; t.imageSmoothingEnabled=true; t.drawImage(mask,0,0,W,H); t.globalCompositeOperation='source-over';
+    fx.drawImage(tmp,0,0);
+  }
+  const light=st.scene!=='dark';
+  if(st.grid){
+    fx.save(); fx.strokeStyle=light?'rgba(30,40,90,.22)':'rgba(170,180,230,.2)'; fx.fillStyle=light?'rgba(30,40,90,.55)':'rgba(190,200,240,.55)';
+    fx.lineWidth=dpr; fx.font=(10*dpr)+'px "JetBrains Mono", monospace'; fx.textAlign='center';
+    [2,5,10,20,30,40,50,60,70].forEach(e=>{const R=e*ppd; if(R>Math.hypot(W,H))return; fx.beginPath(); fx.arc(cxp,cyp,R,0,Math.PI*2); fx.stroke();
+      const lx=cxp+st.side*R; if(lx>8*dpr&&lx<W-8*dpr&&R>14*dpr) fx.fillText(e+'°',lx,cyp+14*dpr);});
+    fx.setLineDash([6*dpr,6*dpr]); fx.strokeStyle=light?'rgba(180,40,30,.45)':'rgba(255,140,120,.45)';
+    fx.beginPath(); fx.moveTo(cxp,0); fx.lineTo(cxp,H); fx.stroke(); fx.setLineDash([]);
+    fx.textAlign=st.side>0?'right':'left'; fx.fillStyle=light?'rgba(180,40,30,.75)':'rgba(255,150,130,.75)';
+    fx.fillText('vertical midline',cxp-st.side*6*dpr,16*dpr);
+    fx.restore();
+  }
+  // fortification front
+  const tsec=now/1000;
+  if(r<2.4){
+    const [x0,y0]=c2f(w0r,w0i), M0=K/(Math.hypot(x0,y0)+A), rd=Math.max(0.15,r/M0)*ppd;
+    const px=cxp+st.side*x0*ppd, py=cyp-y0*ppd, sh=reduce?1:0.6+0.4*Math.sin(tsec*2*Math.PI*1.2);
+    const g=fx.createRadialGradient(px,py,0,px,py,rd*1.6+2*dpr);
+    g.addColorStop(0,'rgba(255,255,255,'+(0.9*sh)+')'); g.addColorStop(.5,st.colored?'rgba(255,200,90,'+(0.5*sh)+')':'rgba(230,235,255,'+(0.45*sh)+')'); g.addColorStop(1,'rgba(255,255,255,0)');
+    fx.fillStyle=g; fx.beginPath(); fx.arc(px,py,rd*1.6+2*dpr,0,7); fx.fill();
+  }
+  const pal=[['#ff5446','#ffe36b'],['#55b2ff','#f2f2ff']];
+  fx.lineCap='round'; fx.lineJoin='round';
+  for(let b=0;b<2;b++){
+    const rb=r-b*LAMBDA*1.15; if(rb<2.4)continue;
+    const dphi=(LAMBDA/2)/rb, n=Math.floor(2*PHI/dphi); let prev=null;
+    for(let j=0;j<=n;j++){
+      const phi=-PHI+j*dphi, rad=rb+(j%2?HZ:-HZ);
+      const [x,y]=c2f(w0r+rad*Math.cos(phi),w0i+rad*Math.sin(phi));
+      if(x<=0.02){prev=null;continue}
+      const px=cxp+st.side*x*ppd, py=cyp-y*ppd;
+      if(prev&&!(Math.max(px,prev[0])<0||Math.min(px,prev[0])>W||Math.max(py,prev[1])<0||Math.min(py,prev[1])>H)){
+        const E=Math.hypot(x,y), M=K/(E+A), lw=Math.max(1.1*dpr,(0.32/M)*ppd);
+        const sh=reduce?0.95:0.62+0.38*Math.sin(tsec*2*Math.PI*1.2+j*1.3+b*2);
+        const al=(1-smooth(.7,1,Math.abs(phi)/PHI))*(b?0.65:1)*sh;
+        fx.globalAlpha=al*(light?0.55:0.35); fx.strokeStyle='#0b0b14'; fx.lineWidth=lw*2.3;
+        fx.beginPath(); fx.moveTo(prev[0],prev[1]); fx.lineTo(px,py); fx.stroke();
+        fx.globalAlpha=al; fx.strokeStyle=st.colored?pal[b][j%2]:(j%2?'#ffffff':'#fff1d6'); fx.lineWidth=lw;
+        fx.beginPath(); fx.moveTo(prev[0],prev[1]); fx.lineTo(px,py); fx.stroke();
+      }
+      prev=[px,py];
+    }
+  }
+  fx.globalAlpha=1;
+  // fixation cross
+  const c=6*dpr; fx.strokeStyle=light?'#c0392b':'#ff6b5a'; fx.lineWidth=2*dpr;
+  fx.beginPath(); fx.moveTo(cxp-c,cyp); fx.lineTo(cxp+c,cyp); fx.moveTo(cxp,cyp-c); fx.lineTo(cxp,cyp+c); fx.stroke();
+}
+
+/* ---------- cortex map render ---------- */
+function renderBrain(){
+  const b=bx; b.setTransform(1,0,0,1,0,0); b.clearRect(0,0,BW,BH);
+  const xmin=-7,xmax=73,ymax=29, pad=14*dpr;
+  const sc=Math.min((BW-2*pad)/(xmax-xmin),(BH-2*pad-22*dpr)/(2*ymax));
+  const ox=pad+((BW-2*pad)-(xmax-xmin)*sc)/2, oy=BH/2-6*dpr;
+  const P=(wr,wi)=>[ox+(wr-xmin)*sc, oy-wi*sc];
+  const ink=css('--ink'), muted=css('--muted'), cortex=css('--cortex'), cl=css('--cortex-line'), accent=css('--accent'), spark=css('--spark');
+  // region path
+  const path=new Path2D(); let first=true;
+  for(let y=-60;y<=60;y+=1){const [wr,wi]=f2c(0.0001,y);const [px,py]=P(wr,wi);first?path.moveTo(px,py):path.lineTo(px,py);first=false}
+  for(let t=90;t>=-90;t-=3){const a=t*Math.PI/180;const [wr,wi]=f2c(60*Math.cos(a),60*Math.sin(a));const [px,py]=P(wr,wi);path.lineTo(px,py)}
+  path.closePath();
+  b.fillStyle=cortex; b.fill(path);
+  b.save(); b.clip(path);
+  // iso-eccentricity lines
+  b.strokeStyle=cl; b.lineWidth=dpr; b.fillStyle=muted; b.font=(9.5*dpr)+'px "JetBrains Mono", monospace'; b.textAlign='center';
+  [1,2,5,10,20,40].forEach(e=>{b.beginPath();for(let t=-90;t<=90;t+=3){const a=t*Math.PI/180;const [wr,wi]=f2c(e*Math.cos(a),e*Math.sin(a));const [px,py]=P(wr,wi);t===-90?b.moveTo(px,py):b.lineTo(px,py)}b.stroke();});
+  b.setLineDash([3*dpr,4*dpr]); b.beginPath(); {const [a1,a2]=P(f2c(0,0)[0],0), [c1,c2]=P(f2c(60,0)[0],0); b.moveTo(a1,a2); b.lineTo(c1,c2);} b.stroke(); b.setLineDash([]);
+  // wave
+  const [w0r,w0i]=start(), r=radius(), dz=DZ(), rz=RZ();
+  const [cx,cy]=P(w0r,w0i), R=r*sc, inner=Math.max(0,r-dz-rz)*sc;
+  if(R>0.5){
+    const g=b.createRadialGradient(cx,cy,0,cx,cy,R);
+    const f=v=>Math.min(1,Math.max(0,v/R));
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(f(inner),'rgba(0,0,0,0)');
+    g.addColorStop(f(Math.max(inner,(r-dz)*sc)),hexA(accent,.28)); g.addColorStop(f(Math.max(0,R-1.2*sc)),hexA(accent,.6)); g.addColorStop(1,hexA(spark,.95));
+    b.fillStyle=g; b.beginPath(); b.moveTo(cx,cy); b.arc(cx,cy,R,-PHI,PHI); b.closePath(); b.fill();
+    b.strokeStyle=spark; b.lineWidth=2.5*dpr; b.beginPath(); b.arc(cx,cy,R,-PHI,PHI); b.stroke();
+  }
+  b.restore();
+  b.strokeStyle=cl; b.lineWidth=1.2*dpr; b.stroke(path);
+  // labels
+  b.fillStyle=muted; b.font=(9.5*dpr)+'px "JetBrains Mono", monospace';
+  [2,5,10,20,40].forEach(e=>{const [wr]=f2c(e,0);const [px,py]=P(wr,0);b.textAlign='center';b.fillText(e+'°',px,py+12*dpr)});
+  b.fillStyle=ink; b.beginPath(); b.arc(cx,cy,2.5*dpr,0,7); b.fill();
+  b.fillStyle=muted; b.font=(10*dpr)+'px "Instrument Sans", sans-serif';
+  b.textAlign='left'; b.fillText('← centre of gaze',ox,BH-8*dpr);
+  b.textAlign='right'; b.fillText('edge of vision →',BW-pad,BH-8*dpr);
+  b.textAlign='left'; b.fillText('upper visual field',ox+(10-xmin)*sc,pad+2*dpr); b.fillText('lower visual field',ox+(10-xmin)*sc,oy+ymax*sc+4*dpr);
+  // scale bar 10 mm
+  const sx=BW-pad-10*sc, sy=pad+4*dpr; b.strokeStyle=ink; b.lineWidth=2*dpr; b.beginPath(); b.moveTo(sx,sy); b.lineTo(sx+10*sc,sy); b.stroke();
+  b.fillStyle=ink; b.textAlign='center'; b.fillText('10 mm',sx+5*sc,sy+13*dpr);
+}
+function hexA(c,a){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+
+/* ---------- readouts + stage text ---------- */
+function readouts(){
+  const [w0r,w0i]=start(), r=radius();
+  $('clock').textContent=Math.floor(st.t)+':'+String(Math.floor((st.t%1)*60)).padStart(2,'0');
+  $('time').value=st.t;
+  $('roDist').textContent=(st.v*st.t).toFixed(1)+' mm';
+  const [x,y]=c2f(w0r+r,w0i), E=Math.hypot(x,y);
+  const onField=x>0&&E<=60;
+  $('roEcc').textContent=r<2.4?Math.hypot(...c2f(w0r,w0i)).toFixed(1)+'°':(onField?E.toFixed(1)+'°':'past edge');
+  $('roZig').textContent=(r<2.4||!onField)?'–':(LAMBDA/(K/(E+A))).toFixed(2)+'°';
+  const te=edgeTime(); let msg;
+  if(st.t<0.02) msg='<b>Before onset.</b> Press play. Keep your eyes on the red cross: the aura stays fixed relative to where you look.';
+  else if(r<2.4) msg='<b>Onset.</b> A small shimmering or blank spot appears a few degrees from the centre of gaze. Parts of words beside the one you are reading go missing.';
+  else if(E<10&&onField) msg='<b>The arc forms.</b> The spot opens into a C-shaped zigzag arc, curving around the centre of gaze. Inside it, vision is smudged. The zigzags are small because this part of vision has lots of cortex.';
+  else if(E<40&&onField) msg='<b>Drifting outward.</b> The wave keeps a constant speed in the brain, but each millimetre of cortex now covers more of your vision, so the arc expands faster and the zigzags grow. The centre is starting to clear.';
+  else if(onField) msg='<b>Reaching the edge.</b> The arc sweeps into far peripheral vision and breaks up against the vertical midline and the edge of vision.';
+  else if(st.t<te+5) msg='<b>Fading.</b> The wave has left the visual map. Vision recovers from the centre outward, in the order the wave passed.';
+  else msg='<b>Aura over.</b> In typical migraine with aura, headache begins during the aura or within 60 minutes after it.';
+  $('stage').innerHTML=msg;
+  $('fieldLabel').textContent=(st.side>0?'right':'left')+' half of vision · eyes fixed on the cross';
+  $('brainLabel').textContent=(st.side>0?'left':'right')+' visual cortex (V1), flattened';
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(st.playing){st.t+=dt*st.rate/60; if(st.t>=30){st.t=30;st.playing=false;syncPlay()}}
+  if(W>2){renderField(now);renderBrain();readouts();}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+function syncPlay(){$('play').textContent=st.playing?'❚❚':'▶';$('play').setAttribute('aria-label',st.playing?'Pause':'Play')}
+$('play').addEventListener('click',()=>{if(st.t>=30)st.t=0;st.playing=!st.playing;syncPlay()});
+$('time').addEventListener('input',e=>{st.t=+e.target.value});
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;
+    const key=seg.dataset.key, raw=btn.dataset.v; st[key]=isNaN(+raw)?raw:+raw;
+    seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+    if(key==='scene'||key==='side')drawScene();});
+});
+function bindRange(id,key,out,fmt,after){const el=$(id);el.addEventListener('input',()=>{st[key]=+el.value;$(out).textContent=fmt(st[key]);after&&after()});}
+bindRange('fov','fov','fovOut',v=>'±'+v+'°',drawScene);
+bindRange('e0','E0','e0Out',v=>v+'°');
+bindRange('th0','th0','th0Out',v=>v===0?'on the horizontal':Math.abs(v)+'° '+(v>0?'above':'below'));
+bindRange('spd','v','spdOut',v=>v.toFixed(1)+' mm/min');
+function syncControls(){
+  document.querySelectorAll('.seg').forEach(seg=>{const v=String(st[seg.dataset.key]);seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'))});
+  $('fov').value=st.fov;$('fovOut').textContent='±'+st.fov+'°';
+  $('e0').value=st.E0;$('e0Out').textContent=st.E0+'°';
+  $('th0').value=st.th0;$('th0Out').textContent=Math.abs(st.th0)+'° '+(st.th0>=0?'above':'below');
+  $('spd').value=st.v;$('spdOut').textContent=st.v.toFixed(1)+' mm/min';
+}
+$('reset').addEventListener('click',()=>{const t=st.t,p=st.playing;Object.assign(st,DEF,{t,playing:p});syncControls();drawScene()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}});
+
+new ResizeObserver(()=>layout()).observe(fc);
+new ResizeObserver(()=>{BW=Math.max(2,Math.round(bc.clientWidth*dpr));BH=Math.max(2,Math.round(bc.clientHeight*dpr));bc.width=BW;bc.height=BH}).observe(bc);
+layout();
+// open on an informative frame: arc mid-way
+st.t=7;
+requestAnimationFrame(frame);
+})();
+</script>
