@@ -1,5 +1,7 @@
 # Open Aura
 
+**Live site: https://rhetoricalrhet.github.io/open-aura/**
+
 Migraine aura, from the first shimmer to the headache: an evidence-based guide, an interactive simulator with a real 3D brain, and research notes. Built for learning first, and meant to grow into an open project that patients and researchers can use and improve.
 
 - **Guide** (`migraine-aura.html`): learn the science and keep it, with a guided 3D tour and spaced review.
