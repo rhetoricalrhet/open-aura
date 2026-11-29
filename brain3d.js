@@ -4,7 +4,13 @@
    Needs THREE (r128) and THREE.OrbitControls loaded first.
    Units are millimetres. Axes: x = right, y = up, z = forward (anterior).
 
-   Accuracy notes (also shown in the UI):
+   Anatomy: by default the real FreeSurfer fsaverage brain (an average of 40 MRI
+   scans, MGH; see licenses/brain-data-LICENSE.txt), downsampled to ~41k points per
+   hemisphere, with V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45)
+   areas from post-mortem histology maps (Fischl 2008, Hinds 2008). If that file
+   cannot load, the generated brain below is used instead.
+
+   Accuracy notes for the generated fallback:
    - The brain surface is generated, not taken from an MRI. Sizes, lobes and
      the main fissures (lateral/Sylvian, central, calcarine, parieto-occipital)
      are placed at their typical positions; individual gyri are not real.
@@ -94,8 +100,8 @@ const CAL_S=arcLen(LM.calcarine), CEN_S=arcLen(LM.central);
 const hwV1=u=>VSQ*K*Math.atan(Math.exp(u/K)-1);      // half-width of V1 on the mesh at distance u from the foveal point
 
 /* Regions */
-const R={NONE:0,V1:1,V23:2,LEG:3,TRUNK:4,ARM:5,HAND:6,FACE:7,M1:8,WERN:9,BROCA:10};
-const REGION_NAMES={1:'Primary visual cortex (V1)',2:'Visual areas V2/V3',3:'Touch map: leg',4:'Touch map: trunk',5:'Touch map: arm',6:'Touch map: hand',7:'Touch map: face and mouth',8:'Motor strip',9:"Language: Wernicke's area",10:"Language: Broca's area"};
+const R={NONE:0,V1:1,V23:2,LEG:3,TRUNK:4,ARM:5,HAND:6,FACE:7,M1:8,WERN:9,BROCA:10,MT:11};
+const REGION_NAMES={1:'Primary visual cortex (V1)',2:'Visual areas V2/V3',3:'Touch map: leg',4:'Touch map: trunk',5:'Touch map: arm',6:'Touch map: hand',7:'Touch map: face and mouth',8:'Motor strip',9:"Language: Wernicke's area",10:"Language: Broca's area",11:'Visual motion area (MT)'};
 const CENTERS={WERN:dirpt(0.97,-0.08,-0.24), BROCA:dirpt(0.86,-0.18,0.52), SILENT:dirpt(0.45,0.55,0.72)};
 
 let BRAIN=null; // built once, shared by every instance on the page
@@ -157,27 +163,87 @@ function buildBrain(){
   BRAIN={n,F,idx,base,pos,region,curv,uu,vv,off,adj,w,lists,anchor};
   return BRAIN;
 }
-function nearestVertex(p){const B=buildBrain();let best=1e18,bi=0;for(let i=0;i<B.n;i++){const d=(B.base[i*3]-p[0])**2+(B.base[i*3+1]-p[1])**2+(B.base[i*3+2]-p[2])**2;if(d<best){best=d;bi=i}}return bi}
-function v1Vertex(u,v){const B=buildBrain();let best=1e18,bi=0;for(const i of B.lists[R.V1]){const d=(B.uu[i]-u)**2+(B.vv[i]-v)**2;if(d<best){best=d;bi=i}}return bi}
-function fieldToV1(E,thDeg){ // visual field point -> mesh V1 coords (u along calcarine, v across)
+/* ---------------- hemisphere data ----------------
+   Both data sources (the real fsaverage brain, or the generated fallback) become two
+   hemisphere objects with the same fields. Coordinates: x = subject's LEFT is +x
+   (so a camera behind the head sees the right hemisphere on the right), y up, z forward. */
+function csrAdjacency(n,idx,base){
+  const nb=Array.from({length:n},()=>new Set());
+  for(let f=0;f<idx.length;f+=3){const a=idx[f],b=idx[f+1],c=idx[f+2];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
+  const off=new Uint32Array(n+1);let tot=0;for(let i=0;i<n;i++){off[i]=tot;tot+=nb[i].size}off[n]=tot;
+  const adj=new Uint32Array(tot),w=new Float32Array(tot);
+  for(let i=0;i<n;i++){let k=off[i];for(const j of nb[i]){adj[k]=j;w[k]=Math.hypot(base[i*3]-base[j*3],base[i*3+1]-base[j*3+1],base[i*3+2]-base[j*3+2]);k++}}
+  return {off,adj,w};
+}
+function finishHemi(H){
+  H.lists={};for(let i=0;i<H.n;i++){const r=H.region[i];if(r)(H.lists[r]||(H.lists[r]=[])).push(i)}
+  for(const r in H.lists){if(H.anchor[r])continue;let x=0,y=0,z=0;for(const i of H.lists[r]){x+=H.pos[i*3];y+=H.pos[i*3+1];z+=H.pos[i*3+2]}const m=H.lists[r].length;H.anchor[r]=[x/m,y/m,z/m]}
+  H.anchorIdx={};for(const k in H.anchor)H.anchorIdx[k]=nearestVertex(H,H.anchor[k]);
+  const v1=H.lists[R.V1]||[];H.v1list=v1;H.v1field=v1.map(i=>v1ToField(H.uu[i],H.vv[i]));
+  return H;
+}
+function proceduralHemis(){
+  const B=buildBrain(), n=B.n;
+  const anchor={pole:LM.calcarine[1],cal:LM.calcarine[Math.floor(LM.calcarine.length*0.6)],calEnd:LM.calcarine[LM.calcarine.length-1],
+    cs:LM.central[Math.floor(LM.central.length*0.35)],syl:LM.sylvian[Math.floor(LM.sylvian.length*0.5)],silent:CENTERS.SILENT,wern:CENTERS.WERN,broca:CENTERS.BROCA};
+  for(const r in B.anchor)anchor[r]=B.anchor[r];
+  const make=sx=>{
+    const flip=a=>{const o=new Float32Array(a);if(sx<0)for(let i=0;i<n;i++)o[i*3]*=-1;return o};
+    let idx=B.idx;if(sx<0){idx=new Uint32Array(B.idx);for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}}
+    const an={};for(const k in anchor)an[k]=[anchor[k][0]*sx,anchor[k][1],anchor[k][2]];
+    const pos=flip(B.pos);
+    return finishHemi({real:false,xsign:sx,n,idx,base:flip(B.base),pos,infl:pos,region:B.region,curv:B.curv,uu:B.uu,vv:B.vv,off:B.off,adj:B.adj,w:B.w,anchor:an,v1len:80});
+  };
+  return {L:make(1),R:make(-1)};   // generated shape is a left hemisphere at +x; the right one is its mirror image
+}
+async function loadReal(url){
+  let buf;
+  if(/\.js$/.test(url)){             // the data ships as base64 inside a script (artifacts serve .js but not .bin)
+    if(!window.AURA_BRAIN_B64)await new Promise((ok,bad)=>{const sc=document.createElement('script');sc.src=url;sc.onload=ok;sc.onerror=()=>bad(new Error('brain data did not load'));document.head.appendChild(sc)});
+    const bin=atob(window.AURA_BRAIN_B64), u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);buf=u8.buffer;
+  } else {const res=await fetch(url);if(!res.ok)throw new Error('brain data '+res.status);buf=await res.arrayBuffer()}
+  const dv=new DataView(buf), hl=dv.getUint32(0,true);
+  const head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))), base0=4+hl;
+  const arr=(d)=>{const T={int16:Int16Array,int8:Int8Array,uint8:Uint8Array,uint16:Uint16Array}[d.t];return new T(buf,base0+d.o,d.n)};
+  const faces=arr(head.faces), n=head.n;
+  const idx=new Uint32Array(faces.length);
+  // RAS -> view coords (x' = -x, y' = z, z' = y) is a proper rotation, so triangle winding is kept
+  for(let i=0;i<faces.length;i++)idx[i]=faces[i];
+  const conv=a=>{const o=new Float32Array(n*3);for(let i=0;i<n;i++){o[i*3]=-a[i*3]/100;o[i*3+1]=a[i*3+2]/100;o[i*3+2]=a[i*3+1]/100}return o};
+  const cv=p=>[-p[0],p[2],p[1]];
+  const out={};
+  for(const [h,key] of [['lh','L'],['rh','R']]){
+    const d=head.hemis[h];
+    const pos=conv(arr(d.mid)), infl=conv(arr(d.infl)), sul=arr(d.sulc), reg=arr(d.region), u16=arr(d.uu), v16=arr(d.vv);
+    const region=new Float32Array(n), curv=new Float32Array(n), uu=new Float32Array(n), vv=new Float32Array(n);
+    for(let i=0;i<n;i++){region[i]=reg[i];curv[i]=-sul[i]/10*0.6;uu[i]=u16[i]===-32768?NaN:u16[i]/100;vv[i]=v16[i]===-32768?NaN:v16[i]/100}
+    const {off,adj,w}=csrAdjacency(n,idx,pos);
+    const anchor={};for(const k in d.anchors)anchor[k]=cv(d.anchors[k]);
+    out[key]=finishHemi({real:true,xsign:key==='L'?1:-1,n,idx,base:pos,pos,infl,region,curv,uu,vv,off,adj,w,anchor,v1len:d.v1len});
+  }
+  return out;
+}
+function nearestVertex(H,p){let best=1e18,bi=0;for(let i=0;i<H.n;i++){const d=(H.base[i*3]-p[0])**2+(H.base[i*3+1]-p[1])**2+(H.base[i*3+2]-p[2])**2;if(d<best){best=d;bi=i}}return bi}
+function v1Vertex(H,u,v){let best=1e18,bi=0;for(const i of H.v1list){const d=(H.uu[i]-u)**2+(H.vv[i]-v)**2;if(d<best){best=d;bi=i}}return bi}
+function fieldToV1(E,thDeg){ // visual field point -> V1 map coords (u along calcarine, v across, squeezed by VSQ)
   const th=thDeg*Math.PI/180, x=E*Math.cos(th)+A, y=E*Math.sin(th);
   return [K*Math.log(Math.hypot(x,y)/A), -VSQ*K*Math.atan2(y,x)];
 }
 function v1ToField(u,v){const wr=u+K*Math.log(A), wi=-v/VSQ, e=Math.exp(wr/K);return [e*Math.cos(wi/K)-A, e*Math.sin(wi/K)]}
 
-/* geodesic distance (Dijkstra with a binary heap) */
-function geodesic(src){
-  const B=buildBrain(), n=B.n, dist=new Float32Array(n).fill(1e9), heap=new Uint32Array(B.adj.length+n), hd=new Float32Array(B.adj.length+n);
+/* geodesic distance over the surface (Dijkstra with a binary heap) */
+function geodesic(H,src){
+  const n=H.n, dist=new Float32Array(n).fill(1e9), heap=new Uint32Array(H.adj.length+n), hd=new Float32Array(H.adj.length+n);
   let hs=0;
   const push=(i,d)=>{let k=hs++;heap[k]=i;hd[k]=d;while(k>0){const p=(k-1)>>1;if(hd[p]<=hd[k])break;[heap[p],heap[k]]=[heap[k],heap[p]];[hd[p],hd[k]]=[hd[k],hd[p]];k=p}};
   const pop=()=>{const top=heap[0],td=hd[0];hs--;heap[0]=heap[hs];hd[0]=hd[hs];let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<hs&&hd[l]<hd[m])m=l;if(r<hs&&hd[r]<hd[m])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];[hd[m],hd[k]]=[hd[k],hd[m]];k=m}return [top,td]};
   dist[src]=0;push(src,0);
-  while(hs){const [i,d]=pop();if(d>dist[i])continue;for(let k=B.off[i];k<B.off[i+1];k++){const j=B.adj[k],nd=d+B.w[k];if(nd<dist[j]){dist[j]=nd;push(j,nd)}}}
+  while(hs){const [i,d]=pop();if(d>dist[i])continue;for(let k=H.off[i];k<H.off[i+1];k++){const j=H.adj[k],nd=d+H.w[k];if(nd<dist[j]){dist[j]=nd;push(j,nd)}}}
   return dist;
 }
 
 /* ---------------- scenarios ---------------- */
-/* Each wave: start vertex, direction it heads (a point), half-width of the wave segment, how far it gets, delay in minutes. */
+/* Each wave: start vertex, where it heads, how wide the wave segment is, how far it gets, delay in minutes. */
 const SCENARIOS={
   visual:{label:'Typical visual aura',conf:'Established',blurb:'One wave starts in visual cortex near central vision and travels forward along the calcarine sulcus, then dies out.'},
   sensory:{label:'Visual, then tingling (one wave)',conf:'Plausible',blurb:'The same wave keeps going over the back of the brain until it reaches the touch map. If one wave did it all, the tingling would start about half an hour after the zigzags.'},
@@ -185,31 +251,32 @@ const SCENARIOS={
   language:{label:'Visual, then speech trouble',conf:'Plausible',blurb:'The wave heads down and forward over the side of the brain toward the language areas, which are in the left hemisphere for most people.'},
   silent:{label:'A silent wave (no aura)',conf:'Speculation',blurb:'A wave in cortex that has no map you would notice. Some researchers propose waves like this might trigger migraine without aura. Unproven.'},
 };
-function wavesFor(sc,opt){
-  const B=buildBrain();
-  const u0v0=fieldToV1(opt.E0,opt.th0), s0=v1Vertex(u0v0[0],u0v0[1]);
-  const P=i=>[B.base[i*3],B.base[i*3+1],B.base[i*3+2]];
-  const calEnd=LM.calcarine[LM.calcarine.length-1];
-  const hand=B.anchor[R.HAND], wern=CENTERS.WERN;
+function wavesFor(sc,opt,H){
+  const u0v0=fieldToV1(opt.E0,opt.th0), s0=v1Vertex(H,u0v0[0],u0v0[1]);
+  const hand=H.anchor[R.HAND], xs=H.xsign, med=-xs;   // med: direction toward the midline
   const W=[];
-  if(sc==='silent'){W.push({src:nearestVertex(CENTERS.SILENT),to:null,half:180,max:34,delay:0});return W}
-  if(sc==='visual'||sc==='twowaves')W.push({src:s0,to:calEnd,half:75,max:78,delay:0});
-  if(sc==='twowaves'){const pp=[hand[0]-4,hand[1]+2,hand[2]-13];W.push({src:nearestVertex(pp),to:null,half:180,max:30,delay:7})}
-  // a travelling wave segment that follows a band of cortex toward an area (geodesic corridor), then spreads a little around it
-  if(sc==='sensory'){W.push({src:s0,dst:nearestVertex([hand[0]+2,hand[1]-9,hand[2]-7]),slack:12,spread:17,max:0,delay:0})}
-  if(sc==='language'){W.push({src:s0,dst:nearestVertex(wern),slack:16,spread:12,max:0,delay:0})}
+  if(sc==='silent'){ // front of the frontal lobe, well away from any map you would notice
+    let bi=0,bv=-1e9;for(let i=0;i<H.n;i++){const v=H.base[i*3+2]+0.35*H.base[i*3+1];if(v>bv){bv=v;bi=i}}
+    W.push({src:bi,to:null,half:180,max:26,delay:0});return W}
+  if(sc==='visual'||sc==='twowaves')W.push({src:s0,to:H.anchor.calEnd,half:75,max:H.v1len+(H.real?6:-2),delay:0});
+  if(sc==='twowaves'){const pp=[hand[0]+4*med,hand[1]+2,hand[2]-13];W.push({src:nearestVertex(H,pp),to:null,half:180,max:24,delay:7})}
+  // a travelling wave segment that follows a band of cortex toward an area (geodesic corridor), then fans out around it
+  if(sc==='sensory')W.push({src:s0,dst:nearestVertex(H,[hand[0]-2*med,hand[1]-9,hand[2]-7]),slack:12,spread:17,max:0,delay:0});
+  if(sc==='language')W.push({src:s0,dst:nearestVertex(H,H.anchor.wern),slack:16,spread:12,max:0,delay:0});
   return W;
 }
 
 /* ---------------- shaders ---------------- */
 const VERT=`
-attribute float aD1;attribute float aA1;attribute float aD2;attribute float aA2;attribute float aReg;attribute float aCurv;
+attribute float aD1;attribute float aA1;attribute float aD2;attribute float aA2;attribute float aReg;attribute float aCurv;attribute vec3 aInfl;attribute vec3 aNInfl;
+uniform float uInfl;
 varying vec3 vN;varying vec3 vV;varying float vD1;varying float vA1;varying float vD2;varying float vA2;varying float vReg;varying float vCurv;
-void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=-mv.xyz;
+void main(){vec3 p=mix(position,aInfl,uInfl);vec3 nn=normalize(mix(normal,aNInfl,uInfl));
+vec4 mv=modelViewMatrix*vec4(p,1.0);vN=normalize(normalMatrix*nn);vV=-mv.xyz;
 vD1=aD1;vA1=aA1;vD2=aD2;vA2=aA2;vReg=aReg;vCurv=aCurv;gl_Position=projectionMatrix*mv;}`;
 const FRAG=`
 precision highp float;
-uniform float uR1;uniform float uR2;uniform float uM1;uniform float uM2;uniform float uTime;uniform float uRegions;uniform float uFocus;uniform float uDZ;uniform float uRZ;uniform float uDim;
+uniform float uR1;uniform float uR2;uniform float uM1;uniform float uM2;uniform float uTime;uniform float uRegions;uniform float uFocus;uniform float uDZ;uniform float uRZ;uniform float uDim;uniform float uInfl;
 varying vec3 vN;varying vec3 vV;varying float vD1;varying float vA1;varying float vD2;varying float vA2;varying float vReg;varying float vCurv;
 vec2 wave(float d,float a,float R,float mx){
   if(a<0.02||R<=0.0)return vec2(0.0);
@@ -224,15 +291,16 @@ void main(){
   float fres=pow(1.0-ndv,2.0);
   float sulc=clamp(-vCurv/4.0,0.0,1.0), crown=clamp(vCurv/1.6,0.0,1.0);
   vec3 col=mix(vec3(0.16,0.20,0.33),vec3(0.80,0.86,1.0),fres);
-  col=mix(col,vec3(0.07,0.08,0.16),sulc*0.55)+crown*0.05;
-  float alpha=(0.06+0.46*fres+0.10*sulc)*uDim;
+  col=mix(col,vec3(0.07,0.08,0.16),sulc*(0.55+0.25*uInfl))+crown*(0.05+0.12*uInfl);
+  float alpha=(0.06+0.46*fres+0.10*sulc+0.30*uInfl)*uDim;
   int r=int(vReg+0.5); vec3 rc=vec3(0.0); float ra=0.0;
   if(uRegions>0.5){
     if(r==1){rc=vec3(0.18,0.86,0.80);ra=0.40;}
     else if(r==2){rc=vec3(0.22,0.58,0.78);ra=0.20;}
     else if(r>=3&&r<=7){rc=vec3(1.0,0.46,0.62);ra=0.28;if(r==6)ra=0.40;}
     else if(r==8){rc=vec3(1.0,0.62,0.25);ra=0.22;}
-    else if(r>=9){rc=vec3(0.70,0.52,1.0);ra=0.32;}
+    else if(r==9||r==10){rc=vec3(0.70,0.52,1.0);ra=0.32;}
+    else if(r==11){rc=vec3(0.40,0.72,1.0);ra=0.26;}
   }
   bool foc=(uFocus>0.5)&&(abs(vReg-uFocus)<0.5||(uFocus>19.5&&r>=3&&r<=7));
   if(foc){float pulse=0.6+0.4*sin(uTime*3.0);if(ra==0.0)rc=vec3(1.0);ra=max(ra,0.55*pulse+0.25);}
@@ -295,6 +363,10 @@ const CSS=`
 .ab-tick{position:absolute;top:0;transform:translateX(-50%);font-size:.62rem;font-family:var(--f-mono,ui-monospace,monospace);color:var(--ab-muted);white-space:nowrap}
 .ab-note{font-size:.78rem;color:var(--ab-muted);margin:0}
 .ab-fallback{padding:1rem;color:#e9edff}
+.ab-loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6f5;font-size:.85rem;pointer-events:none}
+.ab-infl{position:absolute;left:.7rem;top:3.4rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#e9edff;background:rgba(10,14,28,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.25rem .65rem;backdrop-filter:blur(4px)}
+.ab-infl input{width:6.5rem;accent-color:#ffd27a}
+.ab-src{position:absolute;right:.7rem;top:3.6rem;font-size:.62rem;color:#9aa3c2;text-align:right;pointer-events:none;max-width:45%}
 .ab [hidden],.abt[hidden],.abt [hidden]{display:none!important}
 `;
 function injectCSS(){if(document.getElementById('ab-css'))return;const s=document.createElement('style');s.id='ab-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -313,7 +385,7 @@ const BODY_SVG=`<svg viewBox="0 0 120 150" aria-hidden="true">
 
 /* ---------------- the component ---------------- */
 function create(el,opts){
-  opts=Object.assign({controls:true,maxT:45},opts||{});
+  opts=Object.assign({controls:true,maxT:45,data:'brain-fsavg6.js'},opts||{});
   injectCSS();
   el.classList.add('ab');
   if(!window.THREE||!THREE.OrbitControls){el.innerHTML='<div class="ab-fallback">The 3D view needs WebGL and could not load here.</div>';return null}
@@ -321,6 +393,9 @@ function create(el,opts){
   el.innerHTML=`
   <div class="ab-stage">
     <div class="ab-labels"></div>
+    <div class="ab-loading">Loading the brain…</div>
+    <label class="ab-infl" hidden>Folded <input type="range" class="ab-inflr" min="0" max="1" step="0.01" value="0" aria-label="Inflate the brain surface"> Inflated</label>
+    <span class="ab-src"></span>
     <div class="ab-hud"><div><b class="ab-hclock">0:00</b><span>minutes into the aura</span></div><div class="ab-sc"><span class="ab-hsc"></span><br><span class="ab-conf"></span></div></div>
     <div class="ab-tog">
       <button data-t="labels" aria-pressed="true">Labels</button><button data-t="regions" aria-pressed="true">Areas</button><button data-t="pathway" aria-pressed="false">Visual pathway</button>
@@ -349,8 +424,8 @@ function create(el,opts){
   </div>`:''}`;
   const q=s=>el.querySelector(s);
   const stage=q('.ab-stage'), labelsEl=q('.ab-labels');
-  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,maxT:opts.maxT};
-  const B=buildBrain();
+  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,maxT:opts.maxT};
+  let HD=null, HR=null, HL=null;            // hemisphere data and meshes, ready once the brain has loaded
 
   /* renderer */
   let renderer;
@@ -364,58 +439,67 @@ function create(el,opts){
   controls.enableDamping=true;controls.enablePan=false;controls.minDistance=120;controls.maxDistance=520;controls.target.set(0,0,-10);
 
   /* hemispheres */
-  const uniforms={uR1:{value:0},uR2:{value:0},uM1:{value:80},uM2:{value:80},uTime:{value:0},uRegions:{value:1},uFocus:{value:0},uDZ:{value:12},uRZ:{value:15},uDim:{value:1}};
-  function hemi(sign){
+  const shared={uTime:{value:0},uRegions:{value:1},uFocus:{value:0},uDZ:{value:12},uRZ:{value:15},uInfl:{value:0}};
+  function hemiMesh(H){
     const g=new THREE.BufferGeometry();
-    const p=new Float32Array(B.pos);if(sign<0)for(let i=0;i<B.n;i++)p[i*3]*=-1;
-    g.setAttribute('position',new THREE.BufferAttribute(p,3));
-    let ix=B.idx;if(sign<0){ix=new Uint32Array(B.idx);for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}}
-    g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();
-    const far=new Float32Array(B.n).fill(1e9),zero=new Float32Array(B.n);
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(H.pos),3));
+    g.setIndex(new THREE.BufferAttribute(H.idx,1));g.computeVertexNormals();
+    const gi=new THREE.BufferGeometry();gi.setAttribute('position',new THREE.BufferAttribute(H.infl,3));gi.setIndex(new THREE.BufferAttribute(H.idx,1));gi.computeVertexNormals();
+    g.setAttribute('aInfl',new THREE.BufferAttribute(H.infl,3));g.setAttribute('aNInfl',gi.attributes.normal);
+    const far=new Float32Array(H.n).fill(1e9),zero=new Float32Array(H.n);
     g.setAttribute('aD1',new THREE.BufferAttribute(far.slice(),1));g.setAttribute('aA1',new THREE.BufferAttribute(zero.slice(),1));
     g.setAttribute('aD2',new THREE.BufferAttribute(far.slice(),1));g.setAttribute('aA2',new THREE.BufferAttribute(zero.slice(),1));
-    g.setAttribute('aReg',new THREE.BufferAttribute(B.region,1));g.setAttribute('aCurv',new THREE.BufferAttribute(B.curv,1));
-    const u={};for(const k in uniforms)u[k]=sign>0?uniforms[k]:{value:uniforms[k].value};   // the inactive side gets its own copies
+    g.setAttribute('aReg',new THREE.BufferAttribute(H.region,1));g.setAttribute('aCurv',new THREE.BufferAttribute(H.curv,1));
+    const u=Object.assign({},shared,{uR1:{value:0},uR2:{value:0},uM1:{value:80},uM2:{value:80},uDim:{value:1}});
     const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide});
     const mesh=new THREE.Mesh(g,m);scene.add(mesh);return mesh;
   }
-  const HR=hemi(1), HL=hemi(-1);
-  // give both sides the same uniform objects so time/regions/focus stay in sync; wave radii are zeroed on the inactive side per frame
-  HL.material.uniforms=Object.assign({},uniforms,{uR1:{value:0},uR2:{value:0},uDim:{value:1}});
-  HR.material.uniforms=Object.assign({},uniforms,{uR1:{value:0},uR2:{value:0},uDim:{value:1}});
+  function install(D){
+    HD=D;HR=hemiMesh(D.R);HL=hemiMesh(D.L);buildPath();
+    q('.ab-loading').hidden=true;q('.ab-infl').hidden=!D.R.real;
+    q('.ab-src').textContent=D.R.real?'Real anatomy: FreeSurfer fsaverage (MGH)':'Generated brain (real anatomy file did not load)';
+    dirty=true;view(state.view);
+  }
+  loadReal(opts.data).catch(()=>proceduralHemis()).then(install).catch(e=>{q('.ab-loading').textContent='The 3D brain could not be built here.'});
 
-  /* visual pathway: eyes, optic nerves, chiasm, tracts, LGN, optic radiations */
+  /* visual pathway: eyes, optic nerves, chiasm, tracts, LGN, optic radiations.
+     The subject's left is +x. Left-field signals (cyan) end in the right hemisphere, right-field (amber) in the left. */
   const path=new THREE.Group();scene.add(path);path.visible=false;
   const pulses=[];
-  (function(){
-    const eyeL=[-31,-40,90],eyeR=[31,-40,90],chi=[0,-46,42],lgnL=[-23,-28,-8],lgnR=[23,-28,-8],v1L=[-7,-6,-66],v1R=[7,-6,-66];
+  function buildPath(){
+    const eyeL=[31,-40,100],eyeR=[-31,-40,100],chi=[0,-44,46],lgnL=[22,-24,-6],lgnR=[-22,-24,-6],radL=[34,-14,-34],radR=[-34,-14,-34];
+    const v1L=HD.L.anchor.cal, v1R=HD.R.anchor.cal;
     const eyeMat=new THREE.MeshBasicMaterial({color:0xcfd8ff,transparent:true,opacity:.35});
     [eyeL,eyeR].forEach(p=>{const s=new THREE.Mesh(new THREE.SphereGeometry(11,24,16),eyeMat);s.position.set(...p);path.add(s)});
-    const LF=0x5fe0ff, RF=0xffb347;                     // left-field signals cyan (go to the right brain), right-field amber
+    const LF=0x5fe0ff, RF=0xffb347;
     const V=a=>new THREE.Vector3(...a);
-    const fiber=(pts,col)=>{const c=new THREE.CatmullRomCurve3(pts.map(V));const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,0.9,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));path.add(m);
+    const fiber=(pts,col)=>{const c=new THREE.CatmullRomCurve3(pts.map(V));const m=new THREE.Mesh(new THREE.TubeGeometry(c,90,0.9,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));path.add(m);
       for(let k=0;k<3;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.8,10,8),new THREE.MeshBasicMaterial({color:col,blending:THREE.AdditiveBlending,transparent:true}));path.add(s);pulses.push({c,s,o:k/3})}};
-    const off=(p,dx)=>[p[0]+dx,p[1],p[2]];
-    // left eye: nasal half (sees the LEFT field) crosses to the right brain; temporal half (sees the right field) stays left
-    fiber([off(eyeL,4),[-14,-44,62],[ 2,-46,42],[16,-40,22],off(lgnR,0),[34,-20,-30],[22,-10,-52],v1R],LF);
-    fiber([off(eyeL,-4),[-22,-44,62],[-5,-46,42],[-16,-40,22],off(lgnL,0),[-34,-20,-30],[-22,-10,-52],v1L],RF);
-    // right eye: temporal half sees the LEFT field and stays right; nasal half sees the right field and crosses left
-    fiber([off(eyeR,4),[22,-44,62],[5,-46,42],[16,-40,22],off(lgnR,0),[34,-20,-30],[22,-10,-52],v1R],LF);
-    fiber([off(eyeR,-4),[14,-44,62],[-2,-46,42],[-16,-40,22],off(lgnL,0),[-34,-20,-30],[-22,-10,-52],v1L],RF);
-    // a target in the left half of vision, with light reaching both eyes
-    const star=new THREE.Mesh(new THREE.OctahedronGeometry(5),new THREE.MeshBasicMaterial({color:LF}));star.position.set(-95,-20,250);path.add(star);
+    const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+    const route=(eye,nasalDx,toLeft)=>{const st=[eye[0]+nasalDx,eye[1],eye[2]-8];const lgn=toLeft?lgnL:lgnR,rad=toLeft?radL:radR,v1=toLeft?v1L:v1R;
+      return [st,[st[0]*0.55,-43,72],[toLeft?2:-2,chi[1],chi[2]],[lgn[0]*0.7,-34,22],lgn,rad,mid(rad,v1,0.55),v1]};
+    // nasal retina sees the same-side half of vision and crosses; temporal retina sees the opposite half and stays
+    fiber(route(eyeL,-5,false),LF);  // left eye, nasal half: left field -> right brain
+    fiber(route(eyeL, 5,true),RF);   // left eye, temporal half: right field -> left brain
+    fiber(route(eyeR, 5,true),RF);   // right eye, nasal half: right field -> left brain
+    fiber(route(eyeR,-5,false),LF);  // right eye, temporal half: left field -> right brain
+    const star=new THREE.Mesh(new THREE.OctahedronGeometry(5),new THREE.MeshBasicMaterial({color:LF}));star.position.set(95,-20,260);path.add(star);
     const lm=new THREE.LineBasicMaterial({color:LF,transparent:true,opacity:.5});
     [eyeL,eyeR].forEach(e=>{const g=new THREE.BufferGeometry().setFromPoints([star.position,V(e)]);path.add(new THREE.Line(g,lm))});
-  })();
+  }
 
   /* wave state */
   let waves=[], onsets={}, dirty=true, distCache=new Map();
   const activeHemi=()=>state.scenario==='language'?-1:(state.side>0?-1:1);  // aura on the right = left hemisphere (-1)
+  const activeData=()=>HD?(activeHemi()>0?HD.R:HD.L):null;
   function recompute(){
+    if(!HD)return;
     dirty=false;
-    waves=wavesFor(state.scenario,state);
+    const B=activeData(), hk=activeHemi()>0?'R':'L';
+    waves=wavesFor(state.scenario,state,B);
     const hm=activeHemi()>0?HR:HL, other=activeHemi()>0?HL:HR;
     const P=i=>[B.base[i*3],B.base[i*3+1],B.base[i*3+2]];
+    const geo=src=>{const key=hk+src;let d=distCache.get(key);if(!d){d=geodesic(B,src);distCache.set(key,d);if(distCache.size>24)distCache.delete(distCache.keys().next().value)}return d};
     onsets={};
     ['1','2'].forEach((k,wi)=>{
       const D=hm.geometry.attributes['aD'+k], Al=hm.geometry.attributes['aA'+k];
@@ -423,10 +507,10 @@ function create(el,opts){
       Do.array.fill(1e9);Ao.array.fill(0);Do.needsUpdate=Ao.needsUpdate=true;
       const w=waves[wi];
       if(!w){D.array.fill(1e9);Al.array.fill(0);D.needsUpdate=Al.needsUpdate=true;return}
-      let dist=distCache.get(w.src);if(!dist){dist=geodesic(w.src);distCache.set(w.src,dist);if(distCache.size>24)distCache.delete(distCache.keys().next().value)}
+      const dist=geo(w.src);
       const s=P(w.src), allow=Al.array;
       if(w.dst!==undefined){
-        let d2=distCache.get(w.dst);if(!d2){d2=geodesic(w.dst);distCache.set(w.dst,d2)}
+        const d2=geo(w.dst);
         const D0=dist[w.dst];
         // stay in a band along the shortest route, then fan out around the target area
         for(let i=0;i<B.n;i++)allow[i]=Math.max(1-smooth(w.slack*0.6,w.slack,dist[i]+d2[i]-D0),1-smooth(w.spread*0.7,w.spread,d2[i]));
@@ -440,7 +524,7 @@ function create(el,opts){
         }
       }
       // typical auras do not enter the motor strip (weakness = hemiplegic migraine, a different, rare condition)
-      for(const i of B.lists[R.M1])allow[i]=0;
+      for(const i of (B.lists[R.M1]||[]))allow[i]=0;
       // waves that run until they reach an area
       if(w.reach){let m=1e9;for(const i of B.lists[w.reach]){if(allow[i]>0.5&&dist[i]<m)m=dist[i]}w.max=(m<1e8?m:80)+w.extra}
       D.array.set(dist);D.needsUpdate=Al.needsUpdate=true;
@@ -466,12 +550,13 @@ function create(el,opts){
       case 8:return `Weakness on the ${body} side. That is hemiplegic migraine: rare, and it needs a doctor's assessment`;
       case 9:return lang?'Trouble finding words or understanding speech (language aura)':'Usually nothing: for most people this right-side area does not handle language';
       case 10:return lang?'Speech may come out jumbled or slow':'Usually nothing on the right side';
+      case 11:return 'Moving things may look jerky or strange (motion area MT). Rarely described: treat this as the model\'s prediction';
     }
     return '';
   }
   function buildFeed(){
     const feed=q('.ab-feed');feed.innerHTML='';
-    const items=Object.entries(onsets).filter(([r])=>r!=='2').sort((a,b)=>a[1]-b[1]);
+    const items=Object.entries(onsets).filter(([r])=>r!=='2'&&r!=='11').sort((a,b)=>a[1]-b[1]);
     if(!items.length){const li=document.createElement('li');li.className='past';li.innerHTML='<b>—</b><span></span>';li.lastChild.textContent='No symptoms: the wave never reaches an area with a map you would notice.';feed.appendChild(li)}
     for(const [r,t] of items){const li=document.createElement('li');li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=experience(r,activeHemi());feed.appendChild(li)}
     const sc=SCENARIOS[state.scenario];
@@ -485,14 +570,14 @@ function create(el,opts){
   const LABELS=[
     {k:1,t:'V1 · primary visual cortex',m:1},{k:'pole',t:'Occipital pole (central vision)',m:1},{k:'cal',t:'Calcarine sulcus',m:1},
     {k:6,t:'Hand area',m:0},{k:7,t:'Face area',m:0},{k:'cs',t:'Central sulcus',m:0},{k:9,t:'Language (Wernicke)',m:0},{k:10,t:'Language (Broca)',m:0},{k:'syl',t:'Lateral (Sylvian) fissure',m:0}];
-  const anchorOf=k=>k==='pole'?LM.calcarine[1]:k==='cal'?LM.calcarine[Math.floor(LM.calcarine.length*0.6)]:k==='cs'?LM.central[Math.floor(LM.central.length*0.35)]:k==='syl'?LM.sylvian[Math.floor(LM.sylvian.length*0.5)]:B.anchor[k];
+  const anchorOf=k=>{const B=activeData();if(!B)return null;const i=B.anchorIdx[k];if(i===undefined)return null;const f=state.inflate,a=B.pos,b=B.infl;return [a[i*3]+(b[i*3]-a[i*3])*f,a[i*3+1]+(b[i*3+1]-a[i*3+1])*f,a[i*3+2]+(b[i*3+2]-a[i*3+2])*f]};
   const labEls=LABELS.map(L=>{const d=document.createElement('span');d.className='ab-lab';d.textContent=L.t;labelsEl.appendChild(d);return d});
   const vtmp=new THREE.Vector3();
   function placeLabels(){
     labelsEl.hidden=!state.labels;if(!state.labels)return;
     const h=activeHemi(),W=stage.clientWidth,H=stage.clientHeight;
     LABELS.forEach((L,j)=>{const a=anchorOf(L.k),d=labEls[j];if(!a){d.hidden=true;return}
-      vtmp.set(a[0]*h,a[1],a[2]).project(camera);
+      vtmp.set(a[0],a[1],a[2]).project(camera);
       const on=onsets[L.k]!==undefined&&state.t>=onsets[L.k];
       const show=state.view==='inside'?L.m===1:state.view==='side'||state.view==='top'?L.m===0:true;
       d.hidden=vtmp.z>1||!show;d.style.left=((vtmp.x+1)/2*W)+'px';d.style.top=((1-vtmp.y)/2*H)+'px';d.classList.toggle('on',on||state.focus==L.k)});
@@ -500,9 +585,8 @@ function create(el,opts){
 
   /* field inset: plots what each V1 point's state means in your vision */
   const fc=q('.ab-field'),fx=fc.getContext('2d');
-  const v1list=B.lists[R.V1];
-  const v1field=v1list.map(i=>v1ToField(B.uu[i],B.vv[i]));
   function drawField(){
+    const B=activeData();if(!B)return;const v1list=B.v1list, v1field=B.v1field;
     const S=Math.round(fc.clientWidth*Math.min(devicePixelRatio||1,2));if(!S)return;if(fc.width!==S){fc.width=fc.height=S}
     const h=activeHemi(), sideX=h<0?1:-1, cx=S/2, cy=S/2, rad=S*0.47, FOV=45, ppd=rad/FOV;
     fx.fillStyle='#14182c';fx.fillRect(0,0,S,S);
@@ -517,7 +601,7 @@ function create(el,opts){
       const ev=(D,Al,Rr,w)=>{if(!w||Rr<=0||Al[i]<0.5||D[i]>w.max)return;const s=Rr-D[i];if(s>-1&&s<2.5)fr=1;else if(s>=2.5&&s<12+15)dp=Math.max(dp,s<12?1:1-(s-12)/15)};
       ev(D1,A1,R1,w1);ev(D2,A2,R2,w2);
       if(!fr&&!dp)continue;
-      const r=Math.max(1.2,(E+A)/K*1.5*ppd*0.8);
+      const r=Math.max(1.2,(E+A)/K*(B.real?0.85:1.2)*ppd);
       fx.fillStyle=fr?'rgba(255,214,110,.95)':`rgba(4,5,12,${0.85*dp})`;
       fx.beginPath();fx.arc(cx+sideX*x*ppd,cy-y*ppd,r,0,7);fx.fill();
     }
@@ -537,7 +621,7 @@ function create(el,opts){
     const box=q('.ab-nowtxt');box.innerHTML='';
     if(state.t<0.05){box.textContent='Nothing yet. Press play or drag the timeline.';return}
     if(!cur.length){box.textContent=waves.length?'The wave is spreading, but through cortex you would not notice.':'—';return}
-    const ul=document.createElement('ul');cur.filter(r=>r!=='2'||cur.length===1).forEach(r=>{const li=document.createElement('li');li.textContent=experience(r,activeHemi());if(r==='8')li.className='ab-warn';ul.appendChild(li)});box.appendChild(ul);
+    const ul=document.createElement('ul');cur.filter(r=>r!=='11'&&(r!=='2'||cur.length===1)).forEach(r=>{const li=document.createElement('li');li.textContent=experience(r,activeHemi());if(r==='8')li.className='ab-warn';ul.appendChild(li)});box.appendChild(ul);
   }
 
   /* camera views */
@@ -546,11 +630,13 @@ function create(el,opts){
     back:h=>[[h*115,70,-255],[h*30,0,-30]],
     inside:h=>[[-h*280,20,-45],[h*8,5,-35]],
     side:h=>[[h*265,30,-10],[h*20,0,-10]],
-    top:h=>[[h*8,360,-20],[0,-10,10]],
+    top:h=>[[h*8,380,-10],[0,-10,15]],
   };
   function view(name){
-    if(!VIEWS[name])name='back';state.view=name;const h=activeHemi();const [p,t]=VIEWS[name](h);
-    camGoal={p:new THREE.Vector3(...p),t:new THREE.Vector3(...t)};
+    if(!VIEWS[name])name='back';state.view=name;const B=activeData();const h=B?B.xsign:1;const [p,t]=VIEWS[name](h);
+    // the inflated surface is bigger and sits further from the midline: aim at it and step back
+    const f=state.inflate, tt=new THREE.Vector3(t[0]+h*40*f,t[1],t[2]), pp=new THREE.Vector3(...p).sub(new THREE.Vector3(...t)).multiplyScalar(1+0.45*f).add(tt);
+    camGoal={p:pp,t:tt};
     el.querySelectorAll('.ab-views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===name?'true':'false'));
   }
 
@@ -567,7 +653,7 @@ function create(el,opts){
     const dt=Math.min(0.1,(now-last)/1000);last=now;
     if(state.playing){state.t+=dt*state.rate/60;if(state.t>=state.maxT){state.t=state.maxT;state.playing=false;syncPlay()}listeners.forEach(f=>f(state))}
     if(dirty)recompute();
-    if(!visible)return;
+    if(!visible||!HR){if(HR===null&&visible)renderer.render(scene,camera);return}
     if(camGoal){camera.position.lerp(camGoal.p,0.08);controls.target.lerp(camGoal.t,0.08);if(camera.position.distanceTo(camGoal.p)<1)camGoal=null}
     controls.update();
     const h=activeHemi(), hm=h>0?HR:HL, other=h>0?HL:HR;
@@ -576,7 +662,7 @@ function create(el,opts){
     U.uR2.value=waves[1]?Math.max(0,state.v*(state.t-waves[1].delay)):0;
     U.uM1.value=waves[0]?waves[0].max:80;U.uM2.value=waves[1]?waves[1].max:80;
     O.uR1.value=O.uR2.value=0;
-    const tt=reduce?0:now/1000;[U,O].forEach(u=>{u.uTime.value=tt;u.uRegions.value=state.regions?1:0;u.uFocus.value=state.focus||0});
+    shared.uTime.value=reduce?0:now/1000;shared.uRegions.value=state.regions?1:0;shared.uFocus.value=state.focus||0;shared.uInfl.value=state.inflate;
     // in the inside view, hide the other hemisphere so the medial face shows
     other.visible=state.view!=='inside';
     path.visible=state.pathway;
@@ -598,6 +684,7 @@ function create(el,opts){
   }
   el.querySelectorAll('.ab-tog button').forEach(b=>b.addEventListener('click',()=>{state[b.dataset.t]=!state[b.dataset.t];if(b.dataset.t==='pathway'&&state.pathway)view('top');syncUI()}));
   el.querySelectorAll('.ab-views button').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
+  q('.ab-inflr').addEventListener('input',e=>{state.inflate=+e.target.value;view(state.view)});
   if(opts.controls)q('.ab-scn').addEventListener('change',e=>api.set({scenario:e.target.value}));
   if(opts.controls===true){
     q('.ab-play').addEventListener('click',()=>{if(state.t>=state.maxT)state.t=0;state.playing=!state.playing;syncPlay()});
@@ -613,6 +700,7 @@ function create(el,opts){
       if(o.t!==undefined)state.t=clamp(+o.t,0,state.maxT);
       const after=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v]);
       if(before!==after){dirty=true;if(o.side!==undefined||o.scenario!==undefined)view(state.view)}
+      if(o.inflate!==undefined){state.inflate=clamp(+o.inflate,0,1);const r=q('.ab-inflr');if(r)r.value=state.inflate;view(state.view)}
       syncUI();syncPlay();
     },
     view, play(on){state.playing=on===undefined?!state.playing:!!on;syncPlay()},
@@ -621,11 +709,12 @@ function create(el,opts){
     onsets:()=>Object.assign({},onsets),
     describe(){
       const h=activeHemi();
-      const lines=[`Scenario: ${SCENARIOS[state.scenario].label} (${SCENARIOS[state.scenario].conf}).`,`Time: ${fmt(state.t)} minutes into the aura. Wave speed ${state.v} mm/min.`,`Wave is in the ${h<0?'left':'right'} hemisphere, so symptoms are on the ${h<0?'right':'left'} side.`,`View: ${state.view}. Labels ${state.labels?'on':'off'}, visual pathway ${state.pathway?'shown':'hidden'}.`];
+      const lines=[`Scenario: ${SCENARIOS[state.scenario].label} (${SCENARIOS[state.scenario].conf}).`,`Time: ${fmt(state.t)} minutes into the aura. Wave speed ${state.v} mm/min.`,`Wave is in the ${h<0?'left':'right'} hemisphere, so symptoms are on the ${h<0?'right':'left'} side.`,`View: ${state.view}. Labels ${state.labels?'on':'off'}, visual pathway ${state.pathway?'shown':'hidden'}, surface ${state.inflate>0.5?'inflated':'folded'}.`,`Anatomy: ${HD&&HD.R.real?'real FreeSurfer fsaverage brain with histology-based area labels':'generated schematic brain'}.`];
       const on=Object.entries(onsets).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`${REGION_NAMES[r]} reached at ${fmt(t)}${state.t>=t?' (already)':''}`);
       if(on.length)lines.push('Predicted symptom onsets: '+on.join('; ')+'.');
       return lines.join('\n');
     },
+    ready:()=>!!HD,
     dispose(){cancelAnimationFrame(raf);io.disconnect();renderer.dispose()}
   };
   if(stage.clientWidth<520)state.labels=false;   // labels crowd a phone screen; the Labels button turns them on
@@ -660,7 +749,7 @@ function tutor(el,brain,o){
   const add=(cls,txt)=>{const d=document.createElement('div');d.className='abt-msg '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const act=txt=>{const d=document.createElement('div');d.className='abt-act';d.textContent='↳ '+txt;log.appendChild(d);log.scrollTop=log.scrollHeight};
   const RULES=()=>`You are a warm, precise tutor helping someone who has migraine with aura understand the science. Explain plainly, in short paragraphs (under 170 words unless asked for more). Stay accurate: say how certain each claim is (established, likely, hypothesis, unknown). Never give personal medical advice; for warning signs (first-ever aura, sudden severe symptoms, weakness, aura over an hour, vision loss in one eye) say to get urgent medical care. End most answers with one short question that makes the learner recall or predict something.
-${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, toggle). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2/V3, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 20 whole touch strip, 0 none. Views: back, inside, side, top.`:''}
+${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, inflate, toggle). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2/V3, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 11 MT (motion), 20 whole touch strip, 0 none. Views: back, inside, side, top.`:''}
 Facts from the learner's study guide (trust these over memory):
 ${o.facts}
 ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
@@ -669,6 +758,7 @@ ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
     {name:'set_time',description:'Move the aura clock to a minute (0-45) and optionally play it. Returns the model state.',inputSchema:{type:'object',properties:{minutes:{type:'number'},play:{type:'boolean'}},required:['minutes']},execute:i=>{brain.set({t:Number(i.minutes)});if(i.play)brain.play(true);act('time → '+Number(i.minutes).toFixed(1)+' min');return brain.describe()}},
     {name:'set_view',description:'Point the camera: back, inside (medial face, where V1 is), side, or top.',inputSchema:{type:'object',properties:{view:{type:'string',enum:['back','inside','side','top']}},required:['view']},execute:i=>{brain.view(String(i.view));act('view → '+i.view);return 'ok'}},
     {name:'highlight_area',description:'Make one brain area pulse so the learner can find it. Use 0 to clear.',inputSchema:{type:'object',properties:{area:{type:'number'}},required:['area']},execute:i=>{brain.focus(Number(i.area));act('highlight → '+(brain.REGION_NAMES[i.area]||'none'));return 'ok'}},
+    {name:'inflate',description:'Inflate the brain surface like a balloon (1) so the folds open up and V1 inside the calcarine sulcus becomes visible, or fold it back (0).',inputSchema:{type:'object',properties:{amount:{type:'number'}},required:['amount']},execute:i=>{brain.set({inflate:Number(i.amount)});act('inflate → '+Number(i.amount));return 'ok'}},
     {name:'toggle',description:'Show or hide labels, coloured areas, or the visual pathway from eyes to cortex.',inputSchema:{type:'object',properties:{what:{type:'string',enum:['labels','regions','pathway']},on:{type:'boolean'}},required:['what','on']},execute:i=>{const k=String(i.what);brain.state[k]=!!i.on;brain.set({});act(k+' '+(i.on?'on':'off'));return 'ok'}},
   ]:[];
   form.addEventListener('submit',async e=>{
@@ -702,5 +792,5 @@ ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
   return {ask(t){ta.value=t;form.requestSubmit()}};
 }
 
-window.AuraBrain={create,tutor,SCENARIOS,build:buildBrain,_v1ToField:v1ToField,_fieldToV1:fieldToV1};
+window.AuraBrain={create,tutor,SCENARIOS,_v1ToField:v1ToField,_fieldToV1:fieldToV1};
 })();

@@ -130,7 +130,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2 id="b3h">Inside the brain, in 3D <span>drag to turn · pinch or scroll to zoom</span></h2>
     <p class="b3-intro">The same wave on a see-through model of the whole brain, kept in step with the timeline above. Pick a scenario to see what happens when the wave travels beyond visual cortex, and watch the symptom timeline fill in. Change <em>Side of vision</em> or the starting point below and the wave moves to match.</p>
     <div id="brain3d"></div>
-    <p class="b3-acc">How accurate is this model? The lobes, the four main folds and where each area sits are typical human anatomy. The small folds are generated, so they won't match any real brain. V1's visual-field map uses the same Horton &amp; Hoyt numbers as the simulator above. The time it takes the wave to reach each area is calculated from its distance along the brain's surface.</p>
+    <p class="b3-acc">How accurate is this model? This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans. V1, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The wave travels through the grey matter, dipping into and out of the folds. Slide <em>Folded → Inflated</em> to open the folds and see V1 come out of the calcarine sulcus. Two parts are estimates: the hand and face areas are placed along the touch strip using the classic body map, and V1's visual-field map uses the Horton &amp; Hoyt numbers from above. fsaverage's V1 is about 65 mm long, shorter than the 80 mm average, so in 3D the wave leaves V1 a few minutes sooner. Real brains differ in this way too.</p>
     <div id="tutor"></div>
   </section>
 
@@ -186,11 +186,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <p>The wave isn't drawn as a full expanding circle. Real auras are C-shaped and don't engulf the whole half of vision, which Dahlem and colleagues model as a <em>travelling wave segment</em>: a front of limited width. Here the front spans ±70° around its direction of travel. Behind the front, cortex is silent for a few minutes (the blind patch, drawn as smudged loss of detail rather than black, because the brain tends to fill gaps in), then recovers over several more minutes. So vision clears from the centre outward while the arc is still moving at the edge.</p>
 
     <h3>6. The 3D brain</h3>
-    <p>The 3D model places primary visual cortex along the calcarine sulcus on the brain's inner face, with central vision at the occipital pole, and gives every point the same visual-field coordinates used above. It's squeezed sideways because the real V1 is folded deep inside the sulcus. Beyond V1, the wave advances over the brain surface by its shortest path (the geodesic distance) at the speed you set, and stays inside one hemisphere. That's how the model predicts when tingling or speech trouble would start. It also shows a real open question: one wave from visual cortex would take about half an hour to reach the hand area, yet many people feel tingling sooner. That gap is one reason researchers suspect separate waves in different areas.</p>
+    <p>The 3D model is FreeSurfer's fsaverage brain, an average of 40 MRI scans, reduced to about 41,000 points per hemisphere. The wave runs over the midthickness surface, halfway through the grey matter. The areas come from post-mortem histology maps on that surface: V1, V2 and MT (Hinds et al. 2008; Fischl et al. 2008), the touch strip (Brodmann areas 3a, 3b, 1 and 2), the motor strip (area 4) and Broca's area (areas 44 and 45). Wernicke's area is taken as the back of the superior temporal gyrus (Desikan atlas). Inside V1, each point is given a visual-field position by measuring distance forward from the occipital pole and distance across from the floor of the calcarine sulcus, then applying the Horton &amp; Hoyt map. Beyond V1, the wave advances over the brain surface by its shortest path (the geodesic distance) at the speed you set, and stays inside one hemisphere. That's how the model predicts when tingling or speech trouble would start. It also shows a real open question: one wave from visual cortex would take about half an hour to reach the hand area, yet many people feel tingling sooner. That gap is one reason researchers suspect separate waves in different areas.</p>
 
     <h3>What this can't show</h3>
     <ul>
-      <li>Real V1 is folded inside the calcarine fissure and varies in size between people by up to about 2–3 times. The map here is an average, flattened.</li>
+      <li>V1 varies in size between people by up to about 2–3 times. The flat map above uses an average; the 3D brain is one average brain, not yours.</li>
       <li>Not every aura is typical. Some start in the periphery and move inward, some are blind spots without zigzags, and some are heat-haze distortions. The controls cover the common range.</li>
       <li>The rate of flicker, colours and exact zig size vary between people and between attacks.</li>
       <li>The room and reading scenes aren't drawn to true scale. Text is sized at 0.9° per letter so it stays legible; real print is smaller, so a real early scotoma blocks more letters than shown.</li>
@@ -208,7 +208,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>McLeod et al. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
       <li>Gollion C et al. Somatosensory migraine auras evoked by bihemispheric cortical spreading depression events in human parietal cortex. J Cereb Blood Flow Metab, 2025.</li>
       <li>Penfield W, Boldrey E. Somatic motor and sensory representation in the cerebral cortex of man as studied by electrical stimulation. Brain, 1937.</li>
+      <li>Fischl B et al. Cortical surface-based analysis II: inflation, flattening, and a surface-based coordinate system. NeuroImage, 1999. (fsaverage)</li>
+      <li>Fischl B et al. Cortical folding patterns and predicting cytoarchitecture. Cereb Cortex, 2008. (Brodmann-area labels)</li>
+      <li>Hinds OP et al. Accurate prediction of V1 location from cortical folds in a surface coordinate system. NeuroImage, 2008.</li>
+      <li>Desikan RS et al. An automated labeling system for subdividing the human cerebral cortex on MRI scans. NeuroImage, 2006.</li>
     </ul>
+    <p class="sources">3D brain: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>. This is a modified version (downsampled and re-labelled for teaching) and is not endorsed by MGH.</p>
     <p class="sources">For learning only. A first aura, sudden onset, weakness, or loss of vision in one eye needs urgent medical care.</p>
   </section>
 </div>

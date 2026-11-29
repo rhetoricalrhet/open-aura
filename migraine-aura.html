@@ -490,7 +490,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       </div>
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     </div>
-    <p class="lab-acc"><strong>How accurate is this model?</strong> The lobes, the four main folds and where each area sits are typical human anatomy, at real size in millimetres. The small folds are generated, so they won't match any real brain, and real visual cortex is folded deep inside the calcarine sulcus. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing.</p>
+    <p class="lab-acc"><strong>How accurate is this model?</strong> This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing.</p>
     <div id="gTutor"></div>
   </section>
 
@@ -830,6 +830,9 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <li>Costa C et al. Cortical spreading depression as a target for anti-migraine agents. J Headache Pain, 2013.</li>
     <li>Ayata C, Hougaard A et al. Tsunamis hiding in plain sight: spreading depression in clinical neurology. Nat Rev Neurol, 2026.</li>
     <li>Alpay B, Vuralli D, Belen HB. Is canonical SD a clinically relevant model of migraine? Argument con. J Headache Pain, 2025.</li>
+    <li>Fischl B et al. Cortical folding patterns and predicting cytoarchitecture. Cereb Cortex, 2008.</li>
+    <li>Hinds OP et al. Accurate prediction of V1 location from cortical folds in a surface coordinate system. NeuroImage, 2008.</li>
+    <li>3D brain: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), modified for teaching under the FreeSurfer Software License (licenses/brain-data-LICENSE.txt).</li>
     <li>Ashina M et al. A monoclonal antibody to PACAP for migraine prevention. NEJM, 2024.</li>
     <li>Strong AJ et al. Spreading and synchronous depressions of cortical activity in acutely injured human brain. Stroke, 2002.</li>
     <li>Dreier JP. The role of spreading depression, spreading depolarization and spreading ischemia in neurological disease. Nat Med, 2011.</li>
@@ -1130,6 +1133,7 @@ ICHD-3 aura criteria, the 6 S's, need 3 of 6: Slow (spreads over 5 min or more),
 Aura types: visual (over 90%), sensory, speech/language, motor (hemiplegic, rare), brainstem, retinal.
 Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw parietal changes during sensory aura, sometimes in both hemispheres.
 Language areas are in the left hemisphere for most people.
+The 3D model is the real FreeSurfer fsaverage brain (average of 40 MRI scans) with histology-based labels for V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45); about two-thirds of cortex lies inside folds, and 'inflating' the surface reveals it.
 Pain: CSD activates the trigeminovascular system (meningeal pain nerves) about 15-20 minutes later in animals, via pannexin-1 and inflammatory signalling (Karatas 2013; Zhang 2010; Kaya 2025); CGRP and PACAP are key messengers. Why some auras have no headache is unknown (Hougaard, Ayata et al. 2025 call the link mysterious).
 Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
 Migraine with aura roughly doubles relative stroke risk; absolute risk stays low; smoking and estrogen-containing contraceptives add to it.
@@ -1145,13 +1149,17 @@ if(!brain){$('tour').hidden=true;return}
 /* ---------- guided tour ---------- */
 const STEPS=[
  {title:'Meet the brain',set:{scenario:'visual',t:0,side:1,view:'back',labels:true,regions:true,pathway:false,focus:0},
-  text:'This is a see-through human brain at real size. The coloured patches are the areas aura can reach: teal is primary visual cortex (V1), pink is the touch map, violet is language and orange is the motor strip.',
+  text:'This is a real average human brain, built from 40 people\'s MRI scans (FreeSurfer fsaverage), shown see-through at true size. The coloured patches are the areas aura can reach: teal is primary visual cortex (V1), pink is the touch map, violet is language and orange is the motor strip.',
   q:{p:'Before you look closely: where in the brain do you think vision is processed?',o:['The front','The top','The back','The sides'],a:2,
      e:'The back. Vision is handled by the occipital lobe, the furthest part from your eyes. That is why visual aura is the most common kind: CSD most often starts back here.'}},
  {title:'Vision lives on the inner face',set:{view:'inside',focus:1,pathway:false},
   text:"We've hidden the other half of the brain so you can see the inner face. V1 (pulsing teal) runs along a deep fold called the calcarine sulcus. Points above the fold see the lower half of your vision, and points below it see the upper half.",
   q:{p:'Which part of V1 do you think handles the centre of your vision?',o:['The tip at the very back (the occipital pole)','The far front end','It is spread evenly'],a:0,
      e:'The occipital pole. Central vision sits at the back tip and the edges of vision lie further forward. Because central vision gets so much cortex, the first 2.5° of your vision covers about 25 mm of V1.'}},
+ {title:'Open up the folds',set:{view:'inside',focus:1,pathway:false,inflate:1},
+  text:'Most of V1 is hidden inside the calcarine sulcus. Neuroscientists open the folds by "inflating" the surface like a balloon. Dark areas were inside folds and light areas were on top. Drag the Folded/Inflated slider on the brain to go back and forth.',
+  q:{p:'Roughly how much of the cortex is hidden inside folds?',o:['About a tenth','About a third','About two-thirds'],a:2,
+     e:'About two-thirds. Folding packs a sheet of roughly 1,000 cm² per hemisphere into the skull. That is why a wave travelling at a steady speed through cortex can appear to jump on the outside of the brain: much of its path runs inside folds.'}},
  {title:'Why an aura stays on one side',set:{view:'top',focus:0,pathway:true},
   text:'This is the visual pathway seen from above. Light from a point on your left (the cyan star) lands on both eyes. The fibres from both eyes carrying the left half of vision meet at the optic chiasm and travel to the right hemisphere. Amber fibres carry the right half to the left hemisphere.',
   q:{p:'Your aura is on the right. You close your left eye. What happens?',o:['It disappears','It stays the same','It moves to the left'],a:1,
@@ -1196,6 +1204,7 @@ function show(i){
   const S=STEPS[step],set=Object.assign({},S.set);
   const play=set.play;delete set.play;
   ['labels','regions','pathway'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
+  if(!('inflate' in set))set.inflate=0;
   if('view' in set){const v=set.view;delete set.view;brain.set(set);brain.view(v)}else brain.set(set);
   if('focus' in S.set)brain.focus(S.set.focus);
   brain.play(!!play);
