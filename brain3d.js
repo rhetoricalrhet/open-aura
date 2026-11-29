@@ -400,9 +400,9 @@ function csdSpeed(tAct,geo){
    pain: 'dim' (lining nerves fire less), 'half' (one fibre type blocked), 'block' (the relay is blocked).
    at: where the "acts here" marker goes. Teaching, not advice. */
 const TREATMENTS={
-  prev:{name:'Older daily preventives (topiramate, valproate, propranolol, amitriptyline)',short:'Older preventives',group:'Preventive',step:[0],wave:'fizzle',at:'wave',conf:'Established',
+  prev:{name:'Older daily preventives (topiramate, valproate, propranolol, amitriptyline)',short:'Older preventives',group:'Preventive',step:[0],wave:'fizzle',at:'wave',conf:'Plausible',
     how:'Taken every day for weeks to months. In rats, weeks of daily dosing made cortex harder to tip into a wave: potassium set off 40–80% fewer waves, and it took a stronger electrical jolt to start one. A single dose did nothing, which fits with these drugs needing weeks to work in people.',
-    ev:'Wave effect: rat studies (Ayata 2006). Fewer migraine days: large trials in people.',
+    ev:'Fewer migraine days: established in large trials in people. The wave effect shown here: rat studies only (Ayata 2006), so the badge rates the mechanism, not the benefit.',
     shows:'The wave starts but fizzles out before it can spread. In real life a preventive makes attacks less frequent, not impossible.'},
   lam:{name:'Lamotrigine',short:'Lamotrigine',group:'Preventive',step:[0],wave:'fizzle',at:'wave',conf:'Plausible',
     how:'An anti-seizure drug that calms overactive sodium channels and glutamate release. In a 3-year open-label study of 59 people, auras fell from about 1.5 to 0.4 a month and got shorter (27 to 8 minutes on average); attacks fell less, from 2.1 to 1.2 a month. It is not licensed for migraine; doctors sometimes use it off-label for frequent or long auras.',
@@ -431,7 +431,7 @@ const TREATMENTS={
   tms:{name:'Single-pulse TMS device',short:'TMS device',group:'Device',step:[0],wave:'stop',at:'wave',conf:'Plausible',
     how:'A hand-held device held against the back of the head gives a brief magnetic pulse that induces a small current in the cortex. In rats, a pulse given right after a wave was set off suppressed it (a pulse given beforehand did nothing). In a trial where people used it during their aura, 39% were pain-free at 2 hours vs 22% with a sham device.',
     ev:'Rats: Andreou 2016. People: one trial in migraine with aura (Lipton 2010).',
-    shows:'Used 6 minutes into the aura, the wave stops where it is, as in the rat studies. The trial in people measured pain, not the aura, so whether it shortens a real aura is unknown.'}
+    shows:'Used 6 minutes into the aura, the wave stops where it is, the way pulses suppressed it in rats (less consistently in cats). The trial in people measured pain, not the aura, so whether it shortens a real aura is unknown.'}
 };
 
 /* ---------------- styles ---------------- */
@@ -522,7 +522,7 @@ const CSS=`
 .ab-rxcard p{margin:0;font-size:.85rem;line-height:1.45}
 .ab-rxcard .ab-rxout{font-weight:600;color:#2f7fd8}
 .ab-rxcard .ab-rxev{font-size:.76rem;color:var(--ab-muted)}
-.ab-rxcard .ab-conf{color:#fff;background:#3a4fb8}
+.ab-rxcard .ab-conf{color:#fff}
 .ab-steps li.rx{border-color:#2f7fd8;opacity:1}
 .ab-rxtag{display:inline-block;margin-left:.4rem;font-size:.66rem;font-weight:700;color:#fff;background:#2f7fd8;border-radius:999px;padding:.05rem .45rem;vertical-align:middle}
 .ab-lab.ab-rxlab{background:#2f7fd8;border-color:#9cc8ff;color:#fff;font-size:.72rem}
@@ -743,6 +743,7 @@ function create(el,opts){
   function recompute(){
     if(!HD)return;
     dirty=false;
+    painT={nerve:Infinity,head:Infinity,blocked:Infinity,mild:false};
     const B=activeData(), hk=activeHemi()>0?'R':'L';
     waves=wavesFor(state.scenario,state,B);
     const hm=activeHemi()>0?HR:HL, other=activeHemi()>0?HL:HR;
@@ -780,7 +781,8 @@ function create(el,opts){
       // treatments that act on the wave itself
       const X=rxNow();
       if(X&&X.wave==='fizzle')w.max=Math.min(w.max,9);
-      if(X&&X.wave==='stop')w.max=Math.min(w.max,Math.max(0,state.rxT-w.delay)*state.v+3);
+      // the front fades over its last ~7 mm, so cap 7 mm past the pulse point; waves that start after the pulse are untouched
+      if(X&&X.wave==='stop'&&w.delay<state.rxT)w.max=Math.min(w.max,(state.rxT-w.delay)*state.v+7);
       D.array.set(dist);D.needsUpdate=Al.needsUpdate=true;
       for(const r in B.lists){let m=1e9;for(const i of B.lists[r]){if(allow[i]>0.5&&dist[i]<w.max-4&&dist[i]<m)m=dist[i]}
         if(m<1e8){const t=w.delay+m/state.v;if(!(r in onsets)||t<onsets[r])onsets[r]=t}}
@@ -892,7 +894,7 @@ function create(el,opts){
     for(const [r,t] of items){const li=document.createElement('li');li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=experience(r,activeHemi());feed.appendChild(li)}
     const X=rxNow();
     if(X&&isFinite(painT.blocked)){const li=document.createElement('li');li.className='rx';li.dataset.t=painT.blocked;li.innerHTML=`<b>${fmt(painT.blocked)}</b><span></span>`;li.lastChild.textContent=`The headache would start here, but the ${X.short.toLowerCase()} blocks the signal (in this model)`;feed.appendChild(li)}
-    if(X&&X.wave){const t=X.wave==='stop'?state.rxT:1.5,li=document.createElement('li');li.className='rx';li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=X.wave==='stop'?'TMS pulse: the wave stops spreading (rat result)':'The wave fizzles out before it can spread';feed.appendChild(li)}
+    if(X&&X.wave){const t=X.wave==='stop'?state.rxT:1.5,li=document.createElement('li');li.className='rx';li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=X.wave==='stop'?'TMS pulse: the wave stops spreading (as suppressed in rats)':'The wave fizzles out before it can spread';feed.appendChild(li)}
     if(isFinite(painT.head)){const side=activeHemi()<0?'left':'right';
       [[painT.nerve,'Pain nerves in the brain\'s lining switch on (timing from animal studies)'],[painT.head,`Headache likely begins, often on the ${side} side (the same side as the wave), though it can be on both sides or the other side`]].forEach(([t,txt])=>{
         const li=document.createElement('li');li.className='pain';li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=txt;feed.appendChild(li)});
@@ -975,7 +977,7 @@ function create(el,opts){
     if(!cur.length&&state.t<painT.head&&state.t<painT.blocked){box.textContent=waves.length?'The wave is spreading, but through cortex you would not notice.':'—';return}
     const ul=document.createElement('ul');cur.filter(r=>r!=='11'&&(r!=='2'||cur.length===1)).forEach(r=>{const li=document.createElement('li');li.textContent=experience(r,activeHemi());if(r==='8')li.className='ab-warn';ul.appendChild(li)});
     if(state.t>=painT.head){const li=document.createElement('li');li.className='ab-warn';li.textContent=`Headache, often on the ${activeHemi()<0?'left':'right'} side`+(painT.mild?', likely milder':'');ul.appendChild(li)}
-    if(state.t>=painT.blocked){const li=document.createElement('li');li.textContent=`No headache: the ${rxNow().short.toLowerCase()} blocked the pain signal in this model`;ul.appendChild(li)}
+    const RX=rxNow();if(RX&&state.t>=painT.blocked){const li=document.createElement('li');li.textContent=`No headache: the ${RX.short.toLowerCase()} blocked the pain signal in this model`;ul.appendChild(li)}
     box.appendChild(ul);
   }
 
@@ -1074,12 +1076,15 @@ function create(el,opts){
       const before=KEY(), rxBefore=state.rx;
       Object.assign(state,o);
       if(o.rx!==undefined){if(!TREATMENTS[state.rx])state.rx='';const X=rxNow();
-        if(X&&state.rx!==rxBefore){if(X.wave){state.model='ring';if(state.view!=='back'&&state.view!=='inside')view('back')}if(X.pain){state.pain=true;view('side');const c=q('.ab-chain');if(c)c.open=true}}}
+        if(X&&X.wave){state.model='ring';if(state.rx!==rxBefore&&state.view!=='back'&&state.view!=='inside')view('back')}
+        if(X&&X.pain){state.pain=true;if(state.rx!==rxBefore)view('side');const c=q('.ab-chain');if(c)c.open=true}}
+      // the physics model simulates the wave itself, so a treatment drawn as acting on the wave can't apply to it
+      else if(state.model==='physics'&&rxNow()&&rxNow().wave)state.rx='';
       if(o.t!==undefined)state.t=clamp(+o.t,0,state.maxT);
       const after=KEY();
       if(before!==after){dirty=true;if(o.side!==undefined||o.scenario!==undefined)view(state.view)}
       if(o.inflate!==undefined){state.inflate=clamp(+o.inflate,0,1);const r=q('.ab-inflr');if(r)r.value=state.inflate;view(state.view)}
-      syncUI();syncPlay();
+      syncUI();syncPlay();if(o.rx!==undefined||o.rxWhen!==undefined||o.model!==undefined)syncRx();
     },
     view, play(on){state.playing=on===undefined?!state.playing:!!on;syncPlay()},
     focus(k){state.focus=k||0},
@@ -1129,7 +1134,7 @@ function tutor(el,brain,o){
   const add=(cls,txt)=>{const d=document.createElement('div');d.className='abt-msg '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const act=txt=>{const d=document.createElement('div');d.className='abt-act';d.textContent='↳ '+txt;log.appendChild(d);log.scrollTop=log.scrollHeight};
   const RULES=()=>`You are a warm, precise tutor helping someone who has migraine with aura understand the science. Explain plainly, in short paragraphs (under 170 words unless asked for more). Stay accurate: say how certain each claim is (established, likely, hypothesis, unknown). Never give personal medical advice; for warning signs (first-ever aura, sudden severe symptoms, weakness, aura over an hour, vision loss in one eye) say to get urgent medical care. End most answers with one short question that makes the learner recall or predict something.
-${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, set_physics, inflate, toggle). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 11 MT (motion), 20 whole touch strip, 0 none. Views: back, inside, side, top.`:''}
+${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, set_physics, inflate, toggle, set_treatment). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 11 MT (motion), 20 whole touch strip, 0 none. Views: back, inside, side, top. Treatment ids for set_treatment: ${Object.entries(TREATMENTS).map(([k,x])=>k+' ('+x.short+')').join(', ')}, none. When asked where or how a treatment works, show it with set_treatment, and remind the learner that choosing treatment is for them and their doctor.`:''}
 Facts from the learner's study guide (trust these over memory):
 ${o.facts}
 ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
