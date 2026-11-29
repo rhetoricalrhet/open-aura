@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open Aura Guide</title>
+<meta name="description" content="A guide to the science of migraine aura, with a guided 3D tour and tools to help you remember it.">
+<meta property="og:title" content="Open Aura Guide">
+<meta property="og:description" content="A guide to the science of migraine aura, with a guided 3D tour and tools to help you remember it.">
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cpath d='M18 44a18 18 0 0 1 28-26' fill='none' stroke='%23f3c46a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23ffe6b0'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (study guide), dark "closed-eye" hero with a live scintillating scotoma, chapters with memory hooks, then a flashcard + quiz toolkit. */
+:root{
+  --bg:#f5f6fa; --surface:#ffffff; --ink:#151a2d; --muted:#5b6482; --line:#dde1ec;
+  --accent:#3c4fd6; --accent-soft:#e7eafc; --spark:#c97a0c; --spark-soft:#fbf0dc;
+  --warn:#b8382a; --warn-soft:#fbe6e3; --ok:#23845a; --ok-soft:#e1f3ea;
+  --hero:#10142e; --hero-ink:#eef0fb; --hero-muted:#a7aed0;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1020; --surface:#151a2f; --ink:#e8ebf7; --muted:#9aa3c2; --line:#272e4c;
+  --accent:#8e9cff; --accent-soft:#1f2650; --spark:#f3b34c; --spark-soft:#3a2c12;
+  --warn:#ff8270; --warn-soft:#3d1c18; --ok:#5fd09a; --ok-soft:#14352a;
+  --hero:#070a17; --hero-ink:#eef0fb; --hero-muted:#a7aed0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1020; --surface:#151a2f; --ink:#e8ebf7; --muted:#9aa3c2; --line:#272e4c;
+  --accent:#8e9cff; --accent-soft:#1f2650; --spark:#f3b34c; --spark-soft:#3a2c12;
+  --warn:#ff8270; --warn-soft:#3d1c18; --ok:#5fd09a; --ok-soft:#14352a;
+  --hero:#070a17; --hero-ink:#eef0fb; --hero-muted:#a7aed0; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.65}
+.wrap{max-width:46rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:700;margin-top:1.6rem}
+p{margin:.8rem 0}
+a{color:var(--accent)}
+strong{font-weight:650}
+.mono{font-family:var(--f-mono);font-size:.88em}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:0;max-width:64rem;margin:0 auto}
+.hero canvas{width:100%;height:clamp(260px,46vw,420px);display:block}
+.hero-text{padding-block:1.5rem 2.6rem}
+.hero h1{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:800;letter-spacing:-.025em}
+.hero .lede{font-size:1.15rem;color:var(--hero-ink);max-width:38rem}
+.hero .eyebrow{color:var(--hero-muted)}
+.hero .caption{color:var(--hero-muted);font-size:.85rem;font-family:var(--f-mono)}
+
+/* toc */
+.toc{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:1.6rem 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;font-size:.85rem;padding:.25rem .65rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.toc a:hover,.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+
+section{padding-block:2.6rem 0}
+section > .eyebrow{display:block;margin-bottom:.4rem}
+
+/* memory hook */
+.hook{background:var(--spark-soft);border-radius:10px;padding:1rem 1.15rem;margin:1.2rem 0}
+.hook .eyebrow{color:var(--spark)}
+.hook p{margin:.35rem 0 0}
+.hook strong{color:var(--ink)}
+
+.note{border-left:3px solid var(--line);padding-left:1rem;color:var(--muted);font-size:.95rem}
+.warnbox{background:var(--warn-soft);border-radius:10px;padding:1rem 1.15rem;margin:1.2rem 0}
+.warnbox .eyebrow{color:var(--warn)}
+
+/* phase timeline */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:1.2rem 0}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem}
+.phase.on{border-color:var(--spark);box-shadow:0 0 0 1px var(--spark) inset}
+.phase b{display:block;font-family:var(--f-display);font-size:1.05rem}
+.phase .dur{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.phase p{font-size:.86rem;margin:.4rem 0 0;line-height:1.45;color:var(--muted)}
+@media (max-width:640px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* lists of types */
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.type{border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;background:var(--surface);min-width:0}
+.type .letter{font-family:var(--f-display);font-weight:800;font-size:1.5rem;color:var(--accent);line-height:1}
+.type b{font-family:var(--f-display)}
+.type p{margin:.3rem 0 0;font-size:.9rem;color:var(--muted);line-height:1.45}
+@media (max-width:560px){.types{grid-template-columns:1fr}}
+
+/* criteria */
+.crit{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.45rem}
+.crit li{display:grid;grid-template-columns:2.4rem 1fr;gap:.7rem;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
+.crit .s{font-family:var(--f-display);font-weight:800;font-size:1.3rem;color:var(--spark)}
+.crit .k{font-weight:650}
+.crit .d{color:var(--muted);font-size:.92rem}
+
+/* table */
+.tablewrap{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.92rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+
+/* chain */
+.chain{list-style:none;counter-reset:c;padding:0;margin:1rem 0;display:grid;gap:0}
+.chain li{counter-increment:c;position:relative;padding:.1rem 0 1rem 2.6rem}
+.chain li::before{content:counter(c);position:absolute;left:0;top:.1rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--f-mono);font-size:.8rem;font-weight:600;display:grid;place-items:center}
+.chain li::after{content:"";position:absolute;left:.88rem;top:2.05rem;bottom:.15rem;width:2px;background:var(--line)}
+.chain li:last-child::after{display:none}
+.chain b{font-family:var(--f-display)}
+
+/* CSD figure */
+figure{margin:1.4rem 0}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:30rem;height:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.wave{animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:translateX(-160px)}to{transform:translateX(560px)}}
+@media (prefers-reduced-motion:reduce){.wave{animation:none;transform:translateX(200px)}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1.2rem 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:.85rem;color:var(--muted);line-height:1.35;display:block;margin-top:.25rem}
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+
+/* compare */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+.vs > div{border-radius:10px;padding:.9rem 1rem;min-width:0}
+.vs .a{background:var(--accent-soft)}
+.vs .b{background:var(--warn-soft)}
+.vs h4{margin:0 0 .3rem;font-family:var(--f-display);font-size:1.05rem}
+.vs ul{margin:0;padding-left:1.1rem;font-size:.92rem}
+@media (max-width:560px){.vs{grid-template-columns:1fr}}
+
+/* toolkit */
+.toolkit{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:3rem;padding-block:2.4rem}
+.card-stage{perspective:1200px;margin:1.2rem 0 .8rem}
+.flash{position:relative;width:100%;min-height:15rem;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.flash.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:1.4rem 1.5rem;display:flex;flex-direction:column;justify-content:center;gap:.5rem}
+.front{background:var(--hero);color:var(--hero-ink)}
+.front .eyebrow{color:var(--hero-muted)}
+.back{background:var(--accent-soft);color:var(--ink);transform:rotateY(180deg)}
+.face .q{font-family:var(--f-display);font-size:clamp(1.2rem,3.5vw,1.55rem);font-weight:700;line-height:1.25}
+.face .a{font-size:1rem;line-height:1.5}
+.flash:focus-visible{outline:3px solid var(--spark);outline-offset:4px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){.flash{transition:none}}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{font:inherit;font-size:.9rem;font-weight:600;border-radius:8px;padding:.5rem .9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.good{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.btn.again{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.progress{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);margin-left:auto}
+
+.quiz{display:grid;gap:1rem;margin-top:1rem}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:1rem;background:var(--bg)}
+.qitem p.qq{font-weight:650;margin:0 0 .6rem}
+.opts{display:grid;gap:.4rem}
+.opt{font:inherit;font-size:.93rem;text-align:left;padding:.55rem .8rem;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--warn-soft);border-color:var(--warn)}
+.why{font-size:.88rem;color:var(--muted);margin:.6rem 0 0}
+
+.journal{display:grid;gap:.4rem;margin:1rem 0}
+.journal label{margin-top:.8rem;font-size:.95rem}
+.journal label span{display:block;color:var(--muted);font-size:.85rem}
+.journal textarea{width:100%;font:inherit;font-size:.95rem;padding:.6rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.journal textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sources{font-size:.86rem;color:var(--muted)}
+.sources li{margin:.3rem 0}
+footer{padding-block:2rem 3rem;font-size:.85rem;color:var(--muted)}
+/* --- learning-tool additions --- */
+.predict{background:var(--accent-soft);border-radius:10px;padding:.7rem 1rem;font-size:.95rem;margin:1rem 0}
+.predict .eyebrow{color:var(--accent);margin-right:.3rem}
+details.check{margin:1.4rem 0 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.check summary{cursor:pointer;padding:.7rem 1rem;font-weight:650;font-size:.95rem;color:var(--accent)}
+details.check summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font-size:.95rem}
+.reveal{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:.1rem .55rem;cursor:pointer}
+.ca{display:block;color:var(--ok);margin-top:.2rem}
+.tiers{display:grid;gap:.7rem;margin:1rem 0}
+.tier{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:var(--surface)}
+.tier ul{margin:.4rem 0 0;padding-left:1.1rem;font-size:.95rem}
+.tier li{margin:.3rem 0}
+.tier-def{margin:.4rem 0 0;color:var(--muted);font-size:.88rem}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:.2rem .6rem;border-radius:999px}
+.b1{background:var(--ok-soft);color:var(--ok)}
+.b2{background:var(--accent-soft);color:var(--accent)}
+.b3{background:var(--spark-soft);color:var(--spark)}
+.b4{background:var(--warn-soft);color:var(--warn)}
+.b5{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.myths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.myth{border:1px solid var(--line);border-radius:10px;padding:.8rem .95rem;background:var(--surface);min-width:0}
+.myth .m{margin:0;font-weight:650;color:var(--warn);text-decoration:line-through;text-decoration-thickness:1px}
+.myth .f{margin:.35rem 0 0;font-size:.92rem}
+@media (max-width:600px){.myths{grid-template-columns:minmax(0,1fr)}}
+.gloss-filter{width:100%;font:inherit;font-size:.95rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);margin:.3rem 0 .8rem}
+.gloss{margin:0;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.gloss > div{padding:.6rem .9rem;border-bottom:1px solid var(--line)}
+.gloss > div:last-child{border-bottom:0}
+.gloss dt{font-weight:700;font-family:var(--f-display)}
+.gloss dd{margin:.15rem 0 0;color:var(--muted);font-size:.93rem}
+.srs-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin:1rem 0}
+.srs-stat{background:var(--bg);border-radius:8px;padding:.5rem .55rem}
+.srs-stat b{display:block;font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.1}
+.srs-stat span{font-size:.74rem;color:var(--muted)}
+@media (max-width:560px){.srs-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.srs-card{background:var(--hero);color:var(--hero-ink);border-radius:14px;padding:1.3rem 1.4rem;display:grid;gap:.6rem}
+.srs-card .eyebrow{color:var(--hero-muted)}
+.srs-q{font-family:var(--f-display);font-size:clamp(1.15rem,3.4vw,1.45rem);font-weight:700;line-height:1.3;margin:0}
+.srs-lab{display:block;font-size:.82rem;color:inherit;opacity:.85;margin-bottom:.25rem}
+.srs-card textarea{width:100%;font:inherit;font-size:.95rem;padding:.6rem .75rem;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--hero-ink);resize:vertical}
+.srs-card textarea:focus-visible{outline:2px solid var(--spark)}
+.srs-a{margin:0;font-size:1.02rem;background:rgba(255,255,255,.08);border-radius:8px;padding:.7rem .85rem}
+.srs-you{margin:0;font-size:.88rem;color:var(--hero-muted);font-style:italic}
+.srs-you:empty{display:none}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.grades .btn{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.55rem .3rem}
+.grades small{font-weight:400;font-size:.72rem;opacity:.8}
+.btn.primary{background:var(--accent);color:var(--surface);border-color:transparent;justify-self:start}
+.chain-pick{flex-wrap:wrap;margin:.8rem 0}
+.chain-pick button{flex:1 1 9rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.85rem;padding:.45rem .6rem;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--spark);outline-offset:-2px}
+.order{list-style:decimal;padding-left:1.6rem;margin:.6rem 0 .8rem;display:grid;gap:.4rem}
+.order li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.45rem .5rem .45rem .7rem;font-size:.93rem}
+.order li > span:first-child{display:inline}
+.order li{display:list-item}
+.order .mvs{float:right;display:inline-flex;gap:.25rem;margin-left:.5rem}
+.order li::after{content:"";display:block;clear:both}
+.mv{font:inherit;width:2rem;height:2rem;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.mv:disabled{opacity:.3;cursor:default}
+.mv:focus-visible{outline:2px solid var(--accent)}
+.order li.right{border-color:var(--ok);background:var(--ok-soft)}
+.order li.wrong{border-color:var(--warn);background:var(--warn-soft)}
+
+/* --- interactive lab --- */
+.lab{position:relative;left:50%;transform:translateX(-50%);width:min(74rem,calc(100vw - 2*max(16px,env(safe-area-inset-left,0px))));max-width:none}
+.lab > .eyebrow,.lab > h2,.lab-lede,.lab-acc{max-width:46rem;margin-left:auto;margin-right:auto;display:block}
+.lab-lede{color:var(--muted)}
+.lab-acc{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:.9rem;margin-top:1.2rem;margin-bottom:1.2rem}
+#gBrain{margin-top:1rem}
+.tour{margin-top:1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:1rem 1.1rem;display:grid;gap:.2rem}
+.tour-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tour-nav{display:flex;gap:.4rem;flex-wrap:wrap}
+.tour h3{margin-top:.2rem}
+.tour-prompt{font-weight:600;margin:.6rem 0 .4rem}
+.tour-prompt .eyebrow{color:var(--accent);margin-right:.3rem}
+.tour-opts{display:flex;flex-wrap:wrap;gap:.4rem}
+.tour-opts .btn{flex:1 1 12rem;text-align:left}
+.tour-opts .btn.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tour-opts .btn.wrong{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.tour-opts .btn:disabled{cursor:default;opacity:1}
+.tour-opts .btn:disabled:not(.right):not(.wrong){opacity:.55}
+.tour-fb{margin:.6rem 0 0;font-size:.95rem}
+.tour-fb.ok{color:var(--ok)}.tour-fb.no{color:var(--ink)}
+.tour-dots{display:flex;gap:.3rem;margin-top:.6rem}
+.tour-dots span{width:.5rem;height:.5rem;border-radius:50%;background:var(--line)}
+.tour-dots span.done{background:var(--accent-soft);outline:1px solid var(--accent)}
+.tour-dots span.on{background:var(--accent)}
+#gTutor{margin-top:.4rem}
+.teach{display:grid;grid-template-columns:minmax(0,1fr)}
+.teach-sel{width:100%;font:inherit;font-size:.95rem;padding:.5rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.teach textarea{width:100%;font:inherit;font-size:.95rem;padding:.6rem .75rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.teach-out{margin-top:.8rem;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:var(--bg);display:grid;gap:.5rem}
+.teach-out ul{margin:.2rem 0 0;padding-left:1.2rem}
+.teach-out p{margin:0}
+.teach-score{font-family:var(--f-display);font-size:1.6rem;font-weight:800;color:var(--accent)}
+.t-ok b{color:var(--ok)}.t-miss b{color:var(--spark)}.t-bad b{color:var(--warn)}
+.teach-next{font-weight:600}
+.teach-points{margin:.8rem 0 0;padding-left:1.2rem;font-size:.95rem}
+[hidden]{display:none!important}
+</style>
+
+<header class="hero">
+  <div class="hero-grid">
+    <canvas id="aura" aria-label="Animated illustration of a scintillating scotoma: a shimmering zigzag arc expanding outward from near the center of vision, leaving a blind patch behind it."></canvas>
+    <div class="wrap hero-text">
+      <span class="eyebrow">Open Aura · the guide · what science knows, and what it doesn't</span>
+      <h1>The Migraine Aura</h1>
+      <p class="lede">An aura is a slow electrical wave rolling across the surface of your brain at about <strong>3 millimetres per minute</strong>. The shimmering zigzags you see are the wave's leading edge. The blind patch behind them is the brain tissue it has temporarily switched off.</p>
+      <p class="caption">Above: a typical visual aura, computed from how visual cortex maps your vision. The red cross is where you're looking; only the right half of vision is affected. About 20 minutes, sped up. Explore it fully in the <a href="aura-simulator.html" style="color:inherit">Aura Simulator</a>.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="toc" aria-label="Contents">
+    <li><a href="#attack">The four phases</a></li>
+    <li><a href="#what">What counts as aura</a></li>
+    <li><a href="#criteria">The 6 S's</a></li>
+    <li><a href="#visual">Inside a visual aura</a></li>
+    <li><a href="#mechanism">The wave (CSD)</a></li>
+    <li><a href="#lab">3D lab: watch the wave</a></li>
+    <li><a href="#pain">From wave to pain</a></li>
+    <li><a href="#variants">Rare variants</a></li>
+    <li><a href="#who">Who gets it, and why</a></li>
+    <li><a href="#risk">Risks</a></li>
+    <li><a href="#stroke">Aura or stroke?</a></li>
+    <li><a href="#treat">Treatment</a></li>
+    <li><a href="#unknown">Open questions</a></li>
+    <li><a href="#frontier">The frontier (2024–26)</a></li>
+    <li><a href="#confidence">Confidence map</a></li>
+    <li><a href="#myths">Myths</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#yours">Map your own aura</a></li>
+    <li><a href="#toolkit">Daily review, ordering &amp; quiz</a></li>
+  </ul>
+
+  <section id="method">
+    <span class="eyebrow">How to learn this so it stays</span>
+    <h2>The study method</h2>
+    <p>This guide is built around the learning techniques with the strongest evidence from cognitive science (Dunlosky et al., 2013; Roediger &amp; Karpicke, 2006). Re-reading and highlighting feel productive but help very little. These help a lot:</p>
+    <div class="types">
+      <div class="type"><b>Retrieval practice</b><p>Pull facts out of memory instead of reading them again. The flashcards and quiz do this. Effortful recall is what strengthens memory.</p></div>
+      <div class="type"><b>Spaced repetition</b><p>Review on spread-out days, just as you're about to forget. One hour spread over a week beats one hour in one sitting.</p></div>
+      <div class="type"><b>Elaboration ("why?")</b><p>For every fact, ask why it's true. Each chapter explains the cause behind the fact, because connected facts hold each other in place.</p></div>
+      <div class="type"><b>Self-reference</b><p>Information tied to your own life is remembered far better. You have auras, so the <a href="#yours">Map your own aura</a> section links each concept to what you've felt.</p></div>
+      <div class="type"><b>Dual coding</b><p>Words plus a picture. Hold the image of the "fire along a fuse" wave and the animated aura at the top in mind as you read.</p></div>
+      <div class="type"><b>Teach it back (Feynman)</b><p>Explain it in plain words as if to a friend. The places where you stumble are your gaps. There's a box for this at the end.</p></div>
+    </div>
+    <h3>A spaced schedule (about 20 minutes each)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Day 0</td><td>Read the five-sentence summary and chapters 1–6. Answer each "Predict first" before reading and each "Check yourself" after. Do today's daily review. Fill in "Map your own aura".</td></tr>
+        <tr><td class="mono">Day 1</td><td>Without looking, write the five-sentence summary from memory. Read chapters 7–15. Daily review.</td></tr>
+        <tr><td class="mono">Day 3</td><td>Take the mixed quiz cold. Rebuild all four "Put it in order" chains. Re-read only what you missed. Daily review.</td></tr>
+        <tr><td class="mono">Day 7</td><td>Teach it back: explain the whole chain (wave → symptoms → pain → risk) out loud in 3 minutes, including how sure science is about each step. Daily review.</td></tr>
+        <tr><td class="mono">Every day after</td><td>Just the daily review: a few minutes, only the cards that are due. After your next aura, re-read chapter 4 and update your notes.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Start here</span>
+    <h2>The whole subject in five sentences</h2>
+    <p>If you remember nothing else, remember this chain. Every later section expands one link of it.</p>
+    <ol class="chain">
+      <li><b>Migraine is a brain disorder, not just a headache.</b> About 1 in 7 people worldwide have it, and roughly a third of them get aura.</li>
+      <li><b>Aura is caused by cortical spreading depression (CSD).</b> A wave of intense nerve-cell firing, followed by silence, creeps across the cortex.</li>
+      <li><b>What you feel depends on where the wave travels.</b> In the visual cortex you see things; in the sensory cortex you feel tingling; in language areas words get scrambled.</li>
+      <li><b>The wave can switch on the brain's pain system.</b> It irritates the pain nerves of the meninges (the brain's coverings), which is one route to the headache.</li>
+      <li><b>Aura is usually harmless but carries a small extra stroke risk,</b> and it must be told apart from a real stroke: aura <em>marches</em>, stroke <em>strikes</em>.</li>
+    </ol>
+  </section>
+
+  <section id="attack">
+    <span class="eyebrow">Chapter 1</span>
+    <h2>A migraine attack has four phases</h2>
+    <p>Aura is one phase of a longer event. Not everyone gets every phase, and the phases can overlap.</p>
+    <div class="phases">
+      <div class="phase"><b>Prodrome</b><span class="dur">hours to 2 days before</span><p>Yawning, food cravings, neck stiffness, mood change, light sensitivity, tiredness.</p></div>
+      <div class="phase on"><b>Aura</b><span class="dur">5–60 min per symptom</span><p>Visual, sensory or speech symptoms that spread and then fully go away.</p></div>
+      <div class="phase"><b>Headache</b><span class="dur">4–72 hours untreated</span><p>Often one-sided, throbbing, worse with movement, with nausea and sensitivity to light and sound.</p></div>
+      <div class="phase"><b>Postdrome</b><span class="dur">about 1–2 days</span><p>The "migraine hangover": fatigue, poor concentration, aching.</p></div>
+    </div>
+    <p>Brain imaging shows the <strong>hypothalamus</strong>, the brain's clock and appetite centre, changes its activity in the day or two before the pain (Schulte &amp; May, 2016; Schulte et al., 2020). That explains why the prodrome looks like yawning, cravings and mood shifts. It also means the attack has begun well before the aura.</p>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Warning, Show, Pain, Hangover."</strong> Prodrome warns, aura is the light show, then the headache, then the hangover.</p></div>
+  </section>
+
+  <section id="what">
+    <span class="eyebrow">Chapter 2</span>
+    <h2>What counts as aura</h2>
+    <p>The International Classification of Headache Disorders (ICHD-3, 2018) defines aura as <strong>recurrent attacks of fully reversible symptoms</strong> from the brain or retina, usually on one side, that develop gradually and are usually followed by headache. It lists six kinds.</p>
+    <div class="types">
+      <div class="type"><span class="letter">V</span> <b>Visual</b><p>The big one: over 90% of people with aura have it, at least in some attacks. Zigzags, flickering, blind spots, heat-haze distortion.</p></div>
+      <div class="type"><span class="letter">S</span> <b>Sensory</b><p>Second most common. Pins and needles that travel, often hand → arm → face and tongue, sometimes followed by numbness.</p></div>
+      <div class="type"><span class="letter">S</span> <b>Speech / language</b><p>Trouble finding or understanding words (aphasia). Less common than visual or sensory.</p></div>
+      <div class="type"><span class="letter">M</span> <b>Motor</b><p>Real weakness on one side. Defines <em>hemiplegic migraine</em>, a rare separate diagnosis.</p></div>
+      <div class="type"><span class="letter">B</span> <b>Brainstem</b><p>Slurred speech, vertigo, ringing ears, double vision, unsteadiness, reduced alertness.</p></div>
+      <div class="type"><span class="letter">R</span> <b>Retinal</b><p>Visual loss or flashing in <em>one eye only</em>. Rare, and often confused with visual aura.</p></div>
+    </div>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>V-S-S-M-B-R: "Very Strange Sights Make Brains Rattle."</strong> The order also runs roughly from most to least common.</p></div>
+    <p>Aura isn't all-or-nothing: most people with migraine with aura also have attacks without it.</p>
+    <p>When more than one type happens, they usually come <strong>one after another</strong>, most often visual first, then sensory, then speech (other orders happen). That fits a single wave moving forward across the brain from the visual cortex at the back toward sensory and language areas further forward.</p>
+  </section>
+
+  <section id="criteria">
+    <span class="eyebrow">Chapter 3</span>
+    <h2>The diagnostic test: the 6 S's</h2>
+    <p>To be diagnosed with <strong>migraine with aura</strong>, a person needs at least two attacks with one or more of the six aura types above, plus <strong>at least three of these six features</strong>:</p>
+    <ul class="crit">
+      <li><span class="s">S</span><div><span class="k">Slow spread.</span> <span class="d">At least one symptom spreads gradually over 5 minutes or more.</span></div></li>
+      <li><span class="s">S</span><div><span class="k">Succession.</span> <span class="d">Two or more symptoms occur one after another.</span></div></li>
+      <li><span class="s">S</span><div><span class="k">Sixty.</span> <span class="d">Each individual symptom lasts 5 to 60 minutes. (Motor aura may last up to 72 hours.)</span></div></li>
+      <li><span class="s">S</span><div><span class="k">Side.</span> <span class="d">At least one symptom is one-sided (unilateral).</span></div></li>
+      <li><span class="s">S</span><div><span class="k">Shiny.</span> <span class="d">At least one symptom is <em>positive</em>: something added, like sparkles or tingling.</span></div></li>
+      <li><span class="s">S</span><div><span class="k">Soon pain.</span> <span class="d">Headache comes with the aura or within 60 minutes after it.</span></div></li>
+    </ul>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Six S's, you need three."</strong> Slow, Succession, Sixty, Side, Shiny, Soon. Notice two numbers to remember: <strong>5</strong> (minimum spread) and <strong>60</strong> (maximum per symptom, and the window for headache).</p></div>
+    <p class="note">Real-world diaries show many auras last longer than 60 minutes (Viana et al., 2017). ICHD-3 notes that if three symptoms occur in a row, a total of up to 3 × 60 minutes is acceptable. Other conditions must also be ruled out before the diagnosis is made.</p>
+  </section>
+
+  <section id="visual">
+    <span class="eyebrow">Chapter 4</span>
+    <h2>Inside a visual aura</h2>
+    <p>The classic form is the <strong>scintillating scotoma</strong>: a small flickering spot near the centre of vision grows into a C- or horseshoe-shaped arc of shimmering zigzag lines. The arc drifts outward toward the edge of vision over about 20–30 minutes, leaving a blind or blurry patch (the scotoma) inside it, and then fades. The zigzag edge is called a <strong>fortification spectrum</strong> or <strong>teichopsia</strong> (Greek: "wall vision") because it looks like the outline of a star-shaped fort seen from above.</p>
+    <p>It appears in the <strong>same half of vision in both eyes</strong>, because it comes from the brain, not the eye. Closing one eye doesn't remove it. You can often see it with your eyes shut.</p>
+
+    <h3>Three facts that prove it's a brain wave</h3>
+    <p><strong>1. The speed matches.</strong> In 1941 the psychologist Karl Lashley drew his own auras every minute. Working back from where his visual cortex must be, he estimated the cause moved across it at about <strong>3 mm per minute</strong>. Three years later, Aristides Leão discovered spreading depression in rabbit brains moving at the same speed.</p>
+    <p><strong>2. It speeds up as it moves out.</strong> Your visual cortex gives far more space to the centre of vision than to the edges (called <em>cortical magnification</em>). A wave moving at constant speed across the cortex therefore crosses only a little visual field near the centre, then sweeps faster and grows larger toward the edges. This is exactly how auras behave.</p>
+    <p><strong>3. Human imaging caught it.</strong> In 2001 Hadjikhani and colleagues scanned people with fMRI during their aura. They saw a disturbance move across the visual cortex at <strong>3.5 ± 1.1 mm/min</strong>, in the same direction and timing as the aura the person reported.</p>
+
+    <h3>Why zigzags?</h3>
+    <p>The primary visual cortex (V1) is full of neurons tuned to lines at particular angles, arranged in small patches. A leading hypothesis is that as the wave's front excites a strip of cortex, those angle-tuned cells fire together and you "see" short line segments at alternating angles. This is plausible and widely cited, but not proven.</p>
+
+    <h3>Other visual aura experiences</h3>
+    <p>Flickering lights, coloured spots, blind spots without sparkles, tunnel vision, a heat-haze or "looking through water" effect, broken-up images, and less often size or shape distortion (sometimes called <em>Alice in Wonderland syndrome</em>).</p>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Sparkles at the front, darkness behind."</strong> The shiny edge is cells firing hard. The hole behind it is cells that have gone quiet. That's the whole wave in one picture.</p></div>
+  </section>
+
+  <section id="mechanism">
+    <span class="eyebrow">Chapter 5</span>
+    <h2>The wave: cortical spreading depression</h2>
+    <p><strong>Cortical spreading depression (CSD)</strong>, also called spreading depolarization, is a slowly moving wave in which nerve cells and their support cells (glia) lose their normal electrical charge almost completely. "Depression" here means the brain's electrical activity is depressed, not mood.</p>
+
+    <figure>
+      <div class="fig">
+        <svg viewBox="0 0 560 230" role="img" aria-label="Diagram of a strip of cortex with a wave travelling left to right. Ahead of the wave the tissue is normal. At the front is a narrow band of intense firing. Behind it is a wide band of silenced tissue, then slowly recovering tissue.">
+          <defs>
+            <linearGradient id="wg" x1="0" x2="1">
+              <stop offset="0" stop-color="var(--accent)" stop-opacity=".08"/>
+              <stop offset=".55" stop-color="var(--accent)" stop-opacity=".55"/>
+              <stop offset=".86" stop-color="var(--accent)" stop-opacity=".75"/>
+              <stop offset=".9" stop-color="var(--spark)" stop-opacity="1"/>
+              <stop offset="1" stop-color="var(--spark)" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="strip"><rect x="20" y="40" width="520" height="70" rx="10"/></clipPath>
+          </defs>
+          <text x="20" y="26" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">STRIP OF CORTEX (back of brain → front)</text>
+          <rect x="20" y="40" width="520" height="70" rx="10" fill="var(--bg)" stroke="var(--line)"/>
+          <g clip-path="url(#strip)"><rect class="wave" x="0" y="40" width="200" height="70" fill="url(#wg)"/></g>
+          <text x="530" y="128" text-anchor="end" font-family="var(--f-mono)" font-size="11" fill="var(--accent)">direction: ~3 mm/min →</text>
+          <g font-family="var(--f-body)" font-size="12" fill="var(--ink)">
+            <rect x="20" y="150" width="12" height="12" rx="2" fill="var(--spark)"/>
+            <text x="40" y="160"><tspan font-weight="700">Front:</tspan> brief burst of firing → sparkles, tingling (positive symptoms)</text>
+            <rect x="20" y="174" width="12" height="12" rx="2" fill="var(--accent)" fill-opacity=".7"/>
+            <text x="40" y="184"><tspan font-weight="700">Middle:</tspan> cells depolarised and silent → blind spot, numbness</text>
+            <rect x="20" y="198" width="12" height="12" rx="2" fill="var(--accent)" fill-opacity=".15"/>
+            <text x="40" y="208"><tspan font-weight="700">Behind:</tspan> recovering over minutes; blood flow stays reduced for hours</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The wave is like a stadium wave: each section stands up (fires), then sits down exhausted (goes silent), and the motion passes to the next section.</figcaption>
+    </figure>
+
+    <h3>What happens at the level of cells</h3>
+    <ol class="chain">
+      <li><b>A trigger point tips over.</b> A small patch of cortex gets too much potassium and glutamate (the main excitatory messenger) in the space around its cells. Why it happens on a given day is still unknown.</li>
+      <li><b>Cells fire and then collapse.</b> Neurons fire a brief burst, then their ion pumps are overwhelmed. Their charge drops from about −70 mV to near zero.</li>
+      <li><b>Ions flood across membranes.</b> Potassium pours out (outside levels jump from about 3 mM to 30–60 mM). Sodium, calcium and chloride rush in. Water follows, so cells swell.</li>
+      <li><b>The wave pushes itself forward.</b> The released potassium and glutamate spread to neighbouring cells and tip them over too. That's why it moves slowly and steadily, at about 2–5 mm/min (typically ~3), like a fire along a fuse.</li>
+      <li><b>Recovery.</b> Cells burn energy to pump ions back. Electrical activity returns over minutes, but the tissue stays changed for longer.</li>
+    </ol>
+
+    <h3>What happens to blood flow</h3>
+    <p>In the early 1980s Olesen, Lauritzen and colleagues measured blood flow during auras. They found a brief rise, then a <strong>"spreading oligemia"</strong>: flow dropped by roughly 20–30% and stayed low for hours. Crucially, this zone moved at the same slow speed and <strong>crossed the boundaries between different arteries</strong>. A blocked artery causes a loss that stays inside that artery's territory. So aura is a <strong>neural event that changes blood flow</strong>, not a lack of blood that causes symptoms. This overturned the old vascular theory that migraine was caused by blood vessels narrowing then widening.</p>
+
+    <div class="stats">
+      <div class="stat"><b>1944</b><span>Leão discovers spreading depression in rabbits</span></div>
+      <div class="stat"><b>~3 mm/min</b><span>speed of the wave; matches the aura's spread</span></div>
+      <div class="stat"><b>2001</b><span>fMRI shows the wave in human visual cortex</span></div>
+    </div>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Fire along a fuse."</strong> Each bit of cortex burns (fires), passes the flame on by leaking potassium and glutamate, then sits as ash (silent) until it recovers. A fuse burns slowly, and so does the aura.</p></div>
+  </section>
+
+  <section id="lab" class="lab">
+    <span class="eyebrow">Interactive lab</span>
+    <h2>Watch the wave move through a brain</h2>
+    <p class="lab-lede">A see-through model of the whole brain. The guided tour walks through what you've just read, one prediction at a time: guess first, then watch the model show the answer. Drag to turn the brain, pinch or scroll to zoom, or use the timeline yourself.</p>
+    <div id="gBrain"></div>
+    <div class="tour" id="tour">
+      <div class="tour-top">
+        <span class="eyebrow" id="tourStep"></span>
+        <div class="tour-nav">
+          <button class="btn" id="tourSpeak" hidden>Read aloud</button>
+          <button class="btn" id="tourPrev">Back</button>
+          <button class="btn primary" id="tourNext">Next</button>
+        </div>
+      </div>
+      <h3 id="tourTitle"></h3>
+      <p id="tourText"></p>
+      <div class="tour-q" id="tourQ">
+        <p class="tour-prompt"><span class="eyebrow">Predict first</span> <span id="tourPrompt"></span></p>
+        <div class="tour-opts" id="tourOpts"></div>
+        <p class="tour-fb" id="tourFb" aria-live="polite"></p>
+      </div>
+      <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+    </div>
+    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" is the mean-field inhibitory feedback Dahlem and colleagues proposed (Dahlem &amp; Isele 2013) to explain why human cortex is only weakly susceptible (Dahlem &amp; Hadjikhani 2009). It is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing. The <em>Blood flow</em> and <em>Pain pathway</em> layers are schematic. Blood flow follows human measurements (a brief rise, then about 25% less for hours). The pain nerves switch on 15 minutes after the wave passes nearby cortex, a delay measured in animals. The nerve branches are drawn to show the idea, not traced from anatomy.</p>
+    <div id="gTutor"></div>
+  </section>
+
+  <section id="pain">
+    <span class="eyebrow">Chapter 6</span>
+    <h2>From wave to pain</h2>
+    <p>The brain itself has no pain receptors. Migraine pain comes from the <strong>trigeminovascular system</strong>: branches of the trigeminal nerve that wrap the blood vessels of the meninges, the membranes covering the brain.</p>
+    <ol class="chain">
+      <li><b>The wave releases irritants.</b> Potassium, glutamate, hydrogen ions, nitric oxide and other substances leak from the cortex toward the meninges.</li>
+      <li><b>An inflammation signal forms.</b> In mice, CSD opens pannexin-1 channels in neurons. That triggers release of HMGB1 and an inflammatory cascade (NF-κB) in glial cells near the brain surface (Karatas et al., 2013).</li>
+      <li><b>Pain nerves switch on.</b> Meningeal trigeminal fibres become active. In rats, this starts on average about 15 minutes after CSD (range about 3–30) and lasts a long time (Zhang, Burstein and colleagues, 2010).</li>
+      <li><b>CGRP amplifies it.</b> Activated trigeminal nerves release <strong>CGRP</strong> (calcitonin gene-related peptide), which widens vessels and sensitises the pain pathway. Many modern migraine drugs block CGRP or its receptor.</li>
+      <li><b>The brainstem and thalamus relay and magnify the pain.</b> Central sensitisation explains why touch, light and sound become painful during an attack.</li>
+    </ol>
+    <p class="note">This timing fits the classic pattern: aura first, headache about 20–60 minutes later. But it's not the full story. Headache sometimes starts during or before the aura, and two thirds of people with migraine never have aura. So the wave is <em>one</em> way into the pain system, not necessarily the only one.</p>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"The wave rings the doorbell; CGRP answers it."</strong> CSD activates the trigeminal nerve; CGRP is the messenger that turns that into lasting pain.</p></div>
+  </section>
+
+  <section id="variants">
+    <span class="eyebrow">Chapter 7</span>
+    <h2>Rare and special variants</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Variant</th><th>Key features</th><th>What to know</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hemiplegic migraine</strong></td><td>Motor weakness on one side, plus visual, sensory or speech aura. Weakness can last up to 72 h.</td><td>Familial forms are linked to single genes: <span class="mono">CACNA1A</span> (FHM1), <span class="mono">ATP1A2</span> (FHM2), <span class="mono">SCN1A</span> (FHM3); <span class="mono">PRRT2</span> is also reported. Mouse models of the FHM1 and FHM2 mutations are much easier to tip into CSD.</td></tr>
+          <tr><td><strong>Migraine with brainstem aura</strong></td><td>At least two of: slurred speech, vertigo, tinnitus, reduced hearing, double vision, unsteadiness, reduced consciousness. No weakness.</td><td>Formerly "basilar migraine". A diagnosis made only after other causes are excluded.</td></tr>
+          <tr><td><strong>Retinal migraine</strong></td><td>Repeated flashing, blind spots or blindness in <em>one eye</em>.</td><td>Very rare. Most people who say "one eye" actually have a one-sided <em>visual field</em> aura. Test by covering each eye in turn. Needs eye and stroke workup.</td></tr>
+          <tr><td><strong>Aura without headache</strong></td><td>Typical aura, no headache afterwards.</td><td>Common, especially with age. A first-ever aura after about age 50 needs evaluation to exclude a TIA.</td></tr>
+          <tr><td><strong>Persistent aura without infarction</strong></td><td>Aura lasting one week or longer, with no stroke on imaging.</td><td>Uncommon; specialist care.</td></tr>
+          <tr><td><strong>Migrainous infarction</strong></td><td>A stroke during a typical aura, in the matching brain area.</td><td>Rare complication; an emergency.</td></tr>
+          <tr><td><strong>Visual snow syndrome</strong></td><td>Constant TV-static-like dots across the whole visual field for months.</td><td>Not migraine aura, but often occurs alongside migraine. Classified separately.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="who">
+    <span class="eyebrow">Chapter 8</span>
+    <h2>Who gets aura, and why</h2>
+    <div class="stats">
+      <div class="stat"><b>~1 in 7</b><span>people worldwide have migraine</span></div>
+      <div class="stat"><b>1 in 4 to 1 in 3</b><span>people with migraine have aura (estimates about 25–33%)</span></div>
+      <div class="stat"><b>~3 : 1</b><span>women to men in migraine overall</span></div>
+    </div>
+    <h3>A brain with a lower threshold</h3>
+    <p>The leading idea is that the migraine brain has a <strong>lower threshold for CSD</strong> and processes sensory input differently (often described as hyperexcitability, or reduced habituation to repeated stimuli). Mice carrying human hemiplegic-migraine mutations are much easier to tip into CSD, which supports this.</p>
+    <h3>Genes</h3>
+    <p>Common migraine is <strong>polygenic</strong>: many genes each nudge the risk slightly. A 2022 genome-wide study (Hautakangas et al.) found 123 risk loci, with some more strongly tied to migraine with aura and others to migraine without aura. The rare familial hemiplegic forms are the exception, caused by single genes.</p>
+    <h3>Triggers and hormones</h3>
+    <p>Commonly reported triggers: stress and stress let-down, changes in sleep, skipped meals, dehydration, alcohol, bright or flickering light, strong smells, and weather changes. A falling estrogen level (just before a period) is a well-established trigger for migraine overall. Aura may lessen during pregnancy, though less reliably than migraine without aura, and it can also appear for the first time.</p>
+    <p class="note">Some "triggers" may actually be early symptoms. A chocolate craving or light sensitivity in the prodrome can make chocolate or bright light look like the cause, when the attack had already started.</p>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"A loaded spring, not a broken brain."</strong> Genes set how tight the spring is (the threshold). Triggers are the nudges. An attack happens when the nudges add up past the threshold.</p></div>
+  </section>
+
+  <section id="risk">
+    <span class="eyebrow">Chapter 9</span>
+    <h2>Long-term risks</h2>
+    <p>Migraine with aura, but not clearly migraine without aura, is linked to a higher risk of <strong>ischemic stroke</strong>: roughly <strong>double</strong> the relative risk in meta-analyses (Schürks et al., BMJ 2009). Because stroke is uncommon in young people, the absolute risk for an individual stays low.</p>
+    <p>The risk climbs further when other factors stack up:</p>
+    <ul>
+      <li><strong>Smoking.</strong></li>
+      <li><strong>Estrogen-containing (combined) hormonal contraceptives.</strong> WHO and most guidelines advise against these for people with migraine with aura. Progestogen-only and non-hormonal options are generally used instead.</li>
+      <li><strong>Higher attack frequency</strong> is associated with higher risk in some studies.</li>
+    </ul>
+    <p>Migraine with aura is also linked to a somewhat higher rate of heart attack and other cardiovascular events, and to more small white-matter spots on MRI. These spots are usually not linked to thinking problems.</p>
+    <p><strong>PFO (patent foramen ovale)</strong>, a small hole between the heart's upper chambers, is more common in people with aura. Trials of closing it (MIST, PRIMA, PREMIUM) did not meet their main goals, so closure is not a standard migraine treatment. It may still be considered for other reasons, such as a previous stroke.</p>
+  </section>
+
+  <section id="stroke">
+    <span class="eyebrow">Chapter 10</span>
+    <h2>Aura or stroke?</h2>
+    <p>Most people with long-standing, typical auras recognise them. The danger lies in something new or different. Neurologists use these contrasts:</p>
+    <div class="vs">
+      <div class="a"><h4>Aura marches</h4><ul><li>Builds up <strong>gradually</strong> over minutes</li><li><strong>Positive</strong> symptoms (sparkles, tingling)</li><li>Symptoms come <strong>one after another</strong></li><li>Moves across the body or visual field</li><li>Fully goes away, usually within an hour</li><li>Familiar pattern, repeated over years</li></ul></div>
+      <div class="b"><h4>Stroke / TIA strikes</h4><ul><li>Starts <strong>suddenly</strong>, at full strength</li><li><strong>Negative</strong> symptoms (loss of vision, numbness, weakness)</li><li>Symptoms appear <strong>all at once</strong></li><li>Stays put</li><li>Can persist</li><li>New, or different from usual</li></ul></div>
+    </div>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Aura adds and marches. Stroke subtracts and strikes."</strong></p></div>
+    <div class="warnbox"><span class="eyebrow">Get emergency care (call your local emergency number) for</span>
+      <ul>
+        <li>Sudden weakness, face drooping, or trouble speaking that starts all at once</li>
+        <li>A first-ever aura, especially after age 50, or an aura that's clearly different from your usual</li>
+        <li>Aura lasting more than an hour, or weakness of any kind if you haven't been diagnosed with hemiplegic migraine</li>
+        <li>Sudden, explosive "worst ever" headache, or headache with fever, stiff neck, confusion or a seizure</li>
+        <li>Loss of vision in one eye</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="treat">
+    <span class="eyebrow">Chapter 11</span>
+    <h2>Treatment</h2>
+    <p class="note">This is a summary of what's in the medical literature, not advice for you personally. Medicine choices, especially triptans, ergots and hormonal treatments, need a clinician who knows your history.</p>
+    <h3>Treating the attack</h3>
+    <ul>
+      <li><strong>Simple painkillers:</strong> NSAIDs such as ibuprofen or naproxen, aspirin, paracetamol (acetaminophen), sometimes with an anti-nausea drug like metoclopramide.</li>
+      <li><strong>Triptans</strong> (5-HT<sub>1B/1D</sub> agonists, e.g. sumatriptan). These are usually taken <strong>when the headache begins</strong>, not during the aura. In a controlled trial, sumatriptan given during the aura did not prevent the headache. Triptans have traditionally been avoided in hemiplegic and brainstem aura and in people with cardiovascular disease.</li>
+      <li><strong>Gepants</strong> (ubrogepant, rimegepant, zavegepant) block the CGRP receptor. <strong>Lasmiditan</strong> targets 5-HT<sub>1F</sub> and doesn't constrict blood vessels.</li>
+    </ul>
+    <h3>Treating the aura itself</h3>
+    <p>No drug reliably stops an aura that's already started. Most auras end on their own within an hour. Small studies have tested intranasal ketamine (reduced aura severity in one small trial) and tonabersat (a gap-junction blocker that, taken daily as a preventive, reduced the number of aura attacks in one small trial), but neither is an established treatment.</p>
+    <h3>Prevention</h3>
+    <p>Considered when attacks are frequent or disabling. Options include beta-blockers (propranolol, metoprolol), topiramate, candesartan, amitriptyline, flunarizine (in some countries), valproate (avoided in pregnancy and in people who could become pregnant), lamotrigine (sometimes used specifically for frequent aura), CGRP monoclonal antibodies (erenumab, fremanezumab, galcanezumab, eptinezumab) and preventive gepants (atogepant daily, rimegepant every other day).</p>
+    <p>A notable finding: when animals take several older preventive drugs (topiramate, valproate, propranolol, amitriptyline) daily for weeks, their brains become <strong>harder to tip into CSD</strong> (Ayata et al., 2006). That's a direct link between prevention and the aura mechanism.</p>
+    <h3>Devices and lifestyle</h3>
+    <ul>
+      <li><strong>Single-pulse transcranial magnetic stimulation (sTMS):</strong> a handheld device held to the back of the head, designed to interrupt CSD. First FDA-cleared for migraine with aura (2013), now cleared for acute and preventive treatment of migraine generally.</li>
+      <li>Other devices: non-invasive vagus nerve stimulation, external trigeminal nerve stimulation, remote electrical neuromodulation.</li>
+      <li>Regular sleep, regular meals, hydration, aerobic exercise, stress management. Supplements with some evidence: magnesium, riboflavin (vitamin B2), coenzyme Q10.</li>
+      <li>Limit acute painkillers to avoid <strong>medication-overuse headache</strong> (roughly: triptans on 10+ days a month, simple painkillers on 15+ days a month).</li>
+    </ul>
+  </section>
+
+  <section id="unknown">
+    <span class="eyebrow">Chapter 12</span>
+    <h2>What science still doesn't know</h2>
+    <ul>
+      <li><strong>What starts the wave</strong> on a particular day, and why it usually begins in the visual cortex.</li>
+      <li><strong>Does aura cause the headache, or do both come from a common earlier event?</strong> The hypothalamus activates first, and headache sometimes precedes aura, which suggests parallel processes.</li>
+      <li><strong>Do people without aura have "silent" CSD?</strong> It could occur in brain areas that produce no noticeable symptoms. This hasn't been proven in humans.</li>
+      <li><strong>Why aura raises stroke risk:</strong> CSD itself, blood-clotting differences, the blood-vessel lining, PFO, or shared genes are all candidates.</li>
+      <li><strong>Why only about a third of people with migraine get aura,</strong> and why aura can come and go over a lifetime.</li>
+    </ul>
+  </section>
+
+  <section id="frontier">
+    <span class="eyebrow">Chapter 13</span>
+    <h2>The frontier: what's new (2024–2026)</h2>
+    <p>These are the newest developments researchers are discussing. Some rest on only a handful of patients, so each is marked by how solid it is.</p>
+    <h3>The wave has finally been recorded directly in a human aura</h3>
+    <p>Until recently, evidence for CSD in human aura was indirect: blood flow, fMRI, magnetic fields. In 2025 McLeod and colleagues reported a woman with epilepsy who had electrodes implanted in her brain for surgical planning and happened to have a migraine aura. The electrodes showed electrical suppression starting in the left occipital cortex and moving forward at about <strong>3 mm/min</strong>. It matched her right-sided scintillating scotoma and was followed by headache on the left. That's the speed Lashley calculated in 1941 from his drawings. A second 2025 study (Gollion et al.) used fMRI in 6 people during aura attacks. During sensory aura it saw changes spreading front to back across the sensory (parietal) cortex of <em>both</em> hemispheres, even though symptoms were on one side, with no earlier change in visual cortex.</p>
+    <p class="note">Strength: a direct electrode recording, but in one patient (plus fMRI in 6 people for sensory aura). A strong confirmation, not yet a large study.</p>
+    <h3>Why the aura causes the headache: the "buildup" idea</h3>
+    <p>Researchers including Moskowitz, Levy and Dalkara have argued that the wave itself, not the aura you experience, causes the pain (reviewed by Levy &amp; Moskowitz, 2023). On this view, CSD releases irritating chemicals that build up in the tissue and cerebrospinal fluid until they're strong enough to fire the pain nerves of the meninges. That would explain the delay between aura and headache, and suggests CSD in "silent" brain areas might cause migraine without any noticeable aura. A 2025 mouse study (Kaya et al., <em>Brain</em>) added that the inflammatory signal may start in neurons and pass through astrocytes towards the meninges. A 2025 review by leading researchers still calls the aura–headache link "mysterious" (Hougaard, Ayata et al., <em>PLoS Biology</em>).</p>
+    <p class="note">Strength: a hypothesis backed by animal work. Not proven in humans.</p>
+    <h3>CSD as a drug target</h3>
+    <p>Common preventive drugs suppress CSD in animals, which makes the wave a natural treatment target (Costa et al., 2013). A 2026 <em>Nature Reviews Neurology</em> review (Ayata, Hougaard and colleagues, "Tsunamis hiding in plain sight") argues that spreading depression shows up across many neurological conditions and is often unrecognised. Researchers are also looking for blood biomarkers of CSD, such as signals carried in tiny vesicles shed by neurons.</p>
+    <h3>The skeptics</h3>
+    <p>Not everyone agrees. A 2025 "argument con" paper in the <em>Journal of Headache and Pain</em> (Alpay, Vuralli &amp; Belen) argues that the classic lab version of CSD hasn't been shown across many brain areas during real auras, and that if it spread as widely as in animals, people should report symptoms they don't. This is a healthy, open debate.</p>
+    <h3>Beyond CGRP: PACAP</h3>
+    <p><strong>PACAP</strong> is another messenger that can trigger migraine attacks when infused. An antibody against it, bocunebart (Lu AG09222), reduced monthly migraine days compared with placebo in a phase 2 trial (NEJM, 2024) and its intravenous form met the main goal in a larger phase 2b trial (PROCEED, 2026); a version injected under the skin was stopped early for lack of effect. It could become the first non-CGRP antibody for prevention, possibly helping people that CGRP drugs don't. Phase 3 is still needed.</p>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"1941 drawing, 2025 electrode, same 3 mm."</strong> Eighty-four years apart, a man's sketches and an electrode inside a brain gave the same speed.</p></div>
+  </section>
+
+  <section id="confidence">
+    <span class="eyebrow">Chapter 14</span>
+    <h2>The confidence map: what's known, likely, debated and unknown</h2>
+    <p>Science isn't one block of facts. Each claim has its own level of support. Knowing <em>how sure</em> we are is part of understanding, and it protects you from both hype and needless worry.</p>
+    <div class="tiers">
+      <div class="tier t1"><span class="badge b1">Established</span><p class="tier-def">Measured repeatedly by different methods. Very hard to overturn.</p><ul>
+        <li>Aura comes from the cortex, not the eye: same half of vision in both eyes, still there with eyes closed.</li>
+        <li>Cortical spreading depression is real and moves at 2–5 mm/min.</li>
+        <li>The human cortex produces CSD. It has been recorded directly with electrodes in people after stroke and brain injury (Strong, Dreier and others, from 2002).</li>
+        <li>Aura's speed and path match CSD: Lashley 1941, fMRI 2001, an electrode recording during aura in 2025.</li>
+        <li>The drop in blood flow follows the nerve-cell wave; it doesn't cause it.</li>
+        <li>Single genes cause familial hemiplegic migraine, and in mice those mutations lower the threshold for CSD.</li>
+        <li>CGRP is central to migraine pain: blocking it treats migraine.</li>
+        <li>Migraine with aura roughly doubles the relative risk of ischemic stroke. Smoking and estrogen raise it further.</li>
+        <li>Most people with migraine with aura also have attacks without aura.</li>
+      </ul></div>
+      <div class="tier t2"><span class="badge b2">Strong evidence</span><p class="tier-def">Good data, but from animals, small studies, or one type of method.</p><ul>
+        <li>Typical auras don't seem to damage the brain or cause cognitive decline. Large long-term studies (e.g. Kurth et al., BMJ 2012; CAMERA-2, JAMA 2012) found no decline, even with white-matter spots on MRI.</li>
+        <li>CSD activates the meningeal pain nerves. Strong in animals, inferred in humans.</li>
+        <li>The hypothalamus becomes active before an attack (imaging with small numbers of people).</li>
+        <li>Preventive drugs make the brain harder to tip into CSD (animal studies).</li>
+        <li>Aura without headache becomes more common with age.</li>
+      </ul></div>
+      <div class="tier t3"><span class="badge b3">Plausible hypothesis</span><p class="tier-def">Fits the facts well, but not directly tested.</p><ul>
+        <li>The zigzags come from neurons in V1 tuned to line angles.</li>
+        <li>The C-shape comes from a wave front of limited width (a "wave segment").</li>
+        <li>Auras usually start in visual cortex because of properties of that tissue, such as its very high density of nerve cells.</li>
+      </ul></div>
+      <div class="tier t4"><span class="badge b4">Actively debated</span><p class="tier-def">Good scientists disagree; evidence points both ways.</p><ul>
+        <li>Does the aura cause the headache, or do both come from an earlier event?</li>
+        <li>Do people without aura have "silent" CSD?</li>
+        <li>Is the migraine brain overexcitable between attacks? Magnetic-stimulation studies conflict.</li>
+        <li>Why aura raises stroke risk, and whether PFO matters.</li>
+        <li>Which triggers are real causes and which are early symptoms of an attack already under way.</li>
+      </ul></div>
+      <div class="tier t5"><span class="badge b5">Unknown</span><p class="tier-def">No good answer yet.</p><ul>
+        <li>What starts the wave on a particular day.</li>
+        <li>Why only about a third of people with migraine get aura, and why aura comes and goes over a lifetime.</li>
+        <li>How to reliably stop an aura that has already started.</li>
+      </ul></div>
+    </div>
+    <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"The what is solid. The why-now and why-me are open."</strong> We know what an aura is and how it moves. We don't know why it starts today, or why you and not someone else.</p></div>
+  </section>
+
+  <section id="myths">
+    <span class="eyebrow">Chapter 15</span>
+    <h2>Common myths, corrected</h2>
+    <div class="myths">
+      <div class="myth"><p class="m">"An aura means I'm having a stroke."</p><p class="f">A typical aura is a temporary, reversible wave of nerve-cell activity. It builds gradually and adds symptoms; a stroke strikes suddenly and takes function away. Aura does carry a small extra long-term stroke risk, and a new or different aura needs checking.</p></div>
+      <div class="myth"><p class="m">"Each aura damages my brain a little."</p><p class="f">Large long-term studies found no cognitive decline in people with migraine with aura, even those with small white-matter spots on MRI.</p></div>
+      <div class="myth"><p class="m">"The zigzags are in my eyes."</p><p class="f">They come from visual cortex. That's why they appear in both eyes and stay when you close them.</p></div>
+      <div class="myth"><p class="m">"Migraine is caused by blood vessels swelling."</p><p class="f">That old vascular theory was overturned. Blood-flow changes follow the nerve-cell wave. Migraine is a disorder of the brain.</p></div>
+      <div class="myth"><p class="m">"Take the triptan the moment the aura starts."</p><p class="f">In a controlled trial, sumatriptan taken during aura didn't prevent the headache. The usual advice is to take it when the headache begins. Your own clinician's advice comes first.</p></div>
+      <div class="myth"><p class="m">"If I have aura, every attack will have aura."</p><p class="f">Most people with migraine with aura also have attacks without it.</p></div>
+      <div class="myth"><p class="m">"Chocolate and cheese cause my attacks."</p><p class="f">Sometimes a craving is an early symptom of an attack already under way, so the food gets blamed. Triggers are real but individual, and often weaker than people think.</p></div>
+      <div class="myth"><p class="m">"An aura without a headache isn't migraine."</p><p class="f">"Typical aura without headache" is an official diagnosis, and it becomes more common with age. A first-ever aura after about 50 still needs evaluation to rule out a TIA.</p></div>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <span class="eyebrow">Reference</span>
+    <h2>Glossary</h2>
+    <label for="glossFilter" class="srs-lab">Filter terms</label>
+    <input id="glossFilter" class="gloss-filter" type="search" placeholder="Type a word, e.g. CGRP">
+    <dl class="gloss" id="gloss">
+      <div><dt>Aura</dt><dd>Fully reversible brain symptoms (visual, sensory, speech and others) that develop gradually, usually before or with a migraine headache.</dd></div>
+      <div><dt>Scotoma</dt><dd>A patch of missing or reduced vision.</dd></div>
+      <div><dt>Scintillating scotoma</dt><dd>A blind patch with a shimmering, flickering edge: the classic visual aura.</dd></div>
+      <div><dt>Fortification spectrum (teichopsia)</dt><dd>The zigzag edge of the aura, named for its likeness to the walls of a star-shaped fort.</dd></div>
+      <div><dt>Hemifield</dt><dd>The left or right half of what you see. Each brain hemisphere handles the opposite hemifield.</dd></div>
+      <div><dt>Cortex</dt><dd>The brain's thin, folded outer layer of nerve cells, about 2–4 mm thick.</dd></div>
+      <div><dt>V1 (primary visual cortex)</dt><dd>The first cortical area for vision, at the back of the brain in the calcarine fissure. Where most visual auras begin.</dd></div>
+      <div><dt>Retinotopy</dt><dd>The orderly map of vision on cortex: neighbouring points in vision land on neighbouring points of cortex.</dd></div>
+      <div><dt>Cortical magnification</dt><dd>The centre of vision gets far more cortex per degree than the edges.</dd></div>
+      <div><dt>Cortical spreading depression (CSD)</dt><dd>A slow wave (2–5 mm/min) of near-complete depolarisation of nerve and glial cells, followed by electrical silence. The cause of aura.</dd></div>
+      <div><dt>Depolarisation</dt><dd>Loss of a cell's normal electrical charge (about −70 mV at rest).</dd></div>
+      <div><dt>Glia</dt><dd>Support cells of the nervous system, including astrocytes, which manage potassium and glutamate.</dd></div>
+      <div><dt>Glutamate</dt><dd>The brain's main excitatory chemical messenger.</dd></div>
+      <div><dt>Oligemia</dt><dd>Reduced blood flow that still keeps tissue alive. Different from ischemia, where tissue is starved.</dd></div>
+      <div><dt>Meninges</dt><dd>The membranes covering the brain. Unlike brain tissue, they have pain nerves.</dd></div>
+      <div><dt>Trigeminovascular system</dt><dd>Trigeminal nerve fibres around meningeal blood vessels, plus their brainstem connections. The source of migraine pain.</dd></div>
+      <div><dt>CGRP</dt><dd>Calcitonin gene-related peptide. A messenger released by trigeminal nerves that widens vessels and sensitises pain. Target of gepants and CGRP antibodies.</dd></div>
+      <div><dt>PACAP</dt><dd>Pituitary adenylate cyclase-activating polypeptide. Another migraine-triggering messenger; target of new antibody drugs.</dd></div>
+      <div><dt>Prodrome / postdrome</dt><dd>The warning phase before an attack, and the "hangover" phase after it.</dd></div>
+      <div><dt>Aphasia</dt><dd>Difficulty producing or understanding language.</dd></div>
+      <div><dt>Hemiplegic</dt><dd>Weakness on one side of the body.</dd></div>
+      <div><dt>Triptan / gepant / ditan</dt><dd>Acute migraine drugs: serotonin 5-HT1B/1D agonists, CGRP-receptor blockers, and a 5-HT1F agonist respectively.</dd></div>
+      <div><dt>TIA</dt><dd>Transient ischemic attack: a temporary blockage of blood flow causing stroke-like symptoms. Needs urgent care.</dd></div>
+      <div><dt>PFO</dt><dd>Patent foramen ovale: a small opening between the heart's upper chambers, more common in people with aura.</dd></div>
+      <div><dt>ICHD-3</dt><dd>International Classification of Headache Disorders, 3rd edition (2018): the official diagnostic criteria.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<section class="toolkit" id="toolkit">
+  <div class="wrap">
+    <span class="eyebrow" id="yours">Make it personal</span>
+    <h2>Map your own aura</h2>
+    <p>Answer from your own experience. Each question links to the science behind it. Your answers are saved only in this browser on this device.</p>
+    <div class="journal">
+      <label for="j1"><b>Where does it start, and which way does it move?</b> <span>Near the centre and spreading outward means the wave started at the occipital pole and is moving forward (chapter 4).</span></label>
+      <textarea id="j1" rows="2"></textarea>
+      <label for="j2"><b>What do you see or feel first: something added (sparkles, tingling) or something missing (a gap, numbness)?</b> <span>Added = the wave's firing front; missing = the silent zone behind it (chapter 5).</span></label>
+      <textarea id="j2" rows="2"></textarea>
+      <label for="j3"><b>Does it grow faster as it reaches the edge of your vision?</b> <span>That's cortical magnification (chapter 4).</span></label>
+      <textarea id="j3" rows="2"></textarea>
+      <label for="j4"><b>How long does it last? Does a second symptom follow, like tingling or word trouble?</b> <span>Compare with "Sixty" and "Succession" in the 6 S's (chapter 3).</span></label>
+      <textarea id="j4" rows="2"></textarea>
+      <label for="j5"><b>When does the headache start, and on which side compared with the aura?</b> <span>Visual aura on the right usually means the wave is in the left hemisphere, and headache is often on that same left side (chapter 6).</span></label>
+      <textarea id="j5" rows="2"></textarea>
+      <label for="j6"><b>Any warning signs a day or two before?</b> <span>That's the hypothalamus-driven prodrome (chapter 1).</span></label>
+      <textarea id="j6" rows="2"></textarea>
+      <label for="j7"><b>Teach it back: explain your aura to a friend in five plain sentences, from wave to headache.</b> <span>Wherever you stumble, re-read that chapter.</span></label>
+      <textarea id="j7" rows="5"></textarea>
+      <p class="progress" id="jsaved" aria-live="polite"></p>
+    </div>
+    <p class="note">If anything you write here doesn't fit the typical pattern (sudden onset, weakness, one eye only, lasting more than an hour), raise it with your doctor. See chapter 10.</p>
+
+    <h2 style="margin-top:2.6rem" id="teach">Explain it back</h2>
+    <p>The Feynman technique: explain a topic in your own plain words, as if to a friend, then check what you missed. Pick a topic and write your explanation from memory. Then compare it with the key points, or ask Claude for feedback on what you got right, what's missing and anything that's wrong.</p>
+    <div class="teach">
+      <label for="teachTopic" class="srs-lab" style="opacity:1">Topic</label>
+      <select id="teachTopic" class="teach-sel"></select>
+      <label for="teachIn" class="srs-lab" style="opacity:1;margin-top:.6rem">Your explanation, from memory</label>
+      <textarea id="teachIn" rows="5" placeholder="Write it the way you'd explain it to a friend."></textarea>
+      <div class="controls" style="margin-top:.6rem">
+        <button class="btn primary" id="teachAI" hidden>Get feedback from Claude</button>
+        <button class="btn" id="teachKey">Show the key points</button>
+        <span class="progress" id="teachMsg" aria-live="polite"></span>
+      </div>
+      <div id="teachOut" class="teach-out" hidden></div>
+      <ul id="teachPoints" class="teach-points" hidden></ul>
+    </div>
+
+    <h2 style="margin-top:2.6rem">Daily review (spaced repetition)</h2>
+    <p>This works like Anki. Type your answer from memory, reveal, then rate how well you knew it. Cards you know come back after longer and longer gaps (1, 3, 7, 16, 35 days); cards you miss come back today. A few minutes a day beats an hour once. Up to 12 new cards are added per day. Progress is saved in this browser.</p>
+    <div class="srs-stats" id="srsStats"></div>
+    <div class="srs-card" id="srsCard">
+      <span class="eyebrow" id="srsCat"></span>
+      <p class="srs-q" id="srsQ"></p>
+      <div id="srsWork">
+        <label for="srsIn" class="srs-lab">Your answer, from memory (typing it makes it stick)</label>
+        <textarea id="srsIn" rows="2"></textarea>
+        <button class="btn primary" id="srsShow">Show answer</button>
+      </div>
+      <div id="srsAns" hidden>
+        <p class="srs-a" id="srsA"></p>
+        <p class="srs-you" id="srsYou"></p>
+        <div class="grades">
+          <button class="btn again" data-g="again">Again<small>today</small></button>
+          <button class="btn" data-g="hard">Hard<small id="ivHard"></small></button>
+          <button class="btn good" data-g="good">Good<small id="ivGood"></small></button>
+          <button class="btn" data-g="easy">Easy<small id="ivEasy"></small></button>
+        </div>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:.6rem"><button class="btn" id="srsMore">Study 10 extra new cards</button><button class="btn" id="srsReset">Reset all progress</button></div>
+
+    <h2 style="margin-top:2.6rem">Put it in order</h2>
+    <p>Understanding a process means knowing its sequence. Rebuild each chain with the arrows, then check.</p>
+    <div class="seg chain-pick" id="chainPick"></div>
+    <ol class="order" id="order"></ol>
+    <div class="controls"><button class="btn primary" id="orderCheck">Check order</button><button class="btn" id="orderShuffle">Shuffle again</button><span class="progress" id="orderMsg"></span></div>
+
+    <h2 style="margin-top:2.6rem">Mixed quiz</h2>
+    <p>Eight questions drawn at random from 20, mixing all chapters. Mixing topics (interleaving) is harder than studying one topic at a time, and it builds stronger memory.</p>
+    <div class="quiz" id="quiz"></div>
+    <div class="controls" style="margin-top:1rem"><button class="btn primary" id="newQuiz">New set of questions</button><span class="progress" id="score"></span></div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <h3 style="margin-top:0">Key sources</h3>
+  <ul class="sources">
+    <li>Headache Classification Committee of the IHS. <em>ICHD-3</em>. Cephalalgia, 2018.</li>
+    <li>Lashley KS. Patterns of cerebral integration indicated by the scotomas of migraine. Arch Neurol Psychiatry, 1941.</li>
+    <li>Leão AAP. Spreading depression of activity in the cerebral cortex. J Neurophysiol, 1944.</li>
+    <li>Olesen J, Larsen B, Lauritzen M. Focal hyperemia followed by spreading oligemia… in classic migraine. Ann Neurol, 1981.</li>
+    <li>Hadjikhani N et al. Mechanisms of migraine aura revealed by functional MRI in human visual cortex. PNAS, 2001.</li>
+    <li>Bolay H et al. Intrinsic brain activity triggers trigeminal meningeal afferents in a migraine model. Nat Med, 2002.</li>
+    <li>Zhang X et al. Activation of meningeal nociceptors by cortical spreading depression. J Neurosci, 2010.</li>
+    <li>Karatas H et al. Spreading depression triggers headache by activating neuronal Panx1 channels. Science, 2013.</li>
+    <li>Ayata C et al. Suppression of cortical spreading depression in migraine prophylaxis. Ann Neurol, 2006.</li>
+    <li>Schürks M et al. Migraine and cardiovascular disease: systematic review and meta-analysis. BMJ, 2009.</li>
+    <li>Schulte LH, May A. The migraine generator revisited. Brain, 2016.</li>
+    <li>Schulte LH, Mehnert J, May A. Longitudinal neuroimaging over 30 days: temporal characteristics of migraine. Ann Neurol, 2020.</li>
+    <li>Viana M et al. Clinical features of migraine aura: results from a prospective diary-aided study. Cephalalgia, 2017.</li>
+    <li>Hautakangas H et al. Genome-wide analysis of 102,084 migraine cases identifies 123 loci and subtype-specific risk alleles. Nat Genet, 2022.</li>
+    <li>McLeod GA, Josephson CB, Engbers JDT, Cooke LJ, Wiebe S. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
+    <li>Gollion C et al. Somatosensory migraine auras evoked by bihemispheric cortical spreading depression events in human parietal cortex. J Cereb Blood Flow Metab, 2025.</li>
+    <li>Levy D, Moskowitz MA. Meningeal mechanisms and the migraine connection. Annu Rev Neurosci, 2023.</li>
+    <li>Kaya Z et al. Spreading depolarization triggers pro- and anti-inflammatory signalling: a potential link to headache. Brain, 2025.</li>
+    <li>Hougaard A, Ayata C, Brennan KC, van den Maagdenberg AMJM, Ashina M. The mysterious link between migraine aura and migraine headache. PLoS Biol, 2025.</li>
+    <li>Costa C et al. Cortical spreading depression as a target for anti-migraine agents. J Headache Pain, 2013.</li>
+    <li>Ayata C, Hougaard A et al. Tsunamis hiding in plain sight: spreading depression in clinical neurology. Nat Rev Neurol, 2026.</li>
+    <li>Alpay B, Vuralli D, Belen HB. Is canonical SD a clinically relevant model of migraine? Argument con. J Headache Pain, 2025.</li>
+    <li>Fischl B et al. Cortical folding patterns and predicting cytoarchitecture. Cereb Cortex, 2008.</li>
+    <li>Bates D et al. Subcutaneous sumatriptan during the migraine aura. Neurology, 1994.</li>
+    <li>Hauge AW et al. Effects of tonabersat on migraine with aura. Lancet Neurol, 2009.</li>
+    <li>Burstein R et al. Defeating migraine pain with triptans: a race against the development of cutaneous allodynia. Ann Neurol, 2004.</li>
+    <li>Hinds OP et al. Accurate prediction of V1 location from cortical folds in a surface coordinate system. NeuroImage, 2008.</li>
+    <li>3D brain: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), modified for teaching under the FreeSurfer Software License (licenses/brain-data-LICENSE.txt).</li>
+    <li>Ashina M et al. A monoclonal antibody to PACAP for migraine prevention. NEJM, 2024.</li>
+    <li>Strong AJ et al. Spreading and synchronous depressions of cortical activity in acutely injured human brain. Stroke, 2002.</li>
+    <li>Dreier JP. The role of spreading depression, spreading depolarization and spreading ischemia in neurological disease. Nat Med, 2011.</li>
+    <li>Kurth T et al. Migraine and risk of cognitive decline in women: population based cohort study. BMJ, 2012.</li>
+    <li>Palm-Meinders IH et al. Structural brain changes in migraine (CAMERA-2). JAMA, 2012.</li>
+    <li>Dahlem MA, Hadjikhani N. Migraine aura: retracting particle-like waves in weakly susceptible cortex. PLoS One, 2009.</li>
+    <li>Dahlem MA, Isele TM. Transient localized wave patterns and their application to migraine. J Math Neurosci, 2013.</li>
+    <li>Olesen J, Diener HC, Schoenen J, Hettiarachchi J. No effect of eletriptan administration during the aura phase of migraine. Eur J Neurol, 2004.</li>
+    <li>Lampl C et al. Lamotrigine reduces migraine aura and migraine attacks in patients with migraine with aura. J Neurol Neurosurg Psychiatry, 2005.</li>
+    <li>Melo-Carrillo A et al. Fremanezumab—a humanized monoclonal anti-CGRP antibody—inhibits thinly myelinated (Aδ) but not unmyelinated (C) meningeal nociceptors. J Neurosci, 2017.</li>
+    <li>Dodick DW et al. Ubrogepant for the treatment of migraine attacks during the prodrome: a phase 3, multicentre, randomised, double-blind, placebo-controlled, crossover trial in the USA. Lancet, 2023.</li>
+    <li>Andreou AP et al. Transcranial magnetic stimulation and potential cortical and trigeminothalamic mechanisms in migraine. Brain, 2016.</li>
+    <li>Lipton RB et al. Single-pulse transcranial magnetic stimulation for acute treatment of migraine with aura: a randomised, double-blind, parallel-group, sham-controlled trial. Lancet Neurol, 2010.</li>
+    <li>Dunlosky J et al. Improving students' learning with effective learning techniques. Psychol Sci Public Interest, 2013.</li>
+    <li>Roediger HL, Karpicke JD. Test-enhanced learning. Psychol Sci, 2006.</li>
+  </ul>
+  <p>For learning only. Not a substitute for advice from a doctor who knows your history.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="brain3d.js"></script>
+<script>
+/* ---------- hero aura: cortex-mapped, one hemifield ---------- */
+(function(){
+  const K=17.3,A=0.75,PHI=70*Math.PI/180,L=2.2,HZ=0.43*L;
+  const f2c=(x,y)=>{const u=x+A;return [K*Math.log(Math.hypot(u,y)),K*Math.atan2(y,u)]};
+  const c2f=(r,i)=>{const e=Math.exp(r/K),a=i/K;return [e*Math.cos(a)-A,e*Math.sin(a)]};
+  const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const c=document.getElementById('aura'),ctx=c.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,dpr,cx,cy,ppd;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=Math.max(2,c.clientWidth*dpr);H=Math.max(2,c.clientHeight*dpr);c.width=W;c.height=H;cx=W*0.2;cy=H*0.5;ppd=(W-cx)/46;}
+  size();addEventListener('resize',size);
+  const th=12*Math.PI/180,w0=f2c(2.5*Math.cos(th),2.5*Math.sin(th));
+  const P=(x,y)=>[cx+x*ppd,cy-y*ppd];
+  function draw(now){
+    const PERIOD=15000,p=reduce?0.4:(now%PERIOD)/PERIOD;
+    const r=3*(p*22)+0.3,t=now/1000,fade=1-sm(0.86,1,p);
+    ctx.clearRect(0,0,W,H);
+    // midline + fixation
+    ctx.setLineDash([5*dpr,7*dpr]);ctx.strokeStyle='rgba(255,140,120,.28)';ctx.lineWidth=dpr;
+    ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,150,130,.55)';ctx.font=(10*dpr)+'px "JetBrains Mono", monospace';ctx.textAlign='right';ctx.fillText('vertical midline',cx-6*dpr,16*dpr);
+    // blind zone behind the front
+    const inner=Math.max(0.3,r-12);
+    if(r>2){ctx.beginPath();let first=true;
+      const pt=(rad,phi)=>{let [x,y]=c2f(w0[0]+rad*Math.cos(phi),w0[1]+rad*Math.sin(phi));x=Math.max(0,x);return P(x,y)};
+      for(let i=0;i<=40;i++){const ph=-PHI+2*PHI*i/40;const [a,b]=pt(r,ph);first?ctx.moveTo(a,b):ctx.lineTo(a,b);first=false}
+      for(let i=40;i>=0;i--){const ph=-PHI+2*PHI*i/40;const [a,b]=pt(inner,ph);ctx.lineTo(a,b)}
+      ctx.closePath();ctx.fillStyle='rgba(150,160,210,'+(0.12*fade)+')';ctx.fill();}
+    if(r<2.4){const [x0,y0]=c2f(w0[0],w0[1]);const [px,py]=P(x0,y0);const sh=reduce?1:.6+.4*Math.sin(t*7.5);
+      const g=ctx.createRadialGradient(px,py,0,px,py,10*dpr);g.addColorStop(0,'rgba(255,255,255,'+(.9*sh)+')');g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,10*dpr,0,7);ctx.fill();}
+    ctx.lineCap='round';
+    for(let b=0;b<2;b++){const rb=r-b*L*1.15;if(rb<2.4)continue;
+      const dphi=(L/2)/rb,n=Math.floor(2*PHI/dphi);let prev=null;
+      for(let j=0;j<=n;j++){const phi=-PHI+j*dphi,rad=rb+(j%2?HZ:-HZ);
+        const [x,y]=c2f(w0[0]+rad*Math.cos(phi),w0[1]+rad*Math.sin(phi));
+        if(x<=0.02){prev=null;continue}
+        const [px,py]=P(x,y);
+        if(prev){const E=Math.hypot(x,y),lw=Math.max(1.1*dpr,(0.32/(K/(E+A)))*ppd);
+          const sh=reduce?.95:.62+.38*Math.sin(t*7.5+j*1.3+b*2);
+          ctx.globalAlpha=(1-sm(.7,1,Math.abs(phi)/PHI))*(b?.65:1)*sh*fade;
+          ctx.strokeStyle=j%2?'#ffffff':'#ffe9c4';ctx.lineWidth=lw;
+          ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(px,py);ctx.stroke();}
+        prev=[px,py];}}
+    ctx.globalAlpha=1;
+    const cc=6*dpr;ctx.strokeStyle='#ff6b5a';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(cx-cc,cy);ctx.lineTo(cx+cc,cy);ctx.moveTo(cx,cy-cc);ctx.lineTo(cx,cy+cc);ctx.stroke();
+    if(!reduce)requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ---------- per-chapter: predict first, recall after ---------- */
+const CHECKS={
+ attack:{pre:"Does a migraine attack begin with the aura, or before it?",post:[["Name the four phases in order.","Prodrome, aura, headache, postdrome."],["Which brain region changes its activity in the 1–2 days before the pain?","The hypothalamus."],["How long does an untreated migraine headache last?","4 to 72 hours."]]},
+ what:{pre:"What share of auras do you think include visual symptoms?",post:[["Name the six aura types.","Visual, sensory, speech/language, motor, brainstem, retinal (V-S-S-M-B-R)."],["Why do multiple aura symptoms usually come one after another?","One wave moves forward from visual cortex at the back toward sensory and language areas further forward."]]},
+ criteria:{pre:"How long can one aura symptom last and still count as typical?",post:[["How many of the six characteristics are required?","At least 3 of 6."],["What do the numbers 5 and 60 refer to?","Spread over at least 5 minutes; each symptom lasts up to 60 minutes; headache within 60 minutes."]]},
+ visual:{pre:"If you close one eye during an aura, will it disappear?",post:[["Why does the aura show in both eyes?","It comes from visual cortex, which gets input from both eyes for the same half of vision."],["Give the three proofs that aura is a brain wave.","The speed matches (~3 mm/min), it speeds up outward (cortical magnification), and fMRI caught it moving across visual cortex."],["What explains the zigzags, and how sure are we?","Angle-tuned neurons in V1 firing as the wave passes. A plausible hypothesis, not proven."]]},
+ mechanism:{pre:"Is the drop in blood flow during aura the cause of the symptoms, or a consequence?",post:[["What is CSD in one sentence?","A slow wave of near-complete depolarisation of neurons and glia, a burst of firing followed by silence."],["Why does the wave keep moving by itself?","Leaked potassium and glutamate tip neighbouring cortex into the same state."],["Why was the vascular theory overturned?","Reduced blood flow spread slowly and crossed artery territories, so it follows the neural wave."]]},
+ pain:{pre:"Does brain tissue itself feel pain?",post:[["Where does migraine pain come from?","The trigeminovascular system: trigeminal nerve fibres around meningeal blood vessels."],["What does CGRP do?","It widens vessels and sensitises pain pathways. Blocking it treats migraine."]]},
+ variants:{pre:"Can a migraine aura happen in only one eye?",post:[["How do you tell retinal migraine from visual aura?","Cover each eye in turn. Retinal = one eye only; visual aura = the same half of vision in both eyes."],["Name the three classic hemiplegic migraine genes.","CACNA1A, ATP1A2, SCN1A."]]},
+ who:{pre:"Roughly what fraction of people with migraine get aura?",post:[["What is the 'loaded spring' idea?","Genes set a threshold for CSD; triggers add up until they push past it."],["Why might chocolate get wrongly blamed?","A craving can be a prodrome symptom of an attack that has already started."]]},
+ risk:{pre:"Does migraine with aura raise stroke risk a lot, a little, or not at all?",post:[["How big is the relative stroke risk increase?","About 2× relative risk; the absolute risk stays low."],["Which two factors raise it further?","Smoking and estrogen-containing contraceptives."]]},
+ stroke:{pre:"What's the single biggest difference between how an aura and a stroke begin?",post:[["Finish the rule: aura adds and marches, stroke...","Subtracts and strikes."],["Name two red flags that need emergency care.","Sudden weakness or speech loss; a first-ever aura, especially after 50; aura over an hour; one-eye vision loss; thunderclap headache."]]},
+ treat:{pre:"When in an attack is a triptan usually taken?",post:[["Why not take a triptan during the aura?","In a trial, sumatriptan during aura didn't prevent the headache."],["What links preventive drugs to aura?","In animals, weeks of topiramate, valproate, propranolol or amitriptyline make the cortex harder to tip into CSD."]]},
+ unknown:{post:[["Name two big open questions.","What starts the wave on a given day; whether aura causes headache or both share an earlier cause; silent CSD; why aura raises stroke risk."]]},
+ frontier:{pre:"Has CSD ever been recorded with electrodes during a human migraine aura?",post:[["What did the 2025 electrode recording show?","Suppression spreading forward from occipital cortex at ~3 mm/min, matching the patient's scintillating scotoma."],["What is PACAP's significance?","It's a second migraine messenger beyond CGRP; an antibody against it cut migraine days in phase 2 trials."]]},
+ confidence:{pre:"Which do you think is more certain: how an aura moves, or why it starts today?",post:[["Name two established facts and two debated questions.","Established: cortical origin, CSD speed, 2× stroke risk, CGRP. Debated: aura→headache causation, silent CSD, between-attack hyperexcitability, PFO."],["What's the rule of thumb?","The what is solid; the why-now and why-me are open."]]}
+};
+(function(){
+  Object.keys(CHECKS).forEach(id=>{
+    const c=CHECKS[id],sec=document.getElementById(id);if(!sec)return;
+    const h=sec.querySelector('h2');
+    if(c.pre&&h){const d=document.createElement('p');d.className='predict';d.innerHTML='<span class="eyebrow">Predict first</span> ';d.appendChild(document.createTextNode(c.pre+' Make a guess before reading on; a wrong guess still helps you remember.'));h.after(d);}
+    const det=document.createElement('details');det.className='check';
+    const sum=document.createElement('summary');sum.textContent='Check yourself: answer from memory, then reveal';det.appendChild(sum);
+    const ol=document.createElement('ol');
+    c.post.forEach(([q,a])=>{const li=document.createElement('li');
+      const qs=document.createElement('span');qs.className='cq';qs.textContent=q;
+      const b=document.createElement('button');b.className='reveal';b.textContent='Reveal';
+      const as=document.createElement('span');as.className='ca';as.textContent=a;as.hidden=true;
+      b.addEventListener('click',()=>{b.hidden=true;as.hidden=false});
+      li.append(qs,' ',b,as);ol.appendChild(li);});
+    det.appendChild(ol);sec.appendChild(det);
+  });
+})();
+
+/* ---------- glossary filter ---------- */
+(function(){const f=document.getElementById('glossFilter');if(!f)return;
+  f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();
+    document.querySelectorAll('#gloss > div').forEach(d=>{d.hidden=q&&!d.textContent.toLowerCase().includes(q)})});})();
+
+/* ---------- journal ---------- */
+(function(){
+  const ids=['j1','j2','j3','j4','j5','j6','j7'];let t;
+  ids.forEach(id=>{const ta=document.getElementById(id);if(!ta)return;
+    try{ta.value=localStorage.getItem('aura-j-'+id)||''}catch(e){}
+    ta.addEventListener('input',()=>{try{localStorage.setItem('aura-j-'+id,ta.value)}catch(e){}
+      clearTimeout(t);document.getElementById('jsaved').textContent='Saved in this browser';t=setTimeout(()=>{document.getElementById('jsaved').textContent=''},1500)});
+  });
+})();
+
+/* ---------- spaced repetition deck ---------- */
+const DECK=[
+ ["Basics","What fraction of people with migraine get aura?","About a quarter to a third (estimates about 25–33%)."],
+ ["Basics","Which aura type is most common?","Visual. Over 90% of people with aura have it in at least some attacks."],
+ ["Basics","How long does each aura symptom typically last?","5 to 60 minutes. Motor aura can last up to 72 hours."],
+ ["Basics","Name the six ICHD-3 aura types (V-S-S-M-B-R).","Visual, Sensory, Speech/language, Motor, Brainstem, Retinal."],
+ ["Basics","What are the four phases of a migraine attack?","Prodrome → Aura → Headache → Postdrome. (\"Warning, Show, Pain, Hangover.\")"],
+ ["Diagnosis","How many of the six aura characteristics does ICHD-3 require?","At least 3 of 6, in at least two attacks."],
+ ["Diagnosis","List the 6 S's.","Slow spread (≥5 min) · Succession · Sixty (each 5–60 min) · Side (unilateral) · Shiny (positive) · Soon pain (headache within 60 min)."],
+ ["Visual aura","What is a fortification spectrum (teichopsia)?","The shimmering zigzag edge of a scintillating scotoma, named for its resemblance to a star-shaped fort."],
+ ["Visual aura","Why does a visual aura appear in both eyes?","It comes from the visual cortex, which receives input from both eyes for the same half of vision."],
+ ["Visual aura","Why does the aura expand faster as it moves outward?","Cortical magnification: central vision gets much more cortex. A constant-speed wave covers more visual field toward the periphery."],
+ ["Visual aura","Why are the zigzags bigger at the edge of vision?","Each zig has a fixed size in cortex, and peripheral vision has less cortex per degree, so the same brain size looks bigger."],
+ ["Visual aura","Why does an aura stay on one side of the vertical midline?","Each hemisphere maps the opposite half of vision, and the wave can't cross between hemispheres."],
+ ["Visual aura","What's the leading explanation for the zigzags?","The wave front excites V1 neurons tuned to line angles, producing angled segments. A hypothesis, not proven."],
+ ["Mechanism","What is cortical spreading depression (CSD)?","A slow wave of near-complete depolarisation of neurons and glia: a brief burst of firing, then suppressed activity."],
+ ["Mechanism","Who discovered CSD, and when?","Aristides Leão, 1944, in rabbit cortex."],
+ ["Mechanism","How fast does CSD travel?","About 2–5 mm per minute (typically ~3)."],
+ ["Mechanism","Who drew his own aura and estimated its cortical speed?","Karl Lashley, 1941: about 3 mm/min."],
+ ["Mechanism","What did Hadjikhani et al. (2001) show?","fMRI changes spreading across human visual cortex at 3.5 ± 1.1 mm/min, matching the aura in space and time."],
+ ["Mechanism","Why sparkles first, then a blind spot?","The wave front fires neurons (positive symptoms). The tissue behind it is depolarised and silent (negative symptoms)."],
+ ["Mechanism","What happens to extracellular potassium during CSD?","It rises from about 3 mM to roughly 30–60 mM."],
+ ["Mechanism","What happens to blood flow during aura?","Brief increase, then a 20–30% decrease lasting hours that spreads across arterial territories. Neural, not ischemic, in origin."],
+ ["Pain","Where does migraine pain come from, if the brain has no pain receptors?","The trigeminovascular system: trigeminal nerve fibres around meningeal blood vessels."],
+ ["Pain","How might CSD trigger the headache?","It releases K⁺, glutamate and inflammatory signals (Panx1 → HMGB1 → NF-κB) that activate meningeal trigeminal nerves, which release CGRP."],
+ ["Pain","What is CGRP?","Calcitonin gene-related peptide: a messenger released by trigeminal nerves that widens vessels and sensitises pain. Target of gepants and CGRP antibodies."],
+ ["Variants","Which genes cause familial hemiplegic migraine?","CACNA1A (FHM1), ATP1A2 (FHM2), SCN1A (FHM3). PRRT2 is also reported."],
+ ["Variants","How do you tell retinal migraine from visual aura?","Retinal = one eye only (check by covering each eye). Visual aura = the same half of vision in both eyes."],
+ ["Variants","What's needed for migraine with brainstem aura?","At least two of: dysarthria, vertigo, tinnitus, reduced hearing, double vision, ataxia, reduced consciousness. No motor or retinal symptoms."],
+ ["Risk","How much does migraine with aura raise ischemic stroke risk?","About 2× relative risk. Absolute risk stays low, but it rises with smoking and estrogen-containing contraceptives."],
+ ["Risk","Aura vs stroke: the one-line rule?","Aura adds and marches (positive, gradual, sequential). Stroke subtracts and strikes (negative, sudden, simultaneous)."],
+ ["Treatment","When are triptans usually taken in migraine with aura?","At headache onset. Taken during aura, sumatriptan didn't prevent the headache in a trial."],
+ ["Treatment","Which device was designed to disrupt CSD?","Single-pulse TMS. First FDA-cleared for migraine with aura, now cleared for migraine generally."],
+ ["Treatment","What links preventive drugs to aura?","Weeks of topiramate, valproate, propranolol or amitriptyline make animal cortex harder to tip into CSD (Ayata 2006)."],
+ ["Prodrome","Which brain region changes its activity in the 1–2 days before the headache?","The hypothalamus (Schulte & May 2016; Schulte et al. 2020)."],
+ ["Frontier","What did McLeod et al. (2025) record?","Electrodes inside a patient's brain caught suppression spreading forward from occipital cortex at ~3 mm/min during her scintillating scotoma: the first direct human recording during visual aura."],
+ ["Frontier","What is the 'buildup hypothesis' of aura and headache?","CSD releases irritants that accumulate in tissue and CSF until they activate meningeal pain nerves. So the wave, not the aura experience, causes the headache."],
+ ["Frontier","What is PACAP, and why does it matter?","Another migraine-triggering messenger. The anti-PACAP antibody bocunebart cut migraine days in phase 2 trials and could be the first non-CGRP preventive antibody."],
+ ["Confidence","Has CSD been recorded directly in human brains?","Yes: with electrodes after stroke and brain injury (from 2002), and during a migraine aura in 2025."],
+ ["Confidence","Do typical auras cause long-term cognitive decline?","Large long-term studies found no decline, even with white-matter spots on MRI. Strong evidence."],
+ ["Confidence","Do people with migraine with aura have aura in every attack?","No. Most also have attacks without aura."],
+ ["Confidence","Rule of thumb: what's solid and what's open about aura?","The what (a cortical wave, its speed and path) is solid. The why-now and why-me are open."],
+ ["Confidence","Name two actively debated questions.","Whether aura causes headache or both share a cause; silent CSD in migraine without aura; between-attack hyperexcitability; why stroke risk rises; PFO's role; which triggers are real."],
+ ["Myths","Is migraine caused by blood vessels swelling?","No. That vascular theory was overturned: blood-flow changes follow the neural wave. Migraine is a brain disorder."],
+ ["Glossary","What is retinotopy?","The orderly map of vision on cortex: neighbouring points in vision land on neighbouring points of cortex."],
+ ["Glossary","What is oligemia?","Reduced blood flow that still keeps tissue alive. Not ischemia."],
+ ["Glossary","What does 'hemifield' mean?","The left or right half of what you see. Each hemisphere handles the opposite hemifield."]
+];
+(function(){
+  const KEY='aura-srs-v2',INT=[0,1,3,7,16,35];let NEWCAP=12;
+  const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+  let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!S||!S.c)S={c:{},days:[],newToday:0,newDay:0,extra:0};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+  const $=id=>document.getElementById(id);
+  let queue=[],cur=null;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function build(){
+    const d=today();if(S.newDay!==d){S.newDay=d;S.newToday=0;S.extra=0}
+    const due=[],fresh=[];
+    DECK.forEach(c=>{const s=S.c[c[1]];if(!s)fresh.push(c);else if(s.due<=d)due.push(c)});
+    queue=shuffle(due).concat(fresh.slice(0,Math.max(0,NEWCAP+S.extra-S.newToday)));
+  }
+  function streak(){const set=new Set(S.days);let d=today();if(!set.has(d))d--;let n=0;while(set.has(d)){n++;d--}return n}
+  function stats(){
+    let m=0,l=0;DECK.forEach(c=>{const s=S.c[c[1]];if(s){s.box>=4?m++:l++}});
+    const nw=DECK.length-m-l;
+    $('srsStats').innerHTML='';
+    [['Due now',queue.length],['Learning',l],['Mastered',m],['Not seen yet',nw],['Day streak',streak()]].forEach(([k,v])=>{
+      const d=document.createElement('div');d.className='srs-stat';d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=v;d.querySelector('span').textContent=k;$('srsStats').appendChild(d)});
+  }
+  const fmt=n=>n<=0?'today':n===1?'1 day':n+' days';
+  function show(){
+    stats();cur=queue[0]||null;$('srsAns').hidden=true;$('srsWork').hidden=false;$('srsIn').value='';
+    if(!cur){$('srsCat').textContent='All done for today';$('srsQ').textContent='Nothing is due. Come back tomorrow, when the next cards are scheduled. Spacing is the point.';$('srsWork').hidden=true;return}
+    $('srsCat').textContent=cur[0]+(S.c[cur[1]]?'':' · new card');$('srsQ').textContent=cur[1];
+    const box=(S.c[cur[1]]||{box:0}).box;
+    $('ivHard').textContent=fmt(INT[Math.max(1,box)]);$('ivGood').textContent=fmt(INT[Math.min(5,box+1)]);$('ivEasy').textContent=fmt(INT[Math.min(5,box+2)]);
+  }
+  $('srsShow').addEventListener('click',()=>{if(!cur)return;$('srsA').textContent=cur[2];
+    const you=$('srsIn').value.trim();$('srsYou').textContent=you?'You wrote: '+you:'';$('srsWork').hidden=true;$('srsAns').hidden=false;});
+  document.querySelectorAll('.grades button').forEach(b=>b.addEventListener('click',()=>{
+    if(!cur)return;const g=b.dataset.g,k=cur[1];let s=S.c[k];
+    if(!s){s={box:0,due:0};S.c[k]=s;S.newToday++}
+    queue.shift();
+    if(g==='again'){s.box=0;s.due=today();queue.splice(Math.min(3,queue.length),0,cur)}
+    else{if(g==='hard')s.box=Math.max(1,s.box);if(g==='good')s.box=Math.min(5,s.box+1);if(g==='easy')s.box=Math.min(5,s.box+2);s.due=today()+INT[s.box]}
+    const d=today();if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-120)}
+    save();show();}));
+  $('srsMore').addEventListener('click',()=>{S.extra+=10;save();build();show()});
+  let armed=false;$('srsReset').addEventListener('click',e=>{
+    if(!armed){armed=true;e.target.textContent='Tap again to erase all progress';setTimeout(()=>{armed=false;e.target.textContent='Reset all progress'},4000);return}
+    S={c:{},days:[],newToday:0,newDay:today(),extra:0};save();armed=false;e.target.textContent='Reset all progress';build();show();});
+  document.addEventListener('keydown',e=>{if(['TEXTAREA','INPUT'].includes(e.target.tagName)&&e.key!=='Enter')return;
+    if(e.target.id==='srsIn'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('srsShow').click()}});
+  build();show();
+})();
+
+/* ---------- put-it-in-order chains ---------- */
+const CHAINS={
+ wave:{title:"How an aura happens",steps:["A patch of visual cortex is tipped over by excess potassium and glutamate","Neurons fire a brief, intense burst: you see sparkles","Cells depolarise and fall silent: a blind patch forms","Leaked potassium and glutamate tip over the neighbouring cortex","The wave creeps forward at ~3 mm/min: the arc moves outward","Cells pump ions back; vision recovers from the centre outward"]},
+ pain:{title:"From wave to headache",steps:["CSD releases irritants from the cortex","Inflammatory signals spread toward the meninges","Meningeal trigeminal nerves switch on","Trigeminal nerves release CGRP","Brainstem and thalamus relay and amplify the pain"]},
+ attack:{title:"Phases of an attack",steps:["Prodrome: yawning, cravings, stiff neck","Aura: spreading visual or sensory symptoms","Headache: throbbing, nausea, light sensitivity","Postdrome: the migraine hangover"]},
+ history:{title:"Discovery timeline",steps:["Lashley draws his own aura and estimates ~3 mm/min (1941)","Leão discovers spreading depression in rabbits (1944)","Olesen shows spreading oligemia during aura (1981)","fMRI captures the wave in human visual cortex (2001)","Electrodes record CSD during a human aura (2025)"]}
+};
+(function(){
+  const pick=document.getElementById('chainPick'),list=document.getElementById('order'),msg=document.getElementById('orderMsg');
+  let key='wave',items=[];
+  Object.keys(CHAINS).forEach((k,i)=>{const b=document.createElement('button');b.textContent=CHAINS[k].title;b.setAttribute('aria-pressed',i===0?'true':'false');
+    b.addEventListener('click',()=>{key=k;pick.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));load()});pick.appendChild(b)});
+  function load(){const st=CHAINS[key].steps;items=st.map((_,i)=>i);do{for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}}while(items.every((v,i)=>v===i));render();msg.textContent=''}
+  function render(marks){list.innerHTML='';const st=CHAINS[key].steps;
+    items.forEach((v,i)=>{const li=document.createElement('li');if(marks)li.className=v===i?'right':'wrong';
+      const t=document.createElement('span');t.textContent=st[v];
+      const up=document.createElement('button');up.className='mv';up.textContent='↑';up.setAttribute('aria-label','Move up');up.disabled=i===0;
+      const dn=document.createElement('button');dn.className='mv';dn.textContent='↓';dn.setAttribute('aria-label','Move down');dn.disabled=i===items.length-1;
+      up.addEventListener('click',()=>{[items[i-1],items[i]]=[items[i],items[i-1]];render()});
+      dn.addEventListener('click',()=>{[items[i+1],items[i]]=[items[i],items[i+1]];render()});
+      const ctr=document.createElement('span');ctr.className='mvs';ctr.append(up,dn);li.append(t,ctr);list.appendChild(li)});}
+  document.getElementById('orderCheck').addEventListener('click',()=>{render(true);const ok=items.filter((v,i)=>v===i).length;
+    msg.textContent=ok===items.length?'All correct. Try another chain.':ok+' of '+items.length+' in the right place. Fix the red ones.'});
+  document.getElementById('orderShuffle').addEventListener('click',load);
+  load();
+})();
+
+/* ---------- mixed quiz ---------- */
+const QUIZ=[
+ {q:"A visual aura is still there when you close one eye. What does that tell you?",o:["It's coming from the retina","It's coming from the brain's visual cortex","It's a sign of stroke"],a:1,w:"Each half of the visual cortex gets input from both eyes for the opposite half of vision, so a cortical aura shows in both eyes."},
+ {q:"Roughly how fast does cortical spreading depression travel?",o:["About 3 mm per second","About 3 mm per minute","About 3 cm per minute"],a:1,w:"About 2–5 mm/min. Lashley (1941) estimated ~3 mm/min from his own aura, fMRI measured 3.5 mm/min, and electrodes recorded ~3 mm/min in 2025."},
+ {q:"Why did blood-flow studies overturn the 'vascular' theory of aura?",o:["Blood flow never changed","The reduced-flow zone moved slowly and crossed arterial territories","Blood flow increased for hours"],a:1,w:"A blocked artery stays within its own territory. A slow wave crossing territories points to a neural cause."},
+ {q:"Which feature favours stroke/TIA over migraine aura?",o:["Zigzag lights that spread over 15 minutes","Tingling that moves from hand to face","Sudden loss of strength in one arm, all at once"],a:2,w:"Aura adds and marches. Stroke subtracts and strikes: sudden, negative, all at once."},
+ {q:"ICHD-3 requires how many of the six aura characteristics?",o:["At least 2","At least 3","All 6"],a:1,w:"At least 3 of 6: Slow, Succession, Sixty, Side, Shiny, Soon."},
+ {q:"Which messenger released by trigeminal nerves is the target of gepants and several antibodies?",o:["Serotonin","CGRP","Dopamine"],a:1,w:"CGRP widens vessels and sensitises the pain pathway."},
+ {q:"Familial hemiplegic migraine type 1 is caused by mutations in which gene?",o:["CACNA1A","ATP1A2","SCN1A"],a:0,w:"FHM1 = CACNA1A (a calcium channel), FHM2 = ATP1A2 (a sodium-potassium pump), FHM3 = SCN1A (a sodium channel)."},
+ {q:"Which contraceptive type is generally advised against in migraine with aura?",o:["Copper IUD","Progestogen-only pill","Combined estrogen-containing pill"],a:2,w:"Estrogen adds to the already raised ischemic stroke risk in migraine with aura."},
+ {q:"Most people with migraine with aura...",o:["have aura in every attack","also have attacks without aura","only get aura after age 50"],a:1,w:"Aura isn't all-or-nothing; most people with aura also have attacks without it."},
+ {q:"What do large long-term studies say about typical aura and memory or thinking decline?",o:["A clear decline","No decline found","It has never been studied"],a:1,w:"Cohorts such as the Women's Health Study and CAMERA-2 found no cognitive decline. Strong evidence."},
+ {q:"Which of these is still actively debated?",o:["Whether CSD exists","Whether aura causes the headache or both share an earlier cause","Whether aura comes from the cortex"],a:1,w:"CSD's existence and the cortical origin of aura are established. The aura–headache link is debated."},
+ {q:"Why are the zigzags bigger at the edge of vision?",o:["The eye's lens magnifies them","Each zig is a fixed size in cortex, and peripheral vision has less cortex per degree","The wave gets stronger"],a:1,w:"Cortical magnification: the same millimetres of brain cover more of your visual field toward the edge."},
+ {q:"What was Lashley's 1941 contribution?",o:["He discovered CSD in rabbits","He drew his own auras and estimated ~3 mm/min","He made the first fMRI of an aura"],a:1,w:"Leão discovered CSD in 1944; fMRI came in 2001."},
+ {q:"How do you tell retinal migraine from a visual aura?",o:["Cover each eye in turn","Check blood pressure","Look at a bright light"],a:0,w:"Retinal migraine affects one eye only; visual aura affects the same half of vision in both eyes."},
+ {q:"Which phase is linked to early hypothalamus activity?",o:["Prodrome","Postdrome","Aura"],a:0,w:"The hypothalamus changes activity in the 1–2 days before the pain, which fits the yawning, cravings and mood changes of the prodrome."},
+ {q:"Why does an aura stay on one side of the vertical midline?",o:["The eye blocks it","Each hemisphere maps the opposite half of vision, and the wave can't cross hemispheres","It's random"],a:1,w:"The wave travels in one hemisphere's visual cortex, which only maps the opposite hemifield."},
+ {q:"A typical sensory aura spreads...",o:["from the hand up the arm to the face and tongue","from the foot to the head in seconds","on both sides at once"],a:0,w:"It marches gradually, often hand → arm → face and tongue (cheiro-oral)."},
+ {q:"A first-ever aura at age 60 should...",o:["be ignored if it fades","be evaluated to rule out a TIA","be treated with a triptan"],a:1,w:"A new aura later in life needs checking, because TIA can look similar."},
+ {q:"Trials of PFO closure for migraine...",o:["proved closure cures migraine","did not meet their main goals","were never done"],a:1,w:"MIST, PRIMA and PREMIUM missed their primary endpoints."},
+ {q:"Which messenger is the target of the newest preventive antibody beyond CGRP?",o:["PACAP","Dopamine","Histamine"],a:0,w:"Bocunebart, an anti-PACAP antibody, reduced migraine days in phase 2 trials."}
+];
+(function(){
+  const box=document.getElementById('quiz'),score=document.getElementById('score');
+  function deal(){box.innerHTML='';score.textContent='';let right=0,done=0;
+    const pickIdx=QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,8);
+    pickIdx.forEach((qi,n)=>{const it=QUIZ[qi];
+      const d=document.createElement('div');d.className='qitem';
+      const p=document.createElement('p');p.className='qq';p.textContent=(n+1)+'. '+it.q;d.appendChild(p);
+      const opts=document.createElement('div');opts.className='opts';
+      const why=document.createElement('p');why.className='why';why.hidden=true;why.textContent=it.w;
+      it.o.forEach((t,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;
+        b.addEventListener('click',()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+          if(oi===it.a){b.classList.add('right');right++}else{b.classList.add('wrong');opts.children[it.a].classList.add('right')}
+          why.hidden=false;score.textContent='Score: '+right+' / '+done+(done===8?'. Finished. Deal a new set, or review the chapters behind any misses.':'');});
+        opts.appendChild(b);});
+      d.append(opts,why);box.appendChild(d);});}
+  document.getElementById('newQuiz').addEventListener('click',deal);
+  deal();
+})();
+
+</script>
+<script>
+/* ---------- interactive lab: 3D brain, guided tour, AI tutor, teach-back ---------- */
+(function(){
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FACTS=`Aura comes from cortical spreading depression (CSD): a slow wave of intense firing followed by silence, moving 2-5 mm/min (about 3) across cortex. Evidence: Lashley 1941 drawings; Olesen's spreading oligemia (1981); Hadjikhani 2001 fMRI (3.5 +/- 1.1 mm/min); McLeod 2025 electrode recording in one patient (about 3 mm/min).
+Positive symptoms (sparkles, tingling) come from the firing front; negative symptoms (blind patch, numbness) from the silent tissue behind it.
+The blood-flow drop follows the neural wave (it moves at the same slow speed and crosses artery territories), so the cause is neural, not vascular.
+V1 lies along the calcarine sulcus on the inner face of the occipital lobe. Central vision is at the occipital pole; the periphery is further forward. Upper field maps below the calcarine, lower field above.
+Each hemisphere handles the opposite half of vision with input from both eyes, so closing one eye does not remove an aura and the aura stops at the vertical midline.
+Cortical magnification (Horton & Hoyt 1991; k 17.3 mm, a 0.75 deg): central vision gets 6-20 mm of cortex per degree, the edge under 0.5 mm, so a steady wave looks small and slow near the centre and fast with big zigzags further out.
+ICHD-3 aura criteria, the 6 S's, need 3 of 6: Slow (spreads over 5 min or more), Succession (two or more symptoms one after another), Sixty (each 5-60 min), Side (one-sided), Shiny (positive symptoms), Soon pain (headache with or within 60 min).
+Aura types: visual (over 90% of people with aura have it), sensory, speech/language, motor (hemiplegic, rare), brainstem, retinal.
+Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30–40 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw sensory-aura changes spreading front to back in the parietal cortex of both hemispheres despite one-sided symptoms, with no earlier occipital change.
+Language areas are in the left hemisphere for most people.
+The 3D model is the real FreeSurfer fsaverage brain (average of 40 MRI scans) with histology-based labels for V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45); about two-thirds of cortex lies inside folds, and 'inflating' the surface reveals it.
+The 3D lab can show blood flow (brief rise then ~25% drop behind the wave, lasting hours) and the pain pathway: trigeminal branches in the dura switch on ~15 min after the wave passes nearby cortex (animal timing, Zhang 2010), then ganglion, brainstem nucleus and thalamus; the model predicts headache onset and side (often the same side as the wave, though many people get headache on both sides or the other side). A five-step chain lists treatments acting at each step with evidence levels (preventives raise CSD threshold in animals; tonabersat small trial; NSAIDs; triptans, gepants, CGRP antibodies; PACAP antibody phase 2; lasmiditan; triptans work better before allodynia). The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (mean-field inhibition, Dahlem & Isele 2013; hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
+Pain: CSD activates the trigeminovascular system (meningeal pain nerves) about 15-20 minutes later in animals, via pannexin-1 and inflammatory signalling (Karatas 2013; Zhang 2010; Kaya 2025); CGRP and PACAP are key messengers. Why some auras have no headache is unknown (Hougaard, Ayata et al. 2025 call the link mysterious).
+Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
+Migraine with aura roughly doubles relative stroke risk; absolute risk stays low; smoking and estrogen-containing contraceptives add to it.
+Aura versus stroke: aura adds and marches (positive symptoms spreading over minutes); stroke subtracts and strikes (sudden loss).
+Warning signs needing urgent care: a first-ever aura (especially after 50), sudden onset, weakness, aura over 60 minutes, vision loss in one eye only, worst headache of your life.`;
+
+/* ---------- the 3D brain ---------- */
+const host=$('gBrain');
+if(!window.AuraBrain||!host){if(host)host.textContent='The 3D view could not load in this browser.';return}
+const brain=AuraBrain.create(host,{controls:true,maxT:45});
+if(!brain){$('tour').hidden=true;return}
+
+/* ---------- guided tour ---------- */
+const STEPS=[
+ {title:'Meet the brain',set:{scenario:'visual',t:0,side:1,view:'back',labels:true,regions:true,pathway:false,focus:0},
+  text:'This is a real average human brain, built from 40 people\'s MRI scans (FreeSurfer fsaverage), shown see-through at true size. The coloured patches are the areas aura can reach: teal is primary visual cortex (V1), pink is the touch map, violet is language and orange is the motor strip.',
+  q:{p:'Before you look closely: where in the brain do you think vision is processed?',o:['The front','The top','The back','The sides'],a:2,
+     e:'The back. Vision is handled by the occipital lobe, the furthest part from your eyes. That is why visual aura is the most common kind: CSD most often starts back here.'}},
+ {title:'Vision lives on the inner face',set:{view:'inside',focus:1,pathway:false},
+  text:"We've hidden the other half of the brain so you can see the inner face. V1 (pulsing teal) runs along a deep fold called the calcarine sulcus. Points above the fold see the lower half of your vision, and points below it see the upper half.",
+  q:{p:'Which part of V1 do you think handles the centre of your vision?',o:['The tip at the very back (the occipital pole)','The far front end','It is spread evenly'],a:0,
+     e:'The occipital pole. Central vision sits at the back tip and the edges of vision lie further forward. Because central vision gets so much cortex, the first 2.5° of your vision covers about 25 mm of V1.'}},
+ {title:'Open up the folds',set:{view:'inside',focus:1,pathway:false,inflate:1},
+  text:'Most of V1 is hidden inside the calcarine sulcus. Neuroscientists open the folds by "inflating" the surface like a balloon. Dark areas were inside folds and light areas were on top. Drag the Folded/Inflated slider on the brain to go back and forth.',
+  q:{p:'Roughly how much of the cortex is hidden inside folds?',o:['About a tenth','About a third','About two-thirds'],a:2,
+     e:'About two-thirds. Folding packs a sheet of roughly 1,000 cm² per hemisphere into the skull. That is why a wave travelling at a steady speed through cortex can appear to jump on the outside of the brain: much of its path runs inside folds.'}},
+ {title:'Why an aura stays on one side',set:{view:'top',focus:0,pathway:true},
+  text:'This is the visual pathway seen from above. Light from a point on your left (the cyan star) lands on both eyes. The fibres from both eyes carrying the left half of vision meet at the optic chiasm and travel to the right hemisphere. Amber fibres carry the right half to the left hemisphere.',
+  q:{p:'Your aura is on the right. You close your left eye. What happens?',o:['It disappears','It stays the same','It moves to the left'],a:1,
+     e:'It stays. The aura comes from cortex, and the left hemisphere gets the right half of vision from both eyes. If closing one eye does make it vanish, the problem is in that eye, which can be a retinal event and needs a doctor.'}},
+ {title:'The wave starts',set:{pathway:false,view:'inside',focus:0,t:0.8,play:true},
+  text:'Press play on the timeline if it has stopped. A wave of intense firing (gold) has started near the occipital pole and is moving forward. Behind it the tissue goes silent (dark).',
+  q:{p:'Given where the wave starts, where in your vision does a typical aura begin?',o:['Near the centre of vision','At the far edge','Everywhere at once'],a:0,
+     e:'Near the centre, usually within a few degrees of where you look. That matches the wave starting at the pole, where central vision is mapped.'}},
+ {title:'Steady in the brain, speeding up in your eyes',set:{t:15,play:false,view:'inside'},
+  text:'Fifteen minutes in, the wave has moved about 45 mm, always at the same 3 mm per minute. Watch the vision inset on the right: the arc has swept far out from the centre.',
+  q:{p:'The wave moves at a steady speed, yet the aura seems to speed up as it moves outward. Why?',o:['The wave speeds up','Each millimetre of cortex covers more of your vision further out','Your eyes start to move'],a:1,
+     e:'Cortical magnification. Near the centre a millimetre of cortex covers a sliver of vision; near the edge it covers a lot. A steady wave therefore crawls at first and then races, and the zigzags grow.'}},
+ {title:'Darkness behind the front',set:{t:9,view:'inside'},
+  text:'Look just behind the gold front, in the brain and in the vision inset: a dark band where nerve cells are depolarised and silent for a few minutes before recovering.',
+  q:{p:'What does that silent band do to your vision?',o:['Adds extra sparkles','Makes a blurry or blank patch inside the arc','Nothing at all'],a:1,
+     e:'A blurry or blank patch: the negative symptom. Remember: sparkles at the front, darkness behind. The brain often fills the gap in, so it can look smudged rather than black.'}},
+ {title:'Blood flow follows the wave',set:{scenario:'visual',t:16,view:'inside',flow:true},
+  text:'The Blood flow layer is now on. Just behind the gold front, blood flow rises briefly (red). After that it drops by roughly a quarter (blue) and stays low for hours, long after the aura has gone.',
+  q:{p:'Does the drop in blood flow cause the aura, or follow from it?',o:['It causes the aura','It follows from the wave','They are unrelated'],a:1,
+     e:'It follows. In the early 1980s Olesen, Lauritzen and colleagues found that the reduced flow crept forward at about 2 mm per minute, the speed of spreading depression, and crossed the boundaries between artery territories. A blocked or narrowed artery couldn\'t do that. So the cause is the nerve-cell wave, and the old "narrowed vessels cause aura" theory was dropped.'}},
+ {title:'Real wave physics',set:{scenario:'visual',model:'physics',beta:0.70,brake:0,t:30,view:'side'},
+  text:'Now the wave is simulated instead of drawn. Each patch of cortex follows the same rules: it tips over when its neighbours do, burns out, then recovers. This is a reaction-diffusion model, the kind Dahlem and colleagues use for CSD. Here it runs with no brake. Drag the timeline and watch where the wave goes.',
+  q:{p:'With no brake, how far do you think the simulated wave spreads?',o:['It dies out quickly','It stays in visual cortex','It engulfs the whole hemisphere'],a:2,
+     e:'It engulfs the whole hemisphere over more than an hour and a half, as CSD does in rodent experiments. Real auras stay small and last under an hour. That mismatch is one of the skeptics\' main arguments, and it suggests something in human cortex holds the wave back.'}},
+ {title:'A brake turns it into an aura',set:{scenario:'visual',model:'physics',beta:0.70,brake:0.10,t:10,view:'inside'},
+  text:'This is the same model with a brake added: the more cortex is active, the faster all of it recovers. Dahlem and colleagues proposed feedback like this (2013) to explain why human cortex is only "weakly susceptible" to the wave. Now the wave stays limited. It sweeps outward through V1 for about 20 minutes, then dies out. Try the presets under the timeline.',
+  q:{p:'What does the model suggest about why your auras differ from one attack to the next?',o:['Nothing: every aura is identical','Small changes in how excitable the cortex is can make an aura fizzle, run its usual course, or spread further','Only the starting point matters'],a:1,
+     e:'In the model, small shifts in excitability or in the brake turn the same starting spark into a wave that fizzles, a typical aura, or one that spreads toward touch or language areas. Whether real cortex works this way is a hypothesis, which is why this view is tagged "Hypothesis".'}},
+ {title:'Beyond vision: tingling',set:{scenario:'sensory',t:41,view:'side',side:1},
+  text:'In this scenario the same wave keeps travelling over the side of the brain until it reaches the touch map (pink). It reaches the hand area first, then the face area just below it.',
+  q:{p:'This wave is in the left hemisphere. Where would you feel tingling?',o:['The left hand, then the left face','The right hand, then the right lips and face','Both hands'],a:1,
+     e:'The right hand, then the right side of the lips and tongue: the cheiro-oral pattern. Each hemisphere feels the opposite side of the body. Look at the clock, though: one wave needed about 39 minutes to get there.'}},
+ {title:'One wave or two?',set:{scenario:'twowaves',t:13,view:'side'},
+  text:'Many people feel tingling within minutes of the visual aura, much sooner than a single wave could travel. This scenario shows one explanation: a second wave starts near the touch map while the first is still in visual cortex. Note the "Hypothesis" tag.',
+  q:{p:'What would settle which explanation is right?',o:['Asking more patients','Recording brain activity in both areas during a sensory aura','A larger simulation'],a:1,
+     e:'Direct recordings. A 2025 fMRI study of six people (Gollion et al.) saw sensory-aura changes in the parietal cortex of both hemispheres, even though symptoms were on one side, with no earlier change in visual cortex. That supports separate waves, but it is a small study. This is a genuine open question.'}},
+ {title:'When words go wrong',set:{scenario:'language',t:32,view:'side'},
+  text:"In this scenario the wave heads down the side of the brain toward Wernicke's area, a language region. For most people language lives in the left hemisphere, so the model uses the left hemisphere here.",
+  q:{p:'Speech or word-finding trouble most often comes with an aura on which side of vision?',o:['The left side','The right side','Either side equally'],a:1,
+     e:'The right side, because a right-sided aura means the wave is in the left hemisphere, where language usually is.'}},
+ {title:'A silent wave',set:{scenario:'silent',t:9,view:'side'},
+  text:'This wave starts in frontal cortex, which has no map of vision or touch that you would notice. The symptom list stays empty.',
+  q:{p:'Could a wave like this still matter?',o:['No, it has no effect','Possibly: some researchers think silent waves could trigger migraine without aura','Yes, it always causes a stroke'],a:1,
+     e:'Possibly. Silent waves could trigger the headache without any aura you notice. That would link migraine with and without aura, but it is speculation: nobody has recorded it yet.'}},
+ {title:'From wave to headache',set:{scenario:'visual',t:26,view:'side',pain:true,flow:true},
+  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15 minutes later on average in rats. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step, or pick a treatment in the Treatment map below.',
+  q:{p:'Which messenger released by those nerves do several migraine drugs block?',o:['Serotonin','CGRP','Dopamine'],a:1,
+     e:'CGRP (calcitonin gene-related peptide). Gepants and CGRP antibodies block it. Why some auras come with no headache at all is still unknown, and a 2025 review calls the link "mysterious".'}},
+ {title:'Treatments: stopping the wave',set:{scenario:'visual',t:12,view:'back',rx:'prev'},
+  text:'Now the Treatment map below the brain is set to the older daily preventives (topiramate, valproate, propranolol, amitriptyline). In rats, weeks of daily dosing made cortex harder to tip into a wave, so here the wave fizzles out. A single dose did nothing, which fits with preventives needing weeks to work. Try Lamotrigine and the TMS device too: they also act on the wave itself.',
+  q:{p:'In the rat studies, what did a single dose of these preventives do to spreading depression?',o:['Stopped it completely','Nothing: only weeks of daily dosing made waves harder to start','Made it spread faster'],a:1,
+     e:'Nothing. Only chronic daily dosing cut how often waves started (by 40–80%) and raised the threshold. That is why a preventive is judged after weeks to months, not days.'}},
+ {title:'Treatments: blocking the pain',set:{scenario:'visual',t:24,view:'side',rx:'trip',rxWhen:'onset'},
+  text:'Now a triptan, taken when the headache starts. The aura runs exactly as before, because triptans do not act on the wave. The lining nerves still fire, but the signal is blocked at the ganglion and brainstem (blue), so no headache is predicted. Switch the card to "Taken during the aura" and the headache comes back: in two trials, triptans taken during the aura did not prevent it.',
+  q:{p:'Based on the trials, when do guidelines generally suggest taking a triptan in an attack with aura?',o:['As soon as the aura starts','When the headache starts, ideally before the skin turns sensitive','Only once the pain is severe'],a:1,
+     e:'When the headache starts. Taken during the aura they did not prevent the headache in two trials, and they work far better before allodynia (sensitive skin) sets in. Your own plan is for you and your doctor to decide.'}},
+];
+let step=Math.min(store.get('aura-tour',0),STEPS.length-1);
+const answered={};
+function show(i){
+  step=(i+STEPS.length)%STEPS.length;store.set('aura-tour',step);
+  const S=STEPS[step],set=Object.assign({},S.set);
+  const play=set.play;delete set.play;
+  if(!('flow' in set))set.flow=false;if(!('pain' in set))set.pain=false;
+  ['labels','regions','pathway','flow','pain'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
+  if(!('inflate' in set))set.inflate=0;
+  if(!('model' in set))set.model='ring';
+  if(!('rx' in set))set.rx='';
+  if('view' in set){const v=set.view;delete set.view;brain.set(set);brain.view(v)}else brain.set(set);
+  if('focus' in S.set)brain.focus(S.set.focus);
+  brain.play(!!play);
+  $('tourStep').textContent=`Step ${step+1} of ${STEPS.length}`;
+  $('tourTitle').textContent=S.title;$('tourText').textContent=S.text;
+  $('tourPrompt').textContent=S.q.p;
+  const opts=$('tourOpts');opts.innerHTML='';
+  S.q.o.forEach((o,k)=>{const b=document.createElement('button');b.className='btn';b.textContent=o;b.addEventListener('click',()=>pick(k));opts.appendChild(b)});
+  $('tourFb').textContent='';$('tourFb').className='tour-fb';
+  if(answered[step]!==undefined)pick(answered[step],true);
+  $('tourPrev').disabled=step===0;$('tourNext').textContent=step===STEPS.length-1?'Start again':'Next';
+  const dots=$('tourDots');dots.innerHTML='';STEPS.forEach((_,k)=>{const d=document.createElement('span');d.className=k===step?'on':answered[k]!==undefined?'done':'';dots.appendChild(d)});
+}
+function pick(k,quiet){
+  const S=STEPS[step];answered[step]=k;
+  [...$('tourOpts').children].forEach((b,j)=>{b.disabled=true;b.classList.toggle('right',j===S.q.a);b.classList.toggle('wrong',j===k&&k!==S.q.a)});
+  const fb=$('tourFb');fb.className='tour-fb '+(k===S.q.a?'ok':'no');
+  fb.textContent=(k===S.q.a?'Right. ':'Not quite. ')+S.q.e;
+  if(!quiet){const d=$('tourDots').children[step];if(d)d.className='on'}
+}
+$('tourNext').addEventListener('click',()=>show(step===STEPS.length-1?0:step+1));
+$('tourPrev').addEventListener('click',()=>show(step-1));
+show(step);
+
+/* read aloud (tts capability), only where available */
+(async()=>{
+  let tts=null;try{tts=window.claude&&claude.use?await claude.use('tts'):null}catch(e){}
+  if(!tts)return;
+  const b=$('tourSpeak');b.hidden=false;let speaking=false;
+  tts.onState&&tts.onState(({state})=>{speaking=state==='speaking'||state==='paused';b.textContent=speaking?'Stop reading':'Read aloud'});
+  b.addEventListener('click',()=>{
+    if(speaking){tts.stop();return}
+    const S=STEPS[step],fb=$('tourFb').textContent;
+    tts.speak([S.title+'.',S.text,fb||('Predict first. '+S.q.p)].join(' ').slice(0,1900),{language:'en'}).catch(e=>{if(e&&e.code==='not_granted')b.hidden=true});
+  });
+})();
+
+/* AI tutor that can drive the model */
+AuraBrain.tutor($('gTutor'),brain,{title:'Ask the AI tutor',facts:FACTS,
+  starter:['Show me why my aura stays on one side','Walk me through what happens at minute 10','Quiz me on what I just saw','Why do zigzags get bigger near the edge?']});
+
+/* ---------- explain it back ---------- */
+const TOPICS={
+  wave:{t:'What causes the aura (the wave)',k:['A wave called cortical spreading depression (CSD) moves across the cortex at about 3 mm per minute (2–5).','At its front, nerve cells fire in a burst, which causes the positive symptoms (sparkles, tingling).','Behind the front the cells lose their charge and go silent for minutes, which causes the negative symptoms (blind patch, numbness).','It spreads by leaking potassium and glutamate that tip neighbouring cells over.','The drop in blood flow follows the wave; it is not the cause.']},
+  side:{t:'Why an aura stays on one side',k:['Each hemisphere handles the opposite half of vision.','Each hemisphere gets that half from BOTH eyes (fibres cross at the optic chiasm), so closing one eye does not remove the aura.','The wave cannot cross from one hemisphere to the other, so the aura stops at the vertical midline.','If it vanishes when one eye is closed, it is coming from that eye, which needs a doctor.']},
+  mag:{t:'Why the aura speeds up and the zigzags grow',k:['The centre of vision gets far more cortex than the edges (cortical magnification).','About 6–23 mm of cortex per degree near the centre versus under 0.5 mm at the edge.','The wave moves at a steady speed in the brain, so it covers little vision at first and much more further out.','Each zig is about the same size in cortex, so it looks small near the centre and large at the edge.']},
+  criteria:{t:'The 6 S\'s (diagnostic criteria)',k:['Need at least 3 of 6.','Slow: at least one symptom spreads over 5 minutes or more.','Succession: two or more symptoms one after another.','Sixty: each symptom lasts 5 to 60 minutes.','Side: at least one symptom is one-sided.','Shiny: at least one positive symptom.','Soon pain: headache with the aura or within 60 minutes.']},
+  pain:{t:'How the wave leads to headache',k:['The wave releases potassium, glutamate and inflammatory signals.','These reach the meninges (the brain\'s lining) and activate trigeminal pain nerves, about 15 minutes later on average in rats.','The nerves release CGRP (and PACAP), which widen vessels and sensitise the pain pathway.','CGRP-blocking drugs (gepants, antibodies) target this step.','Why some auras have no headache is unknown.']},
+  stroke:{t:'Telling aura from stroke',k:['Aura usually adds something (sparkles, tingling) and marches slowly over minutes.','Stroke usually takes something away (sudden loss of vision, strength or speech) and strikes all at once.','Migraine with aura roughly doubles relative stroke risk, but absolute risk stays low; smoking and estrogen-containing contraceptives add to it.','Get urgent care for a first-ever aura (especially after 50), sudden onset, weakness, aura over an hour, or vision loss in one eye.']},
+};
+const sel=$('teachTopic');Object.entries(TOPICS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.t;sel.appendChild(o)});
+const draft=store.get('aura-teach',{});
+sel.value=draft.topic&&TOPICS[draft.topic]?draft.topic:'wave';$('teachIn').value=draft[sel.value]||'';
+sel.addEventListener('change',()=>{$('teachIn').value=(store.get('aura-teach',{})[sel.value])||'';$('teachOut').hidden=true;$('teachPoints').hidden=true;const d=store.get('aura-teach',{});d.topic=sel.value;store.set('aura-teach',d)});
+$('teachIn').addEventListener('input',()=>{const d=store.get('aura-teach',{});d.topic=sel.value;d[sel.value]=$('teachIn').value;store.set('aura-teach',d)});
+$('teachKey').addEventListener('click',()=>{const ul=$('teachPoints');ul.innerHTML='';TOPICS[sel.value].k.forEach(p=>{const li=document.createElement('li');li.textContent=p;ul.appendChild(li)});ul.hidden=!ul.hidden});
+(async()=>{
+  let sample=null;try{sample=window.claude&&claude.use?await claude.use('sample'):null}catch(e){}
+  if(!sample)return;
+  const b=$('teachAI');b.hidden=false;
+  b.addEventListener('click',async()=>{
+    const txt=$('teachIn').value.trim(),T=TOPICS[sel.value],msg=$('teachMsg'),out=$('teachOut');
+    if(txt.length<25){msg.textContent='Write at least a couple of sentences first.';return}
+    b.disabled=true;msg.textContent='Reading your explanation…';
+    try{
+      const r=await sample.json(`You are grading a learner's own explanation of a migraine-aura topic, using the Feynman technique. Be encouraging and exact. Judge only against the key points and facts below; do not invent new facts.
+Topic: ${T.t}
+Key points:
+- ${T.k.join('\n- ')}
+Background facts:
+${FACTS}
+Learner's explanation:
+"""${txt.slice(0,4000)}"""
+Reply with only JSON: {"score": integer 0-5 (how many key ideas are clearly and correctly explained, scaled to 5), "right": [short strings: ideas they got right], "missing": [short strings: key points they left out], "wrong": [short strings: anything incorrect, with the correction], "tip": "one sentence on making the explanation clearer or more memorable", "next": "one follow-up question to test the weakest point"}`,{modelTier:'default',cache:false});
+      out.innerHTML='';
+      const h=document.createElement('p');h.className='teach-score';h.textContent=`${Math.max(0,Math.min(5,Number(r.score)||0))} / 5`;out.appendChild(h);
+      const block=(title,arr,cls)=>{if(!Array.isArray(arr)||!arr.length)return;const d=document.createElement('div');d.className=cls;const t=document.createElement('b');t.textContent=title;d.appendChild(t);const ul=document.createElement('ul');arr.slice(0,8).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);ul.appendChild(li)});d.appendChild(ul);out.appendChild(d)};
+      block('What you got right',r.right,'t-ok');block('What\'s missing',r.missing,'t-miss');block('What to correct',r.wrong,'t-bad');
+      if(r.tip){const p=document.createElement('p');p.textContent='Tip: '+r.tip;out.appendChild(p)}
+      if(r.next){const p=document.createElement('p');p.className='teach-next';p.textContent='Try next: '+r.next;out.appendChild(p)}
+      out.hidden=false;msg.textContent='';
+    }catch(e){
+      const c=e&&e.code;
+      if(c==='not_granted'||c==='sampling_disabled'){b.hidden=true;msg.textContent='Feedback from Claude is turned off here. Use the key points instead.'}
+      else msg.textContent=c==='rate_limited'?'Claude is busy or your usage limit was reached. Try again later.':'Feedback could not be loaded. Try again.';
+    }finally{b.disabled=false}
+  });
+})();
+})();
+</script>
+
+
+</body>
+</html>

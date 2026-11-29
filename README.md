@@ -20,6 +20,18 @@ Migraine aura, from the first shimmer to the headache: an evidence-based guide, 
 
 Each page is one HTML file plus the shared `brain3d.js`. Serve the folder (for example `python3 -m http.server`) and open a page in a browser. Fonts and three.js load from public CDNs. The AI features use the claude.ai artifact runtime, so they only appear when a page is viewed as a Claude artifact.
 
+## Hosting the website
+
+`docs/` is a standalone copy of the site that works on any static host, including GitHub Pages. Rebuild it after changing a page:
+
+```bash
+python3 tools/build-site.py
+```
+
+The script adds the standard page header that Claude artifacts add automatically, points links between pages at the local files, copies the scripts and brain data, and adds `docs/index.html` (from `home.html`). The AI features (tutor, Ask, teach-back grading, read-aloud) need Claude's artifact runtime, so on a plain website they hide themselves and everything else works.
+
+To publish with GitHub Pages: in the repository's Settings → Pages, set the source to the `main` branch and the `/docs` folder. GitHub Pages on a private repository needs a paid GitHub plan; on a free plan the repository must be public.
+
 ## Credits
 
 3D brain data: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), obtained via the MNE-Python fsaverage package, used and modified under the FreeSurfer Software License. This project is not endorsed by MGH. The conversion script is in `tools/fsconvert.py`.
