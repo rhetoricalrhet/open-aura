@@ -25,7 +25,7 @@ PAGES = {                      # source file -> published file
     'migraine-aura.html': 'migraine-aura.html',
 }
 ASSETS = ['brain3d.js', 'brain-fsavg6.js', 'aura-field.js', 'aura-micro.js',
-          'licenses/brain-data-LICENSE.txt', 'share.png']
+          'licenses/brain-data-LICENSE.txt', 'share.png'] + ['audio/film-%02d.mp3' % i for i in range(1, 10)]
 # claude.ai links to our own pages -> local files
 LINKS = {
     'https://claude.ai/artifact/XoMQzWo1StDTeSMJLQp5KM': 'aura-simulator.html',

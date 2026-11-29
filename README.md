@@ -34,6 +34,10 @@ The script adds the standard page header that Claude artifacts add automatically
 
 To publish with GitHub Pages: in the repository's Settings → Pages, set the source to the `main` branch and the `/docs` folder. GitHub Pages on a private repository needs a paid GitHub plan; on a free plan the repository must be public.
 
+## Film narration
+
+`audio/film-01.mp3` to `film-09.mp3` are the Journey's film narration, generated with ElevenLabs (voice "Hartley", model eleven_v4) from the captions in `journey.html`. If a clip can't play, the page falls back to the browser's own speech. If you change a caption, regenerate its clip so the words still match.
+
 ## Licence
 
 - **Code:** MIT (`LICENSE`).

@@ -472,7 +472,7 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
     <h4>Safety</h4>
     <p class="fine">For learning only, not medical advice. A first-ever aura, sudden onset, weakness, trouble speaking, vision loss in one eye, or aura lasting over an hour needs urgent medical care.</p>
     <h4>Credits</h4>
-    <p class="fine">Brain: FreeSurfer fsaverage © The General Hospital Corporation (MGH), modified (downsampled and re-labelled) under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH. Rendering: three.js. Part of Open Aura, an open project on migraine aura: <a href="https://github.com/rhetoricalrhet/open-aura" target="_blank" rel="noopener">source on GitHub</a>. Code under the MIT licence, content under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Version 0.3 · 29 November 2026.</p>
+    <p class="fine">Brain: FreeSurfer fsaverage © The General Hospital Corporation (MGH), modified (downsampled and re-labelled) under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH. Rendering: three.js. Film narration: voice generated with ElevenLabs. Part of Open Aura, an open project on migraine aura: <a href="https://github.com/rhetoricalrhet/open-aura" target="_blank" rel="noopener">source on GitHub</a>. Code under the MIT licence, content under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Version 0.3 · 29 November 2026.</p>
     <p class="fine">Spotted an error? <a href="https://github.com/rhetoricalrhet/open-aura/issues/new?template=accuracy.yml" target="_blank" rel="noopener">Report it with a source</a>, and it will be checked and credited.</p>
     <div class="row"><button class="btn primary" id="aboutClose">Close</button></div>
   </div>
@@ -956,8 +956,8 @@ if(L0)st.zoom=L0.z;
 layout();renderCard(true);syncSettings();
 requestAnimationFrame(frame);
 /* ---------- film mode: the whole journey as a narrated tour ----------
-   Uses the browser's own speech (works for anyone, no Claude needed). If speech isn't available
-   or is muted, captions advance on their own at reading pace. */
+   Narration: recorded clips (audio/film-01..09.mp3, ElevenLabs voice "Hartley"), the same words as the captions.
+   If a clip can't play, the browser's own speech reads it instead; muted, captions advance at reading pace. */
 const FILM=[
   {z:1,t:0,text:"This is a migraine aura, drawn at its real size for your eyes. Keep looking at the red cross. First, a few letters beside the word you're reading start to go missing."},
   {z:1,t:3,text:"Over the next minutes, a shimmering zigzag arc forms and drifts outward, growing as it goes. Behind it, the page is smudged. It moves with your eyes, because it isn't out in the world. It's in your brain."},
@@ -970,19 +970,24 @@ const FILM=[
   {z:7,t:22,play:false,text:"Many treatments act somewhere along this chain. A few make the wave harder to start; most block the pain signal. Tap Treatment to see where each one acts. This is a teaching model, not medical advice."},
 ];
 let film=null;   // {i, paused, muted, token}
+const filmAudio=new Audio();filmAudio.preload='auto';let usingAudio=false;   // one element, reused, so a phone unlocks it once from the first tap
 const synth=window.speechSynthesis||null;
 let voice=null;
 function pickVoice(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^en(-|_)/i.test(v.lang));voice=vs.find(v=>/natural|premium|enhanced|neural/i.test(v.name))||vs.find(v=>/Samantha|Daniel|Karen|Serena|Google UK English Female|Google US English/i.test(v.name))||vs[0]||null}
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
-function speak(text,token){
+function speak(text,token,idx){
   return new Promise(res=>{
     const words=text.split(/\s+/).length,readMs=Math.max(4500,words*390);   // about 150 words a minute
-    let done=false;const finish=()=>{if(!done){done=true;res()}};
-    if(!synth||film.muted){const t0=performance.now();(function wait(){if(!film||film.token!==token)return finish();if(film.paused){requestAnimationFrame(wait);return}if(performance.now()-t0>=readMs)return finish();requestAnimationFrame(wait)})();return}
-    const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=0.97;u.pitch=1;
-    u.onend=finish;u.onerror=finish;synth.cancel();synth.speak(u);
-    // some browsers never fire onend; never wait much longer than reading time
-    setTimeout(()=>{if(film&&film.token===token&&!film.paused)finish()},readMs*1.9+3000);
+    let done=false;const finish=()=>{if(!done){done=true;usingAudio=false;res()}};
+    const browserVoice=()=>{if(!synth){timed();return}const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=0.97;u.onend=finish;u.onerror=finish;synth.cancel();synth.speak(u);setTimeout(()=>{if(film&&film.token===token&&!film.paused)finish()},readMs*1.9+3000)};
+    const timed=()=>{const t0=performance.now();(function wait(){if(!film||film.token!==token)return finish();if(film.paused){requestAnimationFrame(wait);return}if(performance.now()-t0>=readMs)return finish();requestAnimationFrame(wait)})()};
+    if(film.muted){timed();return}
+    // the recorded narration first
+    usingAudio=true;filmAudio.onended=finish;filmAudio.onerror=()=>{if(!done&&film&&film.token===token){usingAudio=false;browserVoice()}};
+    filmAudio.src='audio/film-'+String(idx+1).padStart(2,'0')+'.mp3';
+    const p=filmAudio.play();if(p&&p.catch)p.catch(()=>{if(!done&&film&&film.token===token){usingAudio=false;browserVoice()}});
+    setTimeout(()=>{if(film&&film.token===token&&!film.paused&&usingAudio&&filmAudio.paused&&filmAudio.currentTime===0){usingAudio=false;browserVoice()}},4000);   // never stalls silently
+
   });
 }
 function filmUI(){
@@ -997,7 +1002,7 @@ async function runBeat(){
   if(!film)return;const B=FILM[film.i],token=++film.token;
   st.t=B.t;st.playing=B.play!==false;syncPlay();goTo(B.z);filmUI();
   const camDone=new Promise(r=>{(function w(){if(!film||film.token!==token||!tween)return r();requestAnimationFrame(w)})()});
-  await Promise.all([speak(B.text,token),camDone]);
+  await Promise.all([speak(B.text,token,film.i),camDone]);
   if(!film||film.token!==token)return;
   await new Promise(r=>setTimeout(r,700));
   if(!film||film.token!==token||film.paused)return;
@@ -1007,23 +1012,24 @@ function startFilm(){
   closeSheets();closeInsp();st.pin=null;
   if(st.rx){st.rx='';if(typeof syncRx==='function')syncRx()}
   hideNudge();$('filmStart').hidden=true;
-  film={i:0,paused:false,muted:!synth,token:0};
-  if(synth){try{synth.cancel();const warm=new SpeechSynthesisUtterance(' ');warm.volume=0;synth.speak(warm)}catch(e){}}   // unlock speech on iPhone: the first call must come from the tap
+  film={i:0,paused:false,muted:false,token:0};
+  if(synth)synth.cancel();
   runBeat();
 }
 function endFilm(finished){
-  if(synth)synth.cancel();film=null;filmUI();st.playing=false;syncPlay();
+  filmAudio.pause();if(synth)synth.cancel();film=null;filmUI();st.playing=false;syncPlay();
   if(finished)renderCard(true);
 }
 function pauseFilm(){if(!film)return;film.paused=!film.paused;
-  if(film.paused){st.playing=false;if(synth)synth.pause()}else{st.playing=FILM[film.i].play!==false;if(synth&&!film.muted&&synth.paused)synth.resume();else if(!film.muted){runBeat();return}}
+  if(film.paused){st.playing=false;if(usingAudio)filmAudio.pause();else if(synth)synth.pause()}
+  else{st.playing=FILM[film.i].play!==false;if(usingAudio){filmAudio.play().catch(()=>{})}else if(synth&&!film.muted&&synth.paused)synth.resume();else if(!film.muted){runBeat();return}}
   syncPlay();filmUI()}
 $('watchBtn').addEventListener('click',startFilm);
 $('filmStartBtn').addEventListener('click',startFilm);
 $('fPause').addEventListener('click',pauseFilm);
-$('fNext').addEventListener('click',()=>{if(!film)return;if(synth)synth.cancel();film.paused=false;if(film.i<FILM.length-1){film.i++;runBeat()}else endFilm(true)});
-$('fPrev').addEventListener('click',()=>{if(!film)return;if(synth)synth.cancel();film.paused=false;film.i=Math.max(0,film.i-1);runBeat()});
-$('fMute').addEventListener('click',()=>{if(!film)return;film.muted=!film.muted;if(synth)synth.cancel();if(!film.muted&&!synth)film.muted=true;film.paused=false;runBeat()});
+$('fNext').addEventListener('click',()=>{if(!film)return;filmAudio.pause();if(synth)synth.cancel();film.paused=false;if(film.i<FILM.length-1){film.i++;runBeat()}else endFilm(true)});
+$('fPrev').addEventListener('click',()=>{if(!film)return;filmAudio.pause();if(synth)synth.cancel();film.paused=false;film.i=Math.max(0,film.i-1);runBeat()});
+$('fMute').addEventListener('click',()=>{if(!film)return;film.muted=!film.muted;filmAudio.pause();if(synth)synth.cancel();film.paused=false;runBeat()});
 $('fExit').addEventListener('click',()=>endFilm(false));
 // a link to journey.html#film offers the film straight away (speech has to start from a tap)
 if(h0==='film'){$('filmStart').hidden=false}
