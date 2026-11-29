@@ -316,6 +316,10 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
   .tl .play{grid-row:auto;width:2.5rem;height:2.5rem}
   .clock{font-size:.92rem;min-width:3rem}
   .pill{height:2.15rem;font-size:.74rem}.pill.icon,#rxBtn{width:2.15rem}
+  #sizeBtn,#aboutBtn{display:none}
+  .tools{gap:.3rem}
+  .brand b{max-width:none}
+  #brain .ab-src{font-size:.55rem;white-space:nowrap;max-width:none}
   .top{padding-top:calc(var(--top) + .55rem);padding-bottom:.5rem}
   .card{top:calc(var(--top) + 3.5rem)}
   .insp{bottom:calc(4.6rem + var(--bot))}
@@ -513,7 +517,7 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
       <div><span class="lab">Degree rings</span><div class="chips" data-key="grid"><button class="chip" data-v="1">On</button><button class="chip" data-v="0">Off</button></div></div>
     </div>
     <p class="fine" id="calNote"></p>
-    <div class="row"><button class="btn" id="recal">Recalibrate size</button><button class="btn primary" id="setClose">Done</button></div>
+    <div class="row"><button class="btn" id="recal">Recalibrate size</button><button class="btn" id="aboutFromSet">About this model</button><button class="btn primary" id="setClose">Done</button></div>
     <p class="fine">A teaching model built from published research, not a recording of your brain. For learning only, not medical advice. A first aura, sudden weakness, or loss of vision in one eye needs urgent care. Want every control? Open the <a href="aura-simulator.html" target="_blank" rel="noopener">Open Aura Simulator</a>. Brain: FreeSurfer fsaverage © MGH, modified under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH.</p>
   </div>
 </div>
@@ -710,6 +714,7 @@ $('cNext').addEventListener('click',()=>goTo(clamp(nearest()+2,ZMIN,ZMAX)));
 $('srcBtn').addEventListener('click',()=>{const o=$('srcList').hidden;$('srcList').hidden=!o;$('srcBtn').setAttribute('aria-expanded',o?'true':'false')});
 $('aboutBtn').addEventListener('click',()=>{$('about').hidden=false;$('aboutClose').focus()});
 $('aboutClose').addEventListener('click',closeSheets);
+$('aboutFromSet').addEventListener('click',()=>{$('settings').hidden=true;$('about').hidden=false;$('aboutClose').focus()});
 $('about').addEventListener('click',e=>{if(e.target===$('about'))closeSheets()});
 
 /* ---------- sheets ---------- */
@@ -962,7 +967,7 @@ if(T)brain.onFrame(()=>{
   if(free)return;
   const {p,t}=poseAt(st.zoom),k=tween?1:0.22,a=cssW/cssH,b=sm(1,2,st.zoom);
   // tall screens see less sideways, so step back further there (not at level 1, where the view must match your eyes)
-  if(a<1){const f=1+(Math.pow(1/a,0.62)-1)*b;p.sub(t).multiplyScalar(f).add(t)}
+  if(a<1){const f=1+(Math.pow(1/a,0.9)-1)*b;p.sub(t).multiplyScalar(f).add(t)}
   T.camera.position.lerp(p,k);T.controls.target.lerp(t,k);T.camera.lookAt(T.controls.target);
   // centre the scene in the space the card and timeline leave free
   const W=cssW,H=cssH,cardR=$('card').getBoundingClientRect(),tlR=document.querySelector('.tl').getBoundingClientRect();
