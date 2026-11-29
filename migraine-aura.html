@@ -490,7 +490,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       </div>
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     </div>
-    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" follows Dahlem &amp; Hadjikhani's 2009 proposal and is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing.</p>
+    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" follows Dahlem &amp; Hadjikhani's 2009 proposal and is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing. The <em>Blood flow</em> and <em>Pain pathway</em> layers are schematic. Blood flow follows human measurements (a brief rise, then about 25% less for hours). The pain nerves switch on 15 minutes after the wave passes nearby cortex, a delay measured in animals. The nerve branches are drawn to show the idea, not traced from anatomy.</p>
     <div id="gTutor"></div>
   </section>
 
@@ -831,6 +831,9 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <li>Ayata C, Hougaard A et al. Tsunamis hiding in plain sight: spreading depression in clinical neurology. Nat Rev Neurol, 2026.</li>
     <li>Alpay B, Vuralli D, Belen HB. Is canonical SD a clinically relevant model of migraine? Argument con. J Headache Pain, 2025.</li>
     <li>Fischl B et al. Cortical folding patterns and predicting cytoarchitecture. Cereb Cortex, 2008.</li>
+    <li>Bates D et al. Subcutaneous sumatriptan during the migraine aura. Neurology, 1994.</li>
+    <li>Hauge AW et al. Effects of tonabersat on migraine with aura. Lancet Neurol, 2009.</li>
+    <li>Burstein R et al. Defeating migraine pain with triptans: a race against the development of cutaneous allodynia. Ann Neurol, 2004.</li>
     <li>Hinds OP et al. Accurate prediction of V1 location from cortical folds in a surface coordinate system. NeuroImage, 2008.</li>
     <li>3D brain: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), modified for teaching under the FreeSurfer Software License (licenses/brain-data-LICENSE.txt).</li>
     <li>Ashina M et al. A monoclonal antibody to PACAP for migraine prevention. NEJM, 2024.</li>
@@ -1134,7 +1137,7 @@ Aura types: visual (over 90%), sensory, speech/language, motor (hemiplegic, rare
 Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw parietal changes during sensory aura, sometimes in both hemispheres.
 Language areas are in the left hemisphere for most people.
 The 3D model is the real FreeSurfer fsaverage brain (average of 40 MRI scans) with histology-based labels for V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45); about two-thirds of cortex lies inside folds, and 'inflating' the surface reveals it.
-The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (Dahlem & Hadjikhani 2009, hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
+The 3D lab can show blood flow (brief rise then ~25% drop behind the wave, lasting hours) and the pain pathway: trigeminal branches in the dura switch on ~15 min after the wave passes nearby cortex (animal timing, Zhang 2010), then ganglion, brainstem nucleus and thalamus; the model predicts headache onset and side (usually same side as the wave). A five-step chain lists treatments acting at each step with evidence levels (preventives raise CSD threshold in animals; tonabersat small trial; NSAIDs; triptans, gepants, CGRP antibodies; PACAP antibody phase 2; lasmiditan; triptans work better before allodynia). The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (Dahlem & Hadjikhani 2009, hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
 Pain: CSD activates the trigeminovascular system (meningeal pain nerves) about 15-20 minutes later in animals, via pannexin-1 and inflammatory signalling (Karatas 2013; Zhang 2010; Kaya 2025); CGRP and PACAP are key messengers. Why some auras have no headache is unknown (Hougaard, Ayata et al. 2025 call the link mysterious).
 Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
 Migraine with aura roughly doubles relative stroke risk; absolute risk stays low; smoking and estrogen-containing contraceptives add to it.
@@ -1177,6 +1180,10 @@ const STEPS=[
   text:'Look just behind the gold front, in the brain and in the vision inset: a dark band where nerve cells are depolarised and silent for a few minutes before recovering.',
   q:{p:'What does that silent band do to your vision?',o:['Adds extra sparkles','Makes a blurry or blank patch inside the arc','Nothing at all'],a:1,
      e:'A blurry or blank patch: the negative symptom. Remember: sparkles at the front, darkness behind. The brain often fills the gap in, so it can look smudged rather than black.'}},
+ {title:'Blood flow follows the wave',set:{scenario:'visual',t:16,view:'inside',flow:true},
+  text:'The Blood flow layer is now on. Just behind the gold front, blood flow rises briefly (red). After that it drops by roughly a quarter (blue) and stays low for hours, long after the aura has gone.',
+  q:{p:'Does the drop in blood flow cause the aura, or follow from it?',o:['It causes the aura','It follows from the wave','They are unrelated'],a:1,
+     e:'It follows. In the early 1980s Olesen, Lauritzen and colleagues found that the reduced flow crept forward at the same slow speed as the aura and crossed the boundaries between artery territories. A blocked or narrowed artery couldn\'t do that. So the cause is the nerve-cell wave, and the old "narrowed vessels cause aura" theory was dropped.'}},
  {title:'Real wave physics',set:{scenario:'visual',model:'physics',beta:0.70,brake:0,t:30,view:'side'},
   text:'Now the wave is simulated instead of drawn. Each patch of cortex follows the same rules: it tips over when its neighbours do, burns out, then recovers. This is a reaction-diffusion model, the kind Dahlem and colleagues use for CSD. Here it runs with no brake. Drag the timeline and watch where the wave goes.',
   q:{p:'With no brake, how far do you think the simulated wave spreads?',o:['It dies out quickly','It stays in visual cortex','It engulfs the whole hemisphere'],a:2,
@@ -1201,8 +1208,8 @@ const STEPS=[
   text:'This wave starts in frontal cortex, which has no map of vision or touch that you would notice. The symptom list stays empty.',
   q:{p:'Could a wave like this still matter?',o:['No, it has no effect','Possibly: some researchers think silent waves could trigger migraine without aura','Yes, it always causes a stroke'],a:1,
      e:'Possibly. Silent waves could trigger the headache without any aura you notice. That would link migraine with and without aura, but it is speculation: nobody has recorded it yet.'}},
- {title:'From wave to headache',set:{scenario:'visual',t:40,view:'back'},
-  text:'The wave is gone, but in animals it leaves a trail: potassium, glutamate and inflammatory signals released by the wave reach the meninges, the brain\'s lining, and activate the trigeminal pain nerves about 15–20 minutes later.',
+ {title:'From wave to headache',set:{scenario:'visual',t:26,view:'side',pain:true,flow:true},
+  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15–20 minutes later in animals. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step.',
   q:{p:'Which messenger released by those nerves do several migraine drugs block?',o:['Serotonin','CGRP','Dopamine'],a:1,
      e:'CGRP (calcitonin gene-related peptide). Gepants and CGRP antibodies block it. Why some auras come with no headache at all is still unknown, and a 2025 review calls the link "mysterious".'}},
 ];
@@ -1212,7 +1219,8 @@ function show(i){
   step=(i+STEPS.length)%STEPS.length;store.set('aura-tour',step);
   const S=STEPS[step],set=Object.assign({},S.set);
   const play=set.play;delete set.play;
-  ['labels','regions','pathway'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
+  if(!('flow' in set))set.flow=false;if(!('pain' in set))set.pain=false;
+  ['labels','regions','pathway','flow','pain'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
   if(!('inflate' in set))set.inflate=0;
   if(!('model' in set))set.model='ring';
   if('view' in set){const v=set.view;delete set.view;brain.set(set);brain.view(v)}else brain.set(set);
