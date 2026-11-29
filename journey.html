@@ -260,6 +260,8 @@ a.brand{text-decoration:none;color:inherit}
 .fctl button[aria-pressed="true"]{opacity:.45}
 .fctl .fexit{width:auto;border-radius:999px;padding:0 .9rem;font-size:.8rem;font-weight:600;margin-left:auto}
 .fctl button:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+body.filming .tl .now{display:none}
+body.filming .tl .play{grid-row:auto}
 body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,body.filming #sizeBtn,body.filming #setBtn,body.filming #aboutBtn,body.filming #watchBtn,body.filming .nudge{display:none!important}
 .filmstart{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.6rem;text-align:center;padding:1.2rem 1.4rem;border-radius:16px;background:var(--glass-hi);border:1px solid var(--line-hi)}
 .filmstart span{font-size:.8rem;color:var(--muted)}
@@ -944,9 +946,11 @@ if(T)brain.onFrame(()=>{
   T.camera.position.lerp(p,k);T.controls.target.lerp(t,k);T.camera.lookAt(T.controls.target);
   // centre the scene in the space the card and timeline leave free
   const W=cssW,H=cssH,cardR=$('card').getBoundingClientRect(),tlR=document.querySelector('.tl').getBoundingClientRect();
-  const top=W<=640?cardR.bottom:72,bottom=tlR.top,shift=((top+bottom)/2-H/2)*b;
-  // on wide screens the card sits at the left: nudge the scene toward the free space between it and the rail
-  const railR=document.querySelector('.rail').getBoundingClientRect(),sx=W>640?((cardR.right+railR.left)/2-W/2)*0.7*b:0;
+  // the free area: below the top bar (or the phone card), above the timeline (or the film caption), between the card and the rail.
+  // Panels that are hidden (zero size) don't count, so the film centres the scene on the whole screen.
+  const filmR=$('film').getBoundingClientRect(),railR=document.querySelector('.rail').getBoundingClientRect(),vis=r=>r.width>0&&r.height>0;
+  const top=W<=640&&vis(cardR)?cardR.bottom:72,bottom=vis(filmR)?Math.min(tlR.top,filmR.top):tlR.top,shift=((top+bottom)/2-H/2)*b;
+  const left=W>640&&vis(cardR)?cardR.right:0,right=W>640&&vis(railR)?railR.left:W,sx=((left+right)/2-W/2)*0.7*b;
   const vk=W+'x'+H+':'+Math.round(shift*2)+':'+Math.round(sx*2);if(vk!==viewKey){viewKey=vk;T.camera.setViewOffset(W,H,-sx,-shift,W,H)}
 });
 
