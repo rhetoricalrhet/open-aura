@@ -314,21 +314,21 @@ const LV=[
   {k:'pathway',z:2,name:'The pathway',tag:['Anatomy · simplified','data'],
     title:()=>'Why it stays <em>on one side</em>',
     text:()=>{const f=st.side>0?'right':'left',h=st.side>0?'left':'right';return `Each eye sends the right half of what you see to the left side of your brain, and the left half to the right. Your aura is in the ${f} half of your vision, so the wave is in your ${h} hemisphere. That is also why closing one eye doesn't make it go away.`}},
-  {k:'brain',z:3,name:'The brain',tag:['Anatomy + model','data'],
+  {k:'brain',z:3,name:'The brain',tag:['Anatomy + model','model'],
     title:()=>'A slow wave <em>across visual cortex</em>',
-    text:()=>'The wave creeps about 3 mm a minute across the primary visual cortex, from the back tip, where central vision is, forward into peripheral vision. The bright front is the shimmer; the dark band behind it is the blind patch. Drag to turn the brain.'},
+    text:()=>'The wave creeps about 3 mm a minute across visual cortex, from the back tip, where central vision is, forward into peripheral vision. The bright front is the shimmer; the dark band behind it is the blind patch. Drag to turn the brain.'},
   {k:'cortex',z:4,name:'Cortex surface',tag:['Illustration · hypothesis','illus'],
     title:()=>'Where the <em>zigzags</em> come from',
-    text:()=>'Close up, visual cortex is a mosaic of columns, each tuned to edges at one angle (the colours). As the front passes, it lights the columns along its path, and your brain reads them as bright angled lines: the zigzags. This is a leading explanation, not proven; the map here is generated, not your own.'},
+    text:()=>'Close up, visual cortex is a mosaic of columns, each tuned to edges at one angle (the colours). As the front passes, it lights the columns along its path, and these may be read as short bright lines that join into the zigzag. This is a leading explanation, not proven; the map here is generated, not your own.'},
   {k:'tissue',z:5,name:'Tissue',tag:['Illustration · animal data','illus'],
     title:()=>'Neurons fire, <em>then fall silent</em>',
-    text:()=>'Shown at real speed. As the front arrives, each neuron fires in a burst, then goes silent for minutes while potassium (cyan) and glutamate (gold) flood the space around it. The burst is the shimmer; the silence is the blind patch. Based on animal recordings; electrodes in one person\'s brain recorded the same slow wave in 2025.'},
+    text:()=>'Shown at real speed. As the front arrives, each neuron fires in a burst, then goes silent for minutes while potassium (cyan) and glutamate (gold) flood the space around it. The burst is the shimmer; the silence is the blind patch. Simplified: real tissue is far more crowded. Based on animal recordings; in 2025, depth electrodes placed for epilepsy surgery recorded what looks like the same wave during one person\'s aura (a single case).'},
   {k:'lining',z:6,name:'Brain lining',tag:['Illustration · animal studies','illus'],
     title:()=>'Signals reach <em>the pain nerves</em>',
-    text:()=>'Over the following minutes, signals from the wave seep up toward the dura, the brain\'s lining. In rats, pain nerves there switch on about 15 minutes after the wave and release CGRP, which widens the blood vessel. This step hasn\'t been shown directly in people.'},
-  {k:'relay',z:7,name:'Pain relay',tag:['Anatomy + model','data'],
+    text:()=>'Over the following minutes, signals from the wave seep up toward the dura, the brain\'s lining. In rats, many pain fibres there switch on, often about 15 minutes after the wave. Such fibres release CGRP, which widens blood vessels. Signals may also reach the nerve\'s ganglion directly through brain fluid. None of this has been shown directly in people.'},
+  {k:'relay',z:7,name:'Pain relay',tag:['Anatomy + model','model'],
     title:()=>'The relay to <em>the headache</em>',
-    text:()=>'The pain signal travels along the trigeminal nerve to its ganglion, on to the brainstem, then the thalamus, and the headache begins, often on the same side as the wave. Timings come from animal studies and are illustrative. Drag to turn the brain.'},
+    text:()=>'The pain signal travels along the trigeminal nerve to its ganglion, on to the brainstem, then the thalamus and cortex, where the headache is felt. When the headache is one-sided, it is usually on the same side as the wave. Timings come from animal studies and are illustrative. Drag to turn the brain.'},
 ];
 const RATE=[60,60,60,10,1,60,60];   // playback speed per level: the tissue is shown at real speed
 const ZMIN=1,ZMAX=LV.length;
@@ -516,28 +516,28 @@ function rxNote(i){
   const X=rxNow();if(!X)return null;
   const n=X.short,wave=X.wave,early=i<=4;
   if(wave==='fizzle'){
-    if(i===0)return {t:`With a preventive, many attacks never start. In this model the wave fizzles out early, so the aura is brief.`};
-    if(i===2||i===3||i===4)return {here:1,t:`Acts here: in rats, weeks of daily dosing made cortex harder to tip into a wave. The wave fizzles out.`};
+    if(i===0)return {t:`With a preventive, many people have fewer attacks. In this model the wave fizzles out early.`};
+    if(i===2||i===3||i===4)return {here:1,t:st.rx==='lam'?`Acts here: it calms overactive neurons, and in small open studies auras came less often. In this model the wave fizzles out.`:`Acts here: in rats, weeks of daily dosing made cortex harder to tip into a wave. In this model the wave fizzles out.`};
     if(i>=5)return {t:`No wave reached the lining, so no headache starts from this route.`};
     return {t:`Acts on the wave itself, further in.`};
   }
   if(wave==='stop'){
-    if(i===2||i===3||i===4)return {here:1,t:`Acts here: a pulse at 6 minutes stops the wave where it is, as pulses suppressed it in rats.`};
+    if(i===2||i===3||i===4)return {here:1,t:`Acts here: a magnetic pulse can stop or shrink the wave. In rats, pulses given just after it started suppressed it (less consistently in cats). Here the pulse comes at 6 minutes.`};
     if(i>=5)return {t:`The wave so far may still set off the pain chain. In people with aura, 39% were pain-free at 2 hours vs 22% with a sham device.`};
     return {t:`Acts on the wave in the cortex, further in.`};
   }
-  if(early)return {t:`${n}s act later, in the brain's lining or the pain relay. The aura is unchanged.`};
+  if(early)return {t:`It acts later, in the brain's lining or the pain relay. The aura is unchanged.`};
   const aura=X.timing&&st.rxWhen==='aura';
   if(i===5){
-    if(X.pain==='dim')return {here:1,t:`Acts here: less inflammation in the lining, so the nerves fire more weakly.`};
-    if(X.pain==='half')return {here:1,t:`Acts here: in rats, about half the pain fibres (the Aδ type) stayed quiet. The blue fibres are blocked.`};
+    if(X.pain==='dim')return {here:1,t:`Acts here: fewer inflammatory chemicals (prostaglandins) in the lining, so the nerves fire more weakly.`};
+    if(X.pain==='half')return {here:1,t:`Acts here: the antibody mops up CGRP outside the brain. In rats, fewer of the Aδ-type pain fibres switched on, while the C-type fibres still did. The blue fibres show the quieter ones.`};
     if(n==='Triptan')return aura?{t:`Taken during the aura, triptans did not prevent the headache in two trials, so here nothing changes.`}:{here:1,t:`Acts here and at the relay: triptans cut how much CGRP the nerve endings release.`};
-    if(n==='Gepant')return {here:1,t:`Acts here: CGRP is still released (blue), but its receptor is blocked, so it can't pass the signal on or widen the vessel as much.`};
-    return {t:`${n} acts at the next level, in the brainstem.`};
+    if(n==='Gepant')return {here:1,t:`Acts here: CGRP is still released (blue), but its receptors on the vessel wall and nearby nerve fibres are blocked, so it can't widen the vessel or sensitise the nerves as much.`};
+    return {t:`Lasmiditan acts mainly at the next level, in the brainstem, and also damps CGRP release here, without narrowing blood vessels.`};
   }
   if(i===6){
-    if(X.pain==='block')return aura?{t:`Taken during the aura, the signal gets through: no change in this model.`}:{here:1,t:`Acts here: the signal is blocked before it reaches the thalamus, so no headache is predicted in this model.`};
-    return {t:`A weaker signal reaches the thalamus, so the headache should be milder.`};
+    if(X.pain==='block')return aura?{t:`Taken during the aura, the signal gets through: no change in this model.`}:{here:1,t:`Acts here: it damps the signal before it reaches the thalamus. The model shows it fully blocked; in trials roughly a third of people were pain-free at 2 hours, and many more had less pain.`};
+    return {t:`A weaker signal reaches the thalamus, so the headache may be milder.`};
   }
   return null;
 }
@@ -606,7 +606,7 @@ function frame(now){
   if(i>=3&&brain){const wm=brain.waveMax(),F=st.v*st.t,pt=brain.painTimes();
     if(i===3||i===4)live=st.t<0.05?'Before onset: the cortex is quiet':(F<=wm?`Following the front · ${F.toFixed(1)} mm travelled${i===4?' · real speed':''}`:'The wave has stopped here; this cortex is recovering');
     if(i===5)live=!isFinite(pt.nerve)?'No wave reached this spot, so nothing reaches the lining':(st.t<pt.nerve-15?`The wave passes beneath at ${fmt(pt.nerve-15)}`:st.t<pt.nerve?`Signals rising · nerves switch on at about ${fmt(pt.nerve)}`:'Pain nerves firing and releasing CGRP');
-    if(i===6)live=isFinite(pt.blocked)?`Headache blocked (it would have started at about ${fmt(pt.blocked)})`:isFinite(pt.head)?(st.t<pt.head?`Headache expected at about ${fmt(pt.head)}`:'Headache under way'+(pt.mild?', likely milder':'')):'No headache predicted from this wave'}
+    if(i===6)live=isFinite(pt.blocked)?`Headache blocked in this model (it would have started at about ${fmt(pt.blocked)})`:isFinite(pt.head)?(st.t<pt.head?`Headache expected at about ${fmt(pt.head)}`:'Headache under way'+(pt.mild?', likely milder':'')):'No headache predicted from this wave'}
   const cl=$('cLive');if(cl.textContent!==live)cl.textContent=live;
   const nt=document.querySelector('#brain .ab-nowtxt li:last-child'),nowTxt=st.t<0.05?'Before onset. Keep your eyes on the red cross.':(nt?nt.textContent:'');
   if($('now').textContent!==nowTxt)$('now').textContent=nowTxt;

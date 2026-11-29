@@ -1,7 +1,9 @@
 /* Aura Micro — the small-scale levels of Journey Through a Migraine, drawn on one canvas.
-   m = 4: the cortex surface (about 8 mm across). Orientation columns, coloured by the edge angle
+   m = 4: the cortex surface (about 5-6 mm across). Orientation columns, coloured by the edge angle
           each one prefers, with the wave front lighting them. One leading explanation for the
-          zigzags (Richards 1971; Dahlem and colleagues): the lit columns read as bright angled lines.
+          zigzags (Richards 1971; Grüsser 1995; Dahlem 2004): the lit columns may be read as short bright
+          lines that join into the zigzag. Strokes snap to one of two alternating angles, as real
+          fortification lines meet at roughly 60-90 degrees.
           An illustration of a hypothesis; the map is generated, not a measured human map.
    m = 5: the tissue (well under 1 mm). Neurons fire in a burst as the front arrives, then fall
           silent while potassium and glutamate build up around them. Shown at real speed.
@@ -22,8 +24,8 @@ const GOLD='243,196,106',HOT='255,230,176',CYAN='111,211,230',VIOLET='184,160,25
 function rng(seed){return ()=>((seed=(seed*16807)%2147483647)/2147483647)}
 
 /* orientation map: a sum of plane waves (the standard way to make pinwheel maps).
-   Column spacing about 1 mm, which is in the range reported for human V1. */
-const NW=10,LAM=1.0,WAVES=(()=>{const r=rng(91);const w=[];for(let j=0;j<NW;j++){const a=Math.PI*j/NW+(r()-.5)*.25,k=2*Math.PI/LAM*(0.9+0.2*r());w.push([k*Math.cos(a),k*Math.sin(a),r()*Math.PI*2])}return w})();
+   Column spacing about 1.5 mm, as measured in human V1 with 7T fMRI (Yacoub 2008: 1.4-1.8 mm). */
+const NW=10,LAM=1.5,WAVES=(()=>{const r=rng(91);const w=[];for(let j=0;j<NW;j++){const a=Math.PI*j/NW+(r()-.5)*.25,k=2*Math.PI/LAM*(0.9+0.2*r());w.push([k*Math.cos(a),k*Math.sin(a),r()*Math.PI*2])}return w})();
 function ori(X,Y){let re=0,im=0;for(const [kx,ky,p] of WAVES){const ph=kx*X+ky*Y+p;re+=Math.cos(ph);im+=Math.sin(ph)}return [0.5*Math.atan2(im,re),Math.hypot(re,im)/NW]}
 // a cyclic, muted palette for the edge angle (0-180 degrees)
 function hue(o){const h=((o/Math.PI)+0.5)*360;return h}
@@ -74,7 +76,9 @@ function create(cv){
       const step=0.2*ppmm,len=0.42*ppmm,t=now/1000;
       g.lineCap='round';
       for(let y=-step;y<H+step;y+=step){
-        const Y=toY(y),bend=Math.pow(Y/6,2)*ppmm*1.2,x=xF-bend,[o]=ori(fr.F-bend/ppmm,Y);
+        const Y=toY(y),bend=Math.pow(Y/6,2)*ppmm*1.2,x=xF-bend,[o0]=ori(fr.F-bend/ppmm,Y);
+        // the front runs roughly up the screen; zigzag lines sit about 38 degrees either side of it
+        const A1=Math.PI/2+0.66,A2=Math.PI/2-0.66,dd=(a,b)=>{let d=Math.abs(a-b)%Math.PI;return Math.min(d,Math.PI-d)},o=dd(o0,A1)<dd(o0,A2)?A1:A2;
         const sh=reduce?1:0.7+0.3*Math.sin(t*2*Math.PI*1.2+y*0.05);
         const dx=Math.cos(o)*len/2,dy=-Math.sin(o)*len/2;
         g.strokeStyle=`rgba(${GOLD},${0.35*fr.amp*sh})`;g.lineWidth=Math.max(5*dpr,0.14*ppmm);g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);g.stroke();
@@ -121,7 +125,7 @@ function create(cv){
     tiles(o=>astro.forEach(a=>{const x=SX(o+a.x),y=SY(a.y);if(x<-40||x>W+40)return;const r=0.03*ppmm*a.s;for(let q=0;q<7;q++){const an=q*0.9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r);g.stroke()}}));
     // ions: potassium (cyan) and glutamate (gold), densest just behind the front
     const sAt=X=>fr.started?fr.F-X:-9;
-    tiles(o=>ions.forEach(p=>{const X=o+p.x,s=sAt(X);const dens=p.kind===0?(s>-0.06?Math.exp(-Math.pow((s-0.12)/0.22,2))*0.9+(s>0.3?0.3:0):0):(Math.exp(-Math.pow((s-0.03)/0.08,2)));
+    tiles(o=>ions.forEach(p=>{const X=o+p.x,s=sAt(X);const dens=p.kind===0?(s>-0.06?Math.exp(-Math.pow((s-0.12)/0.22,2))*0.9+(s>0.3?0.3:0):0):(s>-0.02?Math.exp(-Math.pow((s-0.12)/0.3,2)):0);
       if(p.k>dens*fr.amp*(p.kind?0.8:1)||p.y<0)return;const x=SX(X+0.006*Math.sin(t*0.8+p.ph)),y=SY(p.y+0.006*Math.cos(t*0.7+p.ph));if(x<0||x>W||y<0||y>H)return;
       g.fillStyle=p.kind===0?`rgba(${CYAN},.75)`:`rgba(${GOLD},.85)`;g.beginPath();g.arc(x,y,Math.max(1.3*dpr,(p.kind?0.0035:0.0045)*ppmm),0,7);g.fill()}));
     // neurons
@@ -173,6 +177,7 @@ function create(cv){
     lab('Dura · the brain\'s lining',LX,SY(-0.62)+14*dpr);
     lab('Artery',LX,yA-rA-6*dpr,'rgba(255,170,180,.85)');
     lab('Pain nerve fibres  →  to the trigeminal ganglion',LX,SY(-0.39)+4*dpr,'rgba(255,150,160,.85)');
+    lab('Arachnoid',LX,SY(-0.36)+12*dpr);
     lab('Fluid space (CSF)',LX,SY(-0.2));
     lab('Cortex · neurons',LX,SY(0.06)+10*dpr);
     scale(ppmm,0.1,'0.1 mm');
