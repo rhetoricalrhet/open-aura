@@ -490,7 +490,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       </div>
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     </div>
-    <p class="lab-acc"><strong>How accurate is this model?</strong> This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing.</p>
+    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" follows Dahlem &amp; Hadjikhani's 2009 proposal and is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing.</p>
     <div id="gTutor"></div>
   </section>
 
@@ -1134,6 +1134,7 @@ Aura types: visual (over 90%), sensory, speech/language, motor (hemiplegic, rare
 Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw parietal changes during sensory aura, sometimes in both hemispheres.
 Language areas are in the left hemisphere for most people.
 The 3D model is the real FreeSurfer fsaverage brain (average of 40 MRI scans) with histology-based labels for V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45); about two-thirds of cortex lies inside folds, and 'inflating' the surface reveals it.
+The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (Dahlem & Hadjikhani 2009, hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
 Pain: CSD activates the trigeminovascular system (meningeal pain nerves) about 15-20 minutes later in animals, via pannexin-1 and inflammatory signalling (Karatas 2013; Zhang 2010; Kaya 2025); CGRP and PACAP are key messengers. Why some auras have no headache is unknown (Hougaard, Ayata et al. 2025 call the link mysterious).
 Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
 Migraine with aura roughly doubles relative stroke risk; absolute risk stays low; smoking and estrogen-containing contraceptives add to it.
@@ -1176,6 +1177,14 @@ const STEPS=[
   text:'Look just behind the gold front, in the brain and in the vision inset: a dark band where nerve cells are depolarised and silent for a few minutes before recovering.',
   q:{p:'What does that silent band do to your vision?',o:['Adds extra sparkles','Makes a blurry or blank patch inside the arc','Nothing at all'],a:1,
      e:'A blurry or blank patch: the negative symptom. Remember: sparkles at the front, darkness behind. The brain often fills the gap in, so it can look smudged rather than black.'}},
+ {title:'Real wave physics',set:{scenario:'visual',model:'physics',beta:0.70,brake:0,t:30,view:'side'},
+  text:'Now the wave is simulated instead of drawn. Each patch of cortex follows the same rules: it tips over when its neighbours do, burns out, then recovers. This is a reaction-diffusion model, the kind Dahlem and colleagues use for CSD. Here it runs with no brake. Drag the timeline and watch where the wave goes.',
+  q:{p:'With no brake, how far do you think the simulated wave spreads?',o:['It dies out quickly','It stays in visual cortex','It engulfs the whole hemisphere'],a:2,
+     e:'It engulfs the whole hemisphere over more than an hour and a half, as CSD does in rodent experiments. Real auras stay small and last under an hour. That mismatch is one of the skeptics\' main arguments, and it suggests something in human cortex holds the wave back.'}},
+ {title:'A brake turns it into an aura',set:{scenario:'visual',model:'physics',beta:0.70,brake:0.10,t:10,view:'inside'},
+  text:'This is the same model with a brake added: the more cortex is active, the faster all of it recovers. Dahlem and Hadjikhani (2009) proposed feedback like this for "weakly susceptible" human cortex. Now the wave stays limited. It sweeps outward through V1 for about 20 minutes, then dies out. Try the presets under the timeline.',
+  q:{p:'What does the model suggest about why your auras differ from one attack to the next?',o:['Nothing: every aura is identical','Small changes in how excitable the cortex is can make an aura fizzle, run its usual course, or spread further','Only the starting point matters'],a:1,
+     e:'In the model, small shifts in excitability or in the brake turn the same starting spark into a wave that fizzles, a typical aura, or one that spreads toward touch or language areas. Whether real cortex works this way is a hypothesis, which is why this view is tagged "Hypothesis".'}},
  {title:'Beyond vision: tingling',set:{scenario:'sensory',t:41,view:'side',side:1},
   text:'In this scenario the same wave keeps travelling over the side of the brain until it reaches the touch map (pink). It reaches the hand area first, then the face area just below it.',
   q:{p:'This wave is in the left hemisphere. Where would you feel tingling?',o:['The left hand, then the left face','The right hand, then the right lips and face','Both hands'],a:1,
@@ -1205,6 +1214,7 @@ function show(i){
   const play=set.play;delete set.play;
   ['labels','regions','pathway'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
   if(!('inflate' in set))set.inflate=0;
+  if(!('model' in set))set.model='ring';
   if('view' in set){const v=set.view;delete set.view;brain.set(set);brain.view(v)}else brain.set(set);
   if('focus' in S.set)brain.focus(S.set.focus);
   brain.play(!!play);

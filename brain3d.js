@@ -313,6 +313,77 @@ void main(){
   gl_FragColor=vec4(col,alpha);
 }`;
 
+/* ---------------- wave physics: reaction-diffusion on the cortical surface ----------------
+   A FitzHugh–Nagumo excitable medium, the model family Dahlem and colleagues use for
+   spreading depression (e.g. Dahlem & Hadjikhani 2009, PLoS One):
+     du/dt = u - u^3/3 - v + D * Laplacian(u)        u: activator (tissue "tipping over")
+     dv/dt = eps * (u + beta - gamma*v) + eps*G*(active area / A0)   v: inhibitor (recovery)
+   beta sets excitability (higher = harder to tip over). G is a global, activity-dependent
+   brake: the more cortex is active, the stronger the recovery everywhere. With a brake the
+   wave can't engulf the cortex and breaks into travelling segments that may retract and die.
+   The Laplacian is a graph Laplacian on the midthickness mesh, scaled per vertex by the
+   local edge length so it approximates the surface Laplacian in mm.
+   Output: for every vertex the model time it first activated (or Infinity), plus the time it
+   recovered, which the renderer turns into the moving front and the silent zone behind it. */
+function csdPrep(H){
+  if(H.csd)return H.csd;
+  const n=H.n, lap=new Float32Array(n), area=new Float32Array(n), B=H.base, I=H.idx;
+  for(let i=0;i<n;i++){let s=0,c=0;for(let k=H.off[i];k<H.off[i+1];k++){s+=H.w[k]*H.w[k];c++}
+    const h2=Math.max(s/c,1.0);           // clamp very short edges for numerical stability
+    lap[i]=4/(c*h2)}
+  for(let f=0;f<I.length;f+=3){const a=I[f]*3,b=I[f+1]*3,c=I[f+2]*3;   // one third of each triangle's area to each corner
+    const ux=B[b]-B[a],uy=B[b+1]-B[a+1],uz=B[b+2]-B[a+2],vx=B[c]-B[a],vy=B[c+1]-B[a+1],vz=B[c+2]-B[a+2];
+    const ar=0.5*Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/3;area[I[f]]+=ar;area[I[f+1]]+=ar;area[I[f+2]]+=ar}
+  let tot=0;for(let i=0;i<n;i++)tot+=area[i];
+  return H.csd={lap,area,total:tot};
+}
+const CSD_DEFAULT={beta:0.85,gamma:0.8,eps:0.08,D:6,G:0,seedR:3.5};
+function csdSimulate(H,seeds,par,tMaxTau,onStep){
+  // seeds: [{v:vertex index, tau: start time}]
+  const P=Object.assign({},CSD_DEFAULT,par||{}), {lap,area,total}=csdPrep(H), n=H.n;
+  // resting state for these parameters (u - u^3/3 = (u+beta)/gamma) by Newton
+  let ur=-1.2;for(let k=0;k<50;k++){const f=ur-ur*ur*ur/3-(ur+P.beta)/P.gamma, df=1-ur*ur-1/P.gamma;ur-=f/df}
+  const vr=(ur+P.beta)/P.gamma;
+  const u=new Float32Array(n).fill(ur), v=new Float32Array(n).fill(vr), lu=new Float32Array(n);
+  const tAct=new Float32Array(n).fill(Infinity), tRec=new Float32Array(n).fill(Infinity);
+  const dt=Math.min(0.05,0.8/(4*P.D));   // explicit-Euler stability limit for the clamped Laplacian
+  const A0=total*0.02;                    // brake reference: 2% of the hemisphere active
+  let tau=0, step=0, alive=true, pending=seeds.slice().sort((a,b)=>a.tau-b.tau);
+  const seedNow=s=>{const p=[H.base[s.v*3],H.base[s.v*3+1],H.base[s.v*3+2]];
+    for(let i=0;i<n;i++){const d=Math.hypot(H.base[i*3]-p[0],H.base[i*3+1]-p[1],H.base[i*3+2]-p[2]);if(d<P.seedR){u[i]=2.0}}};
+  return {
+    P,dt,tAct,tRec,
+    // advance up to `budget` steps; returns false when finished
+    run(budget){
+      for(let b=0;b<budget;b++){
+        while(pending.length&&pending[0].tau<=tau)seedNow(pending.shift());
+        let active=0;
+        for(let i=0;i<n;i++){let s=0;const ui=u[i];for(let k=H.off[i];k<H.off[i+1];k++)s+=u[H.adj[k]]-ui;lu[i]=s*lap[i];if(ui>0)active+=area[i]}
+        const brake=P.G*active/A0;
+        let any=false;
+        for(let i=0;i<n;i++){
+          const ui=u[i],vi=v[i];
+          const nu=ui+dt*(ui-ui*ui*ui/3-vi+P.D*lu[i]);
+          v[i]=vi+dt*P.eps*(ui+P.beta-P.gamma*vi+brake);
+          u[i]=nu;
+          if(nu>0){any=true;if(tAct[i]===Infinity)tAct[i]=tau}
+          else if(tAct[i]!==Infinity&&tRec[i]===Infinity&&nu<ur*0.6)tRec[i]=tau;
+        }
+        tau+=dt;step++;
+        if((!any&&!pending.length&&step>20)||tau>=tMaxTau){alive=false;break}
+      }
+      onStep&&onStep(tau);
+      return alive;
+    },
+    get tau(){return tau}
+  };
+}
+/* speed of the front in mm per model-time unit, measured from geodesic distance vs activation time near the seed */
+function csdSpeed(tAct,geo){
+  const r=[];for(let i=0;i<tAct.length;i++){const d=geo[i];if(isFinite(tAct[i])&&d>8&&d<35&&tAct[i]>0)r.push(d/tAct[i])}
+  if(r.length<20)return null;r.sort((a,b)=>a-b);return r[Math.floor(r.length/2)];
+}
+
 /* ---------------- styles ---------------- */
 const CSS=`
 .ab{--ab-ink:var(--ink,#1a1f33);--ab-muted:var(--muted,#5b6482);--ab-line:var(--line,#dde1ec);--ab-surface:var(--surface,#fff);--ab-bg:var(--bg,#f3f4f8);--ab-accent:var(--accent,#3c4fd6);--ab-spark:var(--spark,#c97a0c);--ab-warn:var(--warn,#b8382a);
@@ -363,6 +434,16 @@ const CSS=`
 .ab-tick{position:absolute;top:0;transform:translateX(-50%);font-size:.62rem;font-family:var(--f-mono,ui-monospace,monospace);color:var(--ab-muted);white-space:nowrap}
 .ab-note{font-size:.78rem;color:var(--ab-muted);margin:0}
 .ab-fallback{padding:1rem;color:#e9edff}
+.ab-phys{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem 1rem;align-items:end;background:var(--ab-bg);border-radius:10px;padding:.7rem .8rem}
+.ab-phys label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600}
+.ab-phys label output{font-family:var(--f-mono,ui-monospace,monospace);font-weight:400;color:var(--ab-muted)}
+.ab-phys input[type=range]{width:100%;accent-color:var(--ab-accent)}
+.ab-phys small{display:block;font-size:.74rem;color:var(--ab-muted);line-height:1.35}
+.ab-presets{display:flex;flex-wrap:wrap;gap:.3rem;grid-column:1/-1}
+.ab-presets button{font:inherit;font-size:.78rem;font-weight:600;padding:.3rem .6rem;border-radius:999px;border:1px solid var(--ab-line);background:var(--ab-surface);color:var(--ab-ink);cursor:pointer}
+.ab-presets button[aria-pressed="true"]{background:var(--ab-accent);color:var(--ab-surface);border-color:transparent}
+.ab-physnote{grid-column:1/-1;font-size:.8rem;color:var(--ab-muted);margin:0}
+.ab-busy{position:absolute;left:50%;bottom:3.4rem;transform:translateX(-50%);font-size:.75rem;color:#ffe7b0;background:rgba(10,14,28,.7);border:1px solid rgba(255,210,122,.4);padding:.25rem .7rem;border-radius:999px;pointer-events:none}
 .ab-loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6f5;font-size:.85rem;pointer-events:none}
 .ab-infl{position:absolute;left:.7rem;top:3.4rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#e9edff;background:rgba(10,14,28,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.25rem .65rem;backdrop-filter:blur(4px)}
 .ab-infl input{width:6.5rem;accent-color:#ffd27a}
@@ -394,6 +475,7 @@ function create(el,opts){
   <div class="ab-stage">
     <div class="ab-labels"></div>
     <div class="ab-loading">Loading the brain…</div>
+    <div class="ab-busy" hidden>Simulating the wave…</div>
     <label class="ab-infl" hidden>Folded <input type="range" class="ab-inflr" min="0" max="1" step="0.01" value="0" aria-label="Inflate the brain surface"> Inflated</label>
     <span class="ab-src"></span>
     <div class="ab-hud"><div><b class="ab-hclock">0:00</b><span>minutes into the aura</span></div><div class="ab-sc"><span class="ab-hsc"></span><br><span class="ab-conf"></span></div></div>
@@ -419,12 +501,25 @@ function create(el,opts){
     <div class="ab-row">
       <label class="ab-note" for="ab-scn-${el.id||'x'}">Scenario</label>
       <select class="ab-select ab-scn" id="ab-scn-${el.id||'x'}">${Object.entries(SCENARIOS).map(([k,s])=>`<option value="${k}">${s.label}</option>`).join('')}</select>
+      <span class="ab-seg ab-modelsel" role="group" aria-label="Wave model"><button data-m="ring">Simple ring</button><button data-m="physics">Wave physics</button></span>
       ${opts.controls===true?`<span class="ab-seg ab-sidesel" role="group" aria-label="Side of vision"><button data-s="-1">Aura on left</button><button data-s="1">Aura on right</button></span>`:''}
+    </div>
+    <div class="ab-phys" hidden>
+      <div class="ab-presets" role="group" aria-label="Physics presets">
+        <button data-p="typical">Typical aura</button><button data-p="long">Long aura that spreads</button><button data-p="fizzle">Fizzles out</button><button data-p="lab">Lab CSD (no brake)</button>
+      </div>
+      <div><label for="ab-ex-${el.id||'x'}">How easily cortex tips over <output class="ab-exo"></output></label>
+        <input type="range" class="ab-ex" id="ab-ex-${el.id||'x'}" min="0" max="100" step="1">
+        <small>Excitability. Low: the wave can't sustain itself. High: it spreads easily.</small></div>
+      <div><label for="ab-br-${el.id||'x'}">Brake from the whole cortex <output class="ab-bro"></output></label>
+        <input type="range" class="ab-br" id="ab-br-${el.id||'x'}" min="0" max="40" step="1">
+        <small>The more cortex is active, the faster all of it recovers. This keeps the wave from engulfing the brain.</small></div>
+      <p class="ab-physnote"></p>
     </div>
   </div>`:''}`;
   const q=s=>el.querySelector(s);
   const stage=q('.ab-stage'), labelsEl=q('.ab-labels');
-  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,maxT:opts.maxT};
+  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,model:'ring',beta:0.70,brake:0.10,maxT:opts.maxT};
   let HD=null, HR=null, HL=null;            // hemisphere data and meshes, ready once the brain has loaded
 
   /* renderer */
@@ -498,6 +593,8 @@ function create(el,opts){
     const B=activeData(), hk=activeHemi()>0?'R':'L';
     waves=wavesFor(state.scenario,state,B);
     const hm=activeHemi()>0?HR:HL, other=activeHemi()>0?HL:HR;
+    if(state.model==='physics'){startPhysics(B,hm,other,hk);return}
+    job=null;q('.ab-busy').hidden=true;
     const P=i=>[B.base[i*3],B.base[i*3+1],B.base[i*3+2]];
     const geo=src=>{const key=hk+src;let d=distCache.get(key);if(!d){d=geodesic(B,src);distCache.set(key,d);if(distCache.size>24)distCache.delete(distCache.keys().next().value)}return d};
     onsets={};
@@ -535,6 +632,45 @@ function create(el,opts){
     buildFeed();
   }
 
+  /* ---- wave physics mode: simulate once per setting, then play back activation times ---- */
+  let job=null; const physCache=new Map();
+  function physSeeds(B){
+    const u0v0=fieldToV1(state.E0,state.th0), s0=v1Vertex(B,u0v0[0],u0v0[1]);
+    if(state.scenario==='silent')return [{v:wavesFor('silent',state,B)[0].src,tau:0}];
+    const seeds=[{v:s0,tau:0}];
+    if(state.scenario==='twowaves'){const w=wavesFor('twowaves',state,B);seeds.push({v:w[1].src,tau:7*state.v/2.1})}   // ~2.1 mm per model-time unit
+    return seeds;
+  }
+  function startPhysics(B,hm,other,hk){
+    const seeds=physSeeds(B), key=[hk,state.scenario,seeds.map(s=>s.v).join('+'),state.beta.toFixed(3),state.brake.toFixed(3)].join('|');
+    const cached=physCache.get(key);
+    if(cached){finishPhysics(B,hm,other,cached);return}
+    const sim=csdSimulate(B,seeds,{beta:state.beta,G:state.brake,seedR:6},220);
+    job={B,hm,other,sim,seeds,key};q('.ab-busy').hidden=false;
+  }
+  function stepPhysics(){
+    if(!job)return;
+    if(job.sim.run(state.playing?60:140))return;     // keep playback smooth while it runs
+    const j=job;job=null;q('.ab-busy').hidden=true;
+    const geo=geodesic(j.B,j.seeds[0].v), c=csdSpeed(j.sim.tAct,geo)||2.1;
+    const res={tAct:j.sim.tAct,tRec:j.sim.tRec,c};physCache.set(j.key,res);if(physCache.size>12)physCache.delete(physCache.keys().next().value);
+    finishPhysics(j.B,j.hm,j.other,res);
+  }
+  function finishPhysics(B,hm,other,res){
+    const n=B.n, D=hm.geometry.attributes.aD1, Al=hm.geometry.attributes.aA1;
+    for(let i=0;i<n;i++){const t=res.tAct[i];if(isFinite(t)){D.array[i]=t*res.c;Al.array[i]=1}else{D.array[i]=1e9;Al.array[i]=0}}
+    D.needsUpdate=Al.needsUpdate=true;
+    ['aD2','aA2'].forEach(k=>{hm.geometry.attributes[k].array.fill(k==='aD2'?1e9:0);hm.geometry.attributes[k].needsUpdate=true});
+    ['aD1','aA1','aD2','aA2'].forEach(k=>{other.geometry.attributes[k].array.fill(k[1]==='D'?1e9:0);other.geometry.attributes[k].needsUpdate=true});
+    waves=[{delay:0,max:1e8,physics:true}];
+    onsets={};
+    for(const r in B.lists){let m=Infinity;for(const i of B.lists[r]){const t=res.tAct[i];if(t<m)m=t}if(isFinite(m))onsets[r]=m*res.c/state.v}
+    let area=0,cnt=0,last=0;const pr=csdPrep(B);for(let i=0;i<n;i++)if(isFinite(res.tAct[i])){area+=pr.area[i];cnt++;if(res.tAct[i]>last)last=res.tAct[i]}
+    physInfo={area:area/100,total:pr.total/100,minutes:last*res.c/state.v,v1:(B.v1list.filter(i=>isFinite(res.tAct[i])).length/B.v1list.length)};
+    buildFeed();
+  }
+  let physInfo=null;
+
   /* experience text */
   const fieldSide=()=>activeHemi()<0?'right':'left';
   function experience(r,hemi){
@@ -560,8 +696,10 @@ function create(el,opts){
     if(!items.length){const li=document.createElement('li');li.className='past';li.innerHTML='<b>—</b><span></span>';li.lastChild.textContent='No symptoms: the wave never reaches an area with a map you would notice.';feed.appendChild(li)}
     for(const [r,t] of items){const li=document.createElement('li');li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=experience(r,activeHemi());feed.appendChild(li)}
     const sc=SCENARIOS[state.scenario];
-    q('.ab-blurb').textContent=sc.blurb+(state.scenario==='language'&&state.side<0?' Language areas sit on the left for most people, so this scenario always uses the left hemisphere (aura on the right).':'');
-    q('.ab-hsc').textContent=sc.label;const cf=q('.ab-conf');cf.textContent=sc.conf;cf.dataset.c=sc.conf;
+    q('.ab-blurb').textContent=(state.model==='physics'?'Wave physics: the wave is simulated, not drawn. Where it goes and how long it lasts come out of the simulation. ':sc.blurb)+(state.scenario==='language'&&state.side<0?' Language areas sit on the left for most people, so this scenario always uses the left hemisphere (aura on the right).':'');
+    const pn=q('.ab-physnote');if(pn)pn.textContent=state.model==='physics'&&physInfo?`This run: the wave covered ${physInfo.area.toFixed(0)} cm² of the ${physInfo.total.toFixed(0)} cm² hemisphere (${Math.round(physInfo.v1*100)}% of V1) and lasted about ${Math.round(physInfo.minutes)} minutes at ${state.v} mm/min.${physInfo.area>physInfo.total*0.8?' It engulfed the whole hemisphere, as CSD does in rodent experiments. Real auras stay far smaller, which is one reason researchers think human cortex has a brake like this.':''}`:'';
+    const phys=state.model==='physics', conf=phys?'Hypothesis':sc.conf;
+    q('.ab-hsc').textContent=phys?sc.label+' · simulated':sc.label;const cf=q('.ab-conf');cf.textContent=conf;cf.dataset.c=conf;
     const ticks=q('.ab-ticks');if(ticks){ticks.innerHTML='';for(const [r,t] of items){if(t>state.maxT)continue;const s=document.createElement('span');s.className='ab-tick';s.style.left=(t/state.maxT*100)+'%';s.textContent='▲'+(r==='1'?' vision':+r>=3&&+r<=7?' touch':+r>=9?' words':'');ticks.appendChild(s)}}
   }
   const fmt=t=>Math.floor(t)+':'+String(Math.floor((t%1)*60)).padStart(2,'0');
@@ -653,6 +791,7 @@ function create(el,opts){
     const dt=Math.min(0.1,(now-last)/1000);last=now;
     if(state.playing){state.t+=dt*state.rate/60;if(state.t>=state.maxT){state.t=state.maxT;state.playing=false;syncPlay()}listeners.forEach(f=>f(state))}
     if(dirty)recompute();
+    stepPhysics();
     if(!visible||!HR){if(HR===null&&visible)renderer.render(scene,camera);return}
     if(camGoal){camera.position.lerp(camGoal.p,0.08);controls.target.lerp(camGoal.t,0.08);if(camera.position.distanceTo(camGoal.p)<1)camGoal=null}
     controls.update();
@@ -681,11 +820,27 @@ function create(el,opts){
     el.querySelectorAll('.ab-tog button').forEach(b=>b.setAttribute('aria-pressed',state[b.dataset.t]?'true':'false'));
     el.querySelectorAll('.ab-sidesel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===state.side?'true':'false'));
     const s=q('.ab-scn');if(s)s.value=state.scenario;
+    el.querySelectorAll('.ab-modelsel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===state.model?'true':'false'));
+    const ph=q('.ab-phys');if(ph){ph.hidden=state.model!=='physics';
+      const ex=Math.round((0.80-state.beta)/0.14*100),br=Math.round(state.brake*100),ae=document.activeElement;
+      if(ae!==q('.ab-ex')){q('.ab-ex').value=ex;q('.ab-exo').textContent=ex+'%'}
+      if(ae!==q('.ab-br')){q('.ab-br').value=br;q('.ab-bro').textContent=br===0?'off':state.brake.toFixed(2)}
+      const PRE={typical:[0.70,0.10],long:[0.69,0.05],fizzle:[0.76,0.10],lab:[0.70,0]};
+      el.querySelectorAll('.ab-presets button').forEach(b=>{const p=PRE[b.dataset.p];b.setAttribute('aria-pressed',Math.abs(p[0]-state.beta)<1e-3&&Math.abs(p[1]-state.brake)<1e-3?'true':'false')})}
   }
   el.querySelectorAll('.ab-tog button').forEach(b=>b.addEventListener('click',()=>{state[b.dataset.t]=!state[b.dataset.t];if(b.dataset.t==='pathway'&&state.pathway)view('top');syncUI()}));
   el.querySelectorAll('.ab-views button').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
   q('.ab-inflr').addEventListener('input',e=>{state.inflate=+e.target.value;view(state.view)});
-  if(opts.controls)q('.ab-scn').addEventListener('change',e=>api.set({scenario:e.target.value}));
+  if(opts.controls){
+    q('.ab-scn').addEventListener('change',e=>api.set({scenario:e.target.value}));
+    el.querySelectorAll('.ab-modelsel button').forEach(b=>b.addEventListener('click',()=>api.set({model:b.dataset.m})));
+    const PRE={typical:[0.70,0.10],long:[0.69,0.05],fizzle:[0.76,0.10],lab:[0.70,0]};
+    el.querySelectorAll('.ab-presets button').forEach(b=>b.addEventListener('click',()=>{const [be,br]=PRE[b.dataset.p];api.set({beta:be,brake:br,model:'physics'})}));
+    q('.ab-ex').addEventListener('change',e=>api.set({beta:0.80-(+e.target.value)/100*0.14}));   // 0..100 -> beta 0.80..0.66
+    q('.ab-br').addEventListener('change',e=>api.set({brake:(+e.target.value)/100}));
+    q('.ab-ex').addEventListener('input',e=>{q('.ab-exo').textContent=e.target.value+'%'});
+    q('.ab-br').addEventListener('input',e=>{q('.ab-bro').textContent=e.target.value==='0'?'off':(+e.target.value/100).toFixed(2)});
+  }
   if(opts.controls===true){
     q('.ab-play').addEventListener('click',()=>{if(state.t>=state.maxT)state.t=0;state.playing=!state.playing;syncPlay()});
     q('.ab-time').addEventListener('input',e=>{state.t=+e.target.value;state.playing=false;syncPlay()});
@@ -695,10 +850,10 @@ function create(el,opts){
   const api={
     state,SCENARIOS,REGION_NAMES,
     set(o){
-      const before=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v]);
+      const before=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v,state.model,state.beta,state.brake]);
       Object.assign(state,o);
       if(o.t!==undefined)state.t=clamp(+o.t,0,state.maxT);
-      const after=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v]);
+      const after=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v,state.model,state.beta,state.brake]);
       if(before!==after){dirty=true;if(o.side!==undefined||o.scenario!==undefined)view(state.view)}
       if(o.inflate!==undefined){state.inflate=clamp(+o.inflate,0,1);const r=q('.ab-inflr');if(r)r.value=state.inflate;view(state.view)}
       syncUI();syncPlay();
@@ -709,7 +864,7 @@ function create(el,opts){
     onsets:()=>Object.assign({},onsets),
     describe(){
       const h=activeHemi();
-      const lines=[`Scenario: ${SCENARIOS[state.scenario].label} (${SCENARIOS[state.scenario].conf}).`,`Time: ${fmt(state.t)} minutes into the aura. Wave speed ${state.v} mm/min.`,`Wave is in the ${h<0?'left':'right'} hemisphere, so symptoms are on the ${h<0?'right':'left'} side.`,`View: ${state.view}. Labels ${state.labels?'on':'off'}, visual pathway ${state.pathway?'shown':'hidden'}, surface ${state.inflate>0.5?'inflated':'folded'}.`,`Anatomy: ${HD&&HD.R.real?'real FreeSurfer fsaverage brain with histology-based area labels':'generated schematic brain'}.`];
+      const lines=[`Scenario: ${SCENARIOS[state.scenario].label} (${SCENARIOS[state.scenario].conf}).`,`Time: ${fmt(state.t)} minutes into the aura. Wave speed ${state.v} mm/min.`,`Wave is in the ${h<0?'left':'right'} hemisphere, so symptoms are on the ${h<0?'right':'left'} side.`,`View: ${state.view}. Labels ${state.labels?'on':'off'}, visual pathway ${state.pathway?'shown':'hidden'}, surface ${state.inflate>0.5?'inflated':'folded'}.`,`Wave model: ${state.model==='physics'?`reaction-diffusion physics (excitability ${Math.round((0.80-state.beta)/0.14*100)}%, brake ${state.brake.toFixed(2)})${physInfo?`, this run covered ${physInfo.area.toFixed(0)} cm² and lasted ~${Math.round(physInfo.minutes)} min`:''}`:'simple expanding ring with a chosen route'}.`,`Anatomy: ${HD&&HD.R.real?'real FreeSurfer fsaverage brain with histology-based area labels':'generated schematic brain'}.`];
       const on=Object.entries(onsets).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`${REGION_NAMES[r]} reached at ${fmt(t)}${state.t>=t?' (already)':''}`);
       if(on.length)lines.push('Predicted symptom onsets: '+on.join('; ')+'.');
       return lines.join('\n');
@@ -749,7 +904,7 @@ function tutor(el,brain,o){
   const add=(cls,txt)=>{const d=document.createElement('div');d.className='abt-msg '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const act=txt=>{const d=document.createElement('div');d.className='abt-act';d.textContent='↳ '+txt;log.appendChild(d);log.scrollTop=log.scrollHeight};
   const RULES=()=>`You are a warm, precise tutor helping someone who has migraine with aura understand the science. Explain plainly, in short paragraphs (under 170 words unless asked for more). Stay accurate: say how certain each claim is (established, likely, hypothesis, unknown). Never give personal medical advice; for warning signs (first-ever aura, sudden severe symptoms, weakness, aura over an hour, vision loss in one eye) say to get urgent medical care. End most answers with one short question that makes the learner recall or predict something.
-${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, inflate, toggle). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2/V3, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 11 MT (motion), 20 whole touch strip, 0 none. Views: back, inside, side, top.`:''}
+${brain&&useTools?`You can drive the 3D brain model on the page with tools (set_scenario, set_time, set_view, highlight_area, set_physics, inflate, toggle). Use them when showing would help, then explain what is now on screen. Scenario ids: ${Object.keys(brain.SCENARIOS).join(', ')}. Area ids: 1 V1, 2 V2/V3, 3 leg, 4 trunk, 5 arm, 6 hand, 7 face, 8 motor strip, 9 Wernicke, 10 Broca, 11 MT (motion), 20 whole touch strip, 0 none. Views: back, inside, side, top.`:''}
 Facts from the learner's study guide (trust these over memory):
 ${o.facts}
 ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
@@ -758,6 +913,7 @@ ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
     {name:'set_time',description:'Move the aura clock to a minute (0-45) and optionally play it. Returns the model state.',inputSchema:{type:'object',properties:{minutes:{type:'number'},play:{type:'boolean'}},required:['minutes']},execute:i=>{brain.set({t:Number(i.minutes)});if(i.play)brain.play(true);act('time → '+Number(i.minutes).toFixed(1)+' min');return brain.describe()}},
     {name:'set_view',description:'Point the camera: back, inside (medial face, where V1 is), side, or top.',inputSchema:{type:'object',properties:{view:{type:'string',enum:['back','inside','side','top']}},required:['view']},execute:i=>{brain.view(String(i.view));act('view → '+i.view);return 'ok'}},
     {name:'highlight_area',description:'Make one brain area pulse so the learner can find it. Use 0 to clear.',inputSchema:{type:'object',properties:{area:{type:'number'}},required:['area']},execute:i=>{brain.focus(Number(i.area));act('highlight → '+(brain.REGION_NAMES[i.area]||'none'));return 'ok'}},
+    {name:'set_physics',description:'Switch to the reaction-diffusion wave model and set it. excitability 0-100 (how easily cortex tips over; ~70 is typical), brake 0-0.4 (global feedback; 0.10 typical, 0 = rodent-style CSD that engulfs the hemisphere). Use model "ring" to go back to the simple model. Returns the model state once the run finishes or starts.',inputSchema:{type:'object',properties:{model:{type:'string',enum:['physics','ring']},excitability:{type:'number'},brake:{type:'number'}},required:['model']},execute:i=>{const p={model:String(i.model)};if(i.excitability!==undefined)p.beta=0.80-clamp(Number(i.excitability),0,100)/100*0.14;if(i.brake!==undefined)p.brake=clamp(Number(i.brake),0,0.4);brain.set(p);act('wave model → '+p.model);return brain.describe()}},
     {name:'inflate',description:'Inflate the brain surface like a balloon (1) so the folds open up and V1 inside the calcarine sulcus becomes visible, or fold it back (0).',inputSchema:{type:'object',properties:{amount:{type:'number'}},required:['amount']},execute:i=>{brain.set({inflate:Number(i.amount)});act('inflate → '+Number(i.amount));return 'ok'}},
     {name:'toggle',description:'Show or hide labels, coloured areas, or the visual pathway from eyes to cortex.',inputSchema:{type:'object',properties:{what:{type:'string',enum:['labels','regions','pathway']},on:{type:'boolean'}},required:['what','on']},execute:i=>{const k=String(i.what);brain.state[k]=!!i.on;brain.set({});act(k+' '+(i.on?'on':'off'));return 'ok'}},
   ]:[];
