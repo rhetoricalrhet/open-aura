@@ -1095,6 +1095,10 @@ function create(el,opts){
     onTick(f){listeners.push(f)},
     onFrame(f){frameHooks.push(f)},          // called every frame before rendering, for host pages that add objects or drive the camera
     three:{scene,camera,controls,renderer,stage},
+    painTimes:()=>Object.assign({},painT),                     // minutes: lining nerves on, headache, or blocked
+    waveMax:()=>waves[0]&&isFinite(waves[0].max)?waves[0].max:0, // how far the first wave travels before it stops (mm)
+    anchorPos:k=>anchorOf(k),                                   // e.g. 'cal' (calcarine sulcus, V1) on the active hemisphere
+    painAnchors(){const S=PAIN[activeHemi()>0?'R':'L'];return S?{G:S.G,N:S.N,T:S.T,branch:S.branches[2].p}:null},
     onsets:()=>Object.assign({},onsets),
     describe(){
       const h=activeHemi();
