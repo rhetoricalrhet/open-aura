@@ -207,7 +207,7 @@ body[data-scene="notes"]{padding-bottom:0}
         <div class="seg" data-key="side"><button data-v="-1" aria-pressed="false">Left</button><button data-v="1" aria-pressed="true">Right</button></div>
         <small>An aura stays on one side of the vertical midline. Right side = wave in the left brain.</small></div>
       <div class="ctl"><span class="lab">Background</span>
-        <div class="seg" data-key="scene"><button data-v="dark" aria-pressed="true">Eyes closed</button><button data-v="text" aria-pressed="false">Reading</button><button data-v="room" aria-pressed="false">Room</button></div>
+        <div class="seg" data-key="scene"><button data-v="text" aria-pressed="true">Reading</button><button data-v="dark" aria-pressed="false">Eyes closed</button><button data-v="room" aria-pressed="false">Room</button></div>
         <small>Reading shows why the first sign is often missing parts of words.</small></div>
       <div class="ctl"><span class="lab">Shimmer colour</span>
         <div class="seg" data-key="colored"><button data-v="0" aria-pressed="true">Silver / white</button><button data-v="1" aria-pressed="false">Coloured</button></div>
@@ -326,7 +326,7 @@ body[data-scene="notes"]{padding-bottom:0}
 <script>
 (function(){
 const K=17.3, A=0.75, PHI=70*Math.PI/180, LAMBDA=2.2, HZ=0.43*LAMBDA;
-const DEF={t:0,playing:false,rate:60,side:1,scene:'dark',colored:0,fov:40,E0:2.5,th0:15,v:3,grid:1};
+const DEF={t:0,playing:false,rate:60,side:1,scene:'text',colored:0,fov:40,E0:2.5,th0:15,v:3,grid:1};
 const st=Object.assign({},DEF);
 window.__auraSt=st;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

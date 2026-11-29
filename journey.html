@@ -282,6 +282,7 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 }
 /* atlas overrides: hierarchy from weight, not italics or colour; chrome is neutral; yellow is kept for the wave and time */
 .brand b{font-weight:600;font-size:1rem;letter-spacing:-.01em}
+.top{background:linear-gradient(rgba(15,17,19,.92),rgba(15,17,19,.6) 70%,rgba(15,17,19,0))}   /* keeps the title readable over the reading page */
 .brand small,.sheet .kick,.insp .kick,.splash small{color:var(--muted)}
 .insp .kick::before{background:var(--data);box-shadow:none}
 .card h1{font-weight:600;font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.2;letter-spacing:-.02em}
@@ -451,7 +452,7 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
     <div class="set">
       <div><span class="lab">Size</span><div class="chips" data-key="size"><button class="chip" data-v="true">True size</button><button class="chip" data-v="fit">Whole aura</button></div></div>
       <div><span class="lab">Side of vision</span><div class="chips" data-key="side"><button class="chip" data-v="-1">Left</button><button class="chip" data-v="1">Right</button></div></div>
-      <div><span class="lab">Background</span><div class="chips" data-key="scene"><button class="chip" data-v="dark">Eyes closed</button><button class="chip" data-v="text">Reading</button><button class="chip" data-v="room">Room</button></div></div>
+      <div><span class="lab">Background</span><div class="chips" data-key="scene"><button class="chip" data-v="text">Reading</button><button class="chip" data-v="dark">Eyes closed</button><button class="chip" data-v="room">Room</button></div></div>
       <div><span class="lab">Shimmer</span><div class="chips" data-key="colored"><button class="chip" data-v="0">Silver</button><button class="chip" data-v="1">Coloured</button></div></div>
       <div><span class="lab">Degree rings</span><div class="chips" data-key="grid"><button class="chip" data-v="1">On</button><button class="chip" data-v="0">Off</button></div></div>
     </div>
@@ -477,14 +478,15 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- one state: everything reads from here ---------- */
-const st={t:0,playing:false,rate:60,v:3,side:1,E0:2.5,th0:15,scene:'dark',colored:0,grid:1,size:'true',zoom:1};
-Object.assign(st,store.get('oa-journey-prefs',{}));st.t=0;st.playing=false;st.zoom=1;
+// the aura over a page of text by default: missing words beside the one you're reading are often the first sign
+const st={t:0,playing:false,rate:60,v:3,side:1,E0:2.5,th0:15,scene:'text',sceneChosen:false,colored:0,grid:1,size:'true',zoom:1};
+{const P=store.get('oa-journey-prefs',{});if(!P.sceneChosen)delete P.scene;Object.assign(st,P)}   // keep a background only if the reader picked onest.t=0;st.playing=false;st.zoom=1;
 const phoneish=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<700;
 let cal=store.get('oa-calib',null);   // {pxPerMm, distCm}
 const approx={pxPerMm:phoneish?6.0:3.78,distCm:phoneish?30:50};
 const C=()=>cal||approx;
 const ppdCss=()=>{const c=C();return c.distCm*10*Math.tan(Math.PI/180)*c.pxPerMm};
-function savePrefs(){store.set('oa-journey-prefs',{side:st.side,scene:st.scene,colored:st.colored,grid:st.grid,size:st.size})}
+function savePrefs(){store.set('oa-journey-prefs',{side:st.side,scene:st.scene,sceneChosen:st.sceneChosen,colored:st.colored,grid:st.grid,size:st.size})}
 
 /* ---------- levels ---------- */
 const LV=[
@@ -680,7 +682,7 @@ function syncSettings(){
   $('calNote').textContent=cal?`Calibrated: ${cal.pxPerMm.toFixed(2)} px/mm, eyes ${cal.distCm} cm away.`:'Not calibrated: true size is approximate.';
   const nar=innerWidth<=640;$('sizeBtn').textContent=st.size==='true'?(nar?'True':'True size'):(nar?'Whole':'Whole aura');
 }
-document.querySelectorAll('#settings .chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=g.dataset.key,raw=c.dataset.v;st[k]=isNaN(+raw)?raw:+raw;savePrefs();syncSettings();layout();renderCard(true)}));
+document.querySelectorAll('#settings .chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=g.dataset.key,raw=c.dataset.v;st[k]=isNaN(+raw)?raw:+raw;if(k==='scene')st.sceneChosen=true;savePrefs();syncSettings();layout();renderCard(true)}));
 $('setBtn').addEventListener('click',()=>{syncSettings();$('settings').hidden=false;$('setClose').focus()});
 $('setClose').addEventListener('click',closeSheets);
 $('recal').addEventListener('click',()=>{$('settings').hidden=true;openCal()});

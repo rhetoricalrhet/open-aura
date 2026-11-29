@@ -34,7 +34,8 @@ function create(fc,st){
     let wash;
     if(st.scene==='text'){
       s.fillStyle='#efede6';s.fillRect(0,0,W,H);
-      const fs=Math.max(9*dpr,0.9*ppd),lh=fs*1.55,m=W*0.05;
+      // at true size, print is drawn at book size (about 0.45 deg letters, like 11-12 pt at reading distance); zoomed out, larger so it stays legible
+      const fs=Math.max(11*dpr,(st.size==='true'?0.45:0.9)*ppd),lh=fs*1.55,m=W*0.05;
       s.font=fs+'px Georgia, "Times New Roman", serif';s.fillStyle='#262626';s.textBaseline='alphabetic';
       const words=PASSAGE.split(' ').filter(Boolean);let wi=0,y=m*0.6+fs;
       while(y<H-m*0.3){let line='';
