@@ -38,6 +38,17 @@
   --cortex:#e7e2d8; --cortex-line:#b7b0a3; color-scheme:light;
 }
 *{box-sizing:border-box}
+/* shared Open Aura navigation */
+.oa-nav{background:var(--surface);border-bottom:1px solid var(--line);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.oa-nav-in{max-width:76rem;margin:0 auto;display:flex;align-items:center;gap:.5rem 1rem;padding:.55rem max(16px,env(safe-area-inset-right,0px)) .55rem max(16px,env(safe-area-inset-left,0px))}
+.oa-brand{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--f-body);font-weight:600;font-size:.95rem;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.oa-links{display:flex;gap:.15rem;margin-left:auto;flex-wrap:wrap}
+.oa-links a{font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);text-decoration:none;padding:.35rem .6rem;border-radius:999px}
+.oa-links a:hover{color:var(--ink)}
+.oa-links a[aria-current="page"]{color:var(--ink);background:var(--bg)}
+.oa-brand:focus-visible,.oa-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.oa-theme{position:static!important;flex:none}
+@media (max-width:480px){.oa-brand span{display:none}.oa-links a{padding:.35rem .45rem;font-size:.8rem}}
 .oa-theme{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .oa-theme:hover{color:var(--ink)}
 .oa-theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -155,7 +166,8 @@ body[data-scene="notes"]{padding-bottom:0}
 @media (max-width:640px){.tlbar .now{margin-left:3.3rem}.lede h2{font-size:1.35rem}}
 .b3-acc{font-size:.8rem;color:var(--muted);margin:.8rem 0;border-left:3px solid var(--accent);padding-left:.7rem;max-width:60rem}
 </style>
-<button class="oa-theme" id="oaTheme" aria-label="Switch to light mode" title="Light or dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+<nav class="oa-nav" aria-label="Open Aura"><div class="oa-nav-in"><a class="oa-brand" href="index.html" aria-label="Open Aura home"><svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><path d="M14 46a20 20 0 0 1 30-30" fill="none" stroke="#f0c24b" stroke-width="5" stroke-linecap="round"/><path d="M22 46a12 12 0 0 1 18-18" fill="none" stroke="#f0c24b" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="34" r="4" fill="#f7d98a"/></svg><span>Open Aura</span></a><div class="oa-links"><a href="journey.html">Journey</a><a href="aura-simulator.html" aria-current="page">Simulator</a><a href="migraine-aura.html">Guide</a></div><button class="oa-theme" id="oaTheme" aria-label="Switch to light mode" title="Light or dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></nav>
+
 
 
 <div class="wrap">

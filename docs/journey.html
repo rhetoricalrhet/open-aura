@@ -264,6 +264,26 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 }
 @media (prefers-reduced-motion:reduce){.card,.dot i,.dot span{transition:none}}
 
+a.brand{text-decoration:none;color:inherit}
+/* film mode */
+.film{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(5.6rem + var(--bot));width:min(40rem,calc(100% - 2rem));padding:.85rem 1rem .75rem}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.35rem}
+.fkick{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fdots{display:flex;gap:.25rem}
+.fdots span{width:.42rem;height:.42rem;border-radius:50%;background:var(--line-hi)}
+.fdots span.done{background:var(--muted)}
+.fdots span.on{background:var(--ink)}
+.ftext{margin:0;font-size:1.02rem;line-height:1.5;color:var(--ink);min-height:3em}
+.fctl{display:flex;align-items:center;gap:.35rem;margin-top:.6rem}
+.fctl button{width:2.3rem;height:2.3rem;border-radius:50%;border:1px solid var(--line-hi);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.fctl button svg{width:1rem;height:1rem}
+.fctl button[aria-pressed="true"]{opacity:.45}
+.fctl .fexit{width:auto;border-radius:999px;padding:0 .9rem;font-size:.8rem;font-weight:600;margin-left:auto}
+.fctl button:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,body.filming #sizeBtn,body.filming #setBtn,body.filming #aboutBtn,body.filming #watchBtn,body.filming .nudge{display:none!important}
+.filmstart{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.6rem;text-align:center;padding:1.2rem 1.4rem;border-radius:16px;background:var(--glass-hi);border:1px solid var(--line-hi)}
+.filmstart span{font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.film{bottom:calc(4.4rem + var(--bot));padding:.7rem .8rem .6rem}.ftext{font-size:.95rem}#watchBtn .lbl{display:none}#watchBtn{width:2.15rem;padding:0;justify-content:center}}
 /* level stepper inside the card: phones only (the rail does this on wider screens) */
 .cnav{display:none;margin-left:auto;align-items:center;gap:.15rem}
 .cnav button{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
@@ -343,8 +363,9 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 </div>
 
 <header class="top">
-  <div class="brand"><small>Open Aura</small><b>Journey Through a Migraine</b></div>
+  <a class="brand" href="index.html" aria-label="Open Aura home"><small>Open Aura</small><b>Journey Through a Migraine</b></a>
   <div class="tools">
+    <button class="pill" id="watchBtn" title="Watch the whole journey as a narrated film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span class="lbl">Watch</span></button>
     <button class="pill" id="rxBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7" /></svg><span class="lbl" id="rxLbl">Treatment</span></button>
     <button class="pill icon" id="aboutBtn" aria-label="About this model" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
     <button class="pill" id="sizeBtn" title="Switch between true size and the whole aura">True size</button>
@@ -389,6 +410,19 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
   <span class="clock" id="clock">0:00<small>60×</small></span>
   <p class="now" id="now"></p>
 </div>
+
+<section class="film glass" id="film" hidden aria-live="polite" aria-label="Narrated film">
+  <div class="fhead"><span class="fkick">Film · <span id="fStep"></span></span><div class="fdots" id="fDots"></div></div>
+  <p class="ftext" id="fText"></p>
+  <div class="fctl">
+    <button id="fPrev" aria-label="Previous scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button id="fPause" aria-label="Pause"></button>
+    <button id="fNext" aria-label="Next scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button id="fMute" aria-pressed="false" aria-label="Narration on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    <button id="fExit" class="fexit">Exit film</button>
+  </div>
+</section>
+<div class="filmstart" id="filmStart" hidden><button class="btn primary" id="filmStartBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>&nbsp;Watch the 3-minute film</button><span>Narrated, with captions. Turn your sound on.</span></div>
 
 <div class="nudge" id="nudge" hidden>Scroll or pinch to go <b>inside</b></div>
 
@@ -633,6 +667,7 @@ stage.addEventListener('touchmove',e=>{
 },{passive:false});
 stage.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;if(!e.touches.length)swipe=null});
 addEventListener('keydown',e=>{
+  if(film&&e.key==='Escape'){endFilm(false);return}
   if(!$('insp').hidden&&e.key==='Escape'&&$('cal').hidden&&$('settings').hidden&&$('rxSheet').hidden&&$('about').hidden){closeInsp();return}
   if(!$('cal').hidden||!$('settings').hidden||!$('rxSheet').hidden||!$('about').hidden){if(e.key==='Escape'){closeSheets()}return}
   if(e.target.closest&&e.target.closest('input,button')&&e.code==='Space')return;
@@ -940,7 +975,80 @@ const h0=(location.hash||'').slice(1),L0=LV.find(L=>L.k===h0);
 if(L0)st.zoom=L0.z;
 layout();renderCard(true);syncSettings();
 requestAnimationFrame(frame);
-if(!store.get('oa-seen',0))openCal();else startJourney();
+/* ---------- film mode: the whole journey as a narrated tour ----------
+   Uses the browser's own speech (works for anyone, no Claude needed). If speech isn't available
+   or is muted, captions advance on their own at reading pace. */
+const FILM=[
+  {z:1,t:0,text:"This is a migraine aura, drawn at its real size for your eyes. Keep looking at the red cross. First, a few letters beside the word you're reading start to go missing."},
+  {z:1,t:3,text:"Over the next minutes, a shimmering zigzag arc forms and drifts outward, growing as it goes. Behind it, the page is smudged. It moves with your eyes, because it isn't out in the world. It's in your brain."},
+  {z:2,t:10,text:"Each eye sends the right half of what you see to the left side of your brain, and the left half to the right. So an aura on the right of your vision comes from a wave in the left hemisphere. That's why it stays on one side."},
+  {z:3,t:10,text:"At the back of the brain, in visual cortex, a slow wave is crawling forward at about three millimetres a minute. Its bright front is the shimmer. The dark band behind it is the blind patch."},
+  {z:4,t:12,text:"Up close, visual cortex is a mosaic of columns, each tuned to edges at one angle. One leading idea is that the wave front lights these columns as it passes, and your brain reads them as the zigzag. That part isn't proven yet."},
+  {z:5,t:12,text:"Here it is at real speed. Each neuron fires in a burst as the wave arrives, then falls silent for minutes, while potassium and glutamate flood the space around it. This comes from animal studies."},
+  {z:6,t:13,text:"Above the cortex lies the dura, the brain's lining. In rats, signals from the wave reach pain fibres here, which switch on about fifteen minutes later and release a messenger called CGRP."},
+  {z:7,t:16,text:"The pain signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. When it's on one side, it's usually the same side as the wave."},
+  {z:7,t:22,play:false,text:"Many treatments act somewhere along this chain. A few make the wave harder to start; most block the pain signal. Tap Treatment to see where each one acts. This is a teaching model, not medical advice."},
+];
+let film=null;   // {i, paused, muted, token}
+const synth=window.speechSynthesis||null;
+let voice=null;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^en(-|_)/i.test(v.lang));voice=vs.find(v=>/natural|premium|enhanced|neural/i.test(v.name))||vs.find(v=>/Samantha|Daniel|Karen|Serena|Google UK English Female|Google US English/i.test(v.name))||vs[0]||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+function speak(text,token){
+  return new Promise(res=>{
+    const words=text.split(/\s+/).length,readMs=Math.max(4500,words*390);   // about 150 words a minute
+    let done=false;const finish=()=>{if(!done){done=true;res()}};
+    if(!synth||film.muted){const t0=performance.now();(function wait(){if(!film||film.token!==token)return finish();if(film.paused){requestAnimationFrame(wait);return}if(performance.now()-t0>=readMs)return finish();requestAnimationFrame(wait)})();return}
+    const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=0.97;u.pitch=1;
+    u.onend=finish;u.onerror=finish;synth.cancel();synth.speak(u);
+    // some browsers never fire onend; never wait much longer than reading time
+    setTimeout(()=>{if(film&&film.token===token&&!film.paused)finish()},readMs*1.9+3000);
+  });
+}
+function filmUI(){
+  const f=$('film');if(!film){f.hidden=true;document.body.classList.remove('filming');return}
+  f.hidden=false;document.body.classList.add('filming');
+  $('fStep').textContent=(film.i+1)+' / '+FILM.length;$('fText').textContent=FILM[film.i].text;
+  $('fPause').setAttribute('aria-label',film.paused?'Resume':'Pause');$('fPause').innerHTML=film.paused?PLAY:PAUSE;
+  $('fMute').setAttribute('aria-pressed',film.muted?'true':'false');$('fMute').title=film.muted?'Turn narration on':'Turn narration off';
+  const d=$('fDots');d.innerHTML='';FILM.forEach((_,k)=>{const s=document.createElement('span');if(k<film.i)s.className='done';if(k===film.i)s.className='on';d.appendChild(s)});
+}
+async function runBeat(){
+  if(!film)return;const B=FILM[film.i],token=++film.token;
+  st.t=B.t;st.playing=B.play!==false;syncPlay();goTo(B.z);filmUI();
+  const camDone=new Promise(r=>{(function w(){if(!film||film.token!==token||!tween)return r();requestAnimationFrame(w)})()});
+  await Promise.all([speak(B.text,token),camDone]);
+  if(!film||film.token!==token)return;
+  await new Promise(r=>setTimeout(r,700));
+  if(!film||film.token!==token||film.paused)return;
+  if(film.i<FILM.length-1){film.i++;runBeat()}else endFilm(true);
+}
+function startFilm(){
+  closeSheets();closeInsp();st.pin=null;
+  if(st.rx){st.rx='';if(typeof syncRx==='function')syncRx()}
+  hideNudge();$('filmStart').hidden=true;
+  film={i:0,paused:false,muted:!synth,token:0};
+  if(synth){try{synth.cancel();const warm=new SpeechSynthesisUtterance(' ');warm.volume=0;synth.speak(warm)}catch(e){}}   // unlock speech on iPhone: the first call must come from the tap
+  runBeat();
+}
+function endFilm(finished){
+  if(synth)synth.cancel();film=null;filmUI();st.playing=false;syncPlay();
+  if(finished)renderCard(true);
+}
+function pauseFilm(){if(!film)return;film.paused=!film.paused;
+  if(film.paused){st.playing=false;if(synth)synth.pause()}else{st.playing=FILM[film.i].play!==false;if(synth&&!film.muted&&synth.paused)synth.resume();else if(!film.muted){runBeat();return}}
+  syncPlay();filmUI()}
+$('watchBtn').addEventListener('click',startFilm);
+$('filmStartBtn').addEventListener('click',startFilm);
+$('fPause').addEventListener('click',pauseFilm);
+$('fNext').addEventListener('click',()=>{if(!film)return;if(synth)synth.cancel();film.paused=false;if(film.i<FILM.length-1){film.i++;runBeat()}else endFilm(true)});
+$('fPrev').addEventListener('click',()=>{if(!film)return;if(synth)synth.cancel();film.paused=false;film.i=Math.max(0,film.i-1);runBeat()});
+$('fMute').addEventListener('click',()=>{if(!film)return;film.muted=!film.muted;if(synth)synth.cancel();if(!film.muted&&!synth)film.muted=true;film.paused=false;runBeat()});
+$('fExit').addEventListener('click',()=>endFilm(false));
+// a link to journey.html#film offers the film straight away (speech has to start from a tap)
+if(h0==='film'){$('filmStart').hidden=false}
+
+if(!store.get('oa-seen',0)&&h0!=='film')openCal();else startJourney();
 })();
 </script>
 

@@ -77,6 +77,9 @@ def build():
         html = re.sub(r'<meta name="claude:[^"]*"[^>]*>\s*', '', html)
         for a, b in LINKS.items():
             html = html.replace(a, b)
+        # links written as public-site URLs (so they also work from Claude artifacts) become local links
+        html = re.sub(re.escape(BASE) + r'(journey\.html|aura-simulator\.html|migraine-aura\.html)', r'\1', html)
+        html = html.replace('href="' + BASE + '"', 'href="index.html"')
         page = HEAD.format(title=title, desc=DESC.get(dst, ''), base=BASE, dst='' if dst == 'index.html' else dst) + html + TAIL
         open(os.path.join(OUT, dst), 'w', encoding='utf-8').write(page)
     for a in ASSETS:
