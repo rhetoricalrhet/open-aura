@@ -393,6 +393,47 @@ function csdSpeed(tAct,geo){
   if(r.length<20)return null;r.sort((a,b)=>a-b);return r[Math.floor(r.length/2)];
 }
 
+/* ---------------- treatment map ----------------
+   Where each treatment acts on the wave-to-headache chain, and what the 3D view shows.
+   step: CHAIN indexes (0 wave, 1 blood flow, 2 lining signals, 3 pain nerves/CGRP, 4 brainstem/thalamus).
+   wave: 'fizzle' (the wave fails to take off) or 'stop' (stopped when the device is used).
+   pain: 'dim' (lining nerves fire less), 'half' (one fibre type blocked), 'block' (the relay is blocked).
+   at: where the "acts here" marker goes. Teaching, not advice. */
+const TREATMENTS={
+  prev:{name:'Older daily preventives (topiramate, valproate, propranolol, amitriptyline)',short:'Older preventives',group:'Preventive',step:[0],wave:'fizzle',at:'wave',conf:'Established',
+    how:'Taken every day for weeks to months. In rats, weeks of daily dosing made cortex harder to tip into a wave: potassium set off 40–80% fewer waves, and it took a stronger electrical jolt to start one. A single dose did nothing, which fits with these drugs needing weeks to work in people.',
+    ev:'Wave effect: rat studies (Ayata 2006). Fewer migraine days: large trials in people.',
+    shows:'The wave starts but fizzles out before it can spread. In real life a preventive makes attacks less frequent, not impossible.'},
+  lam:{name:'Lamotrigine',short:'Lamotrigine',group:'Preventive',step:[0],wave:'fizzle',at:'wave',conf:'Plausible',
+    how:'An anti-seizure drug that calms overactive sodium channels and glutamate release. In a 3-year open-label study of 59 people, auras fell from about 1.5 to 0.4 a month and got shorter (27 to 8 minutes on average); attacks fell less, from 2.1 to 1.2 a month. It is not licensed for migraine; doctors sometimes use it off-label for frequent or long auras.',
+    ev:'Open-label studies with no placebo group (Lampl 2005), so the effect is not proven.',
+    shows:'The wave fizzles out. Lamotrigine is one of the few drugs studied specifically for the aura itself.'},
+  cgrpab:{name:'CGRP antibodies (erenumab, fremanezumab, galcanezumab, eptinezumab)',short:'CGRP antibody',group:'Preventive',step:[3],pain:'half',at:'lining',conf:'Established',
+    how:'An injection every month (or every three months), or an infusion. These large proteins barely enter the brain, so they work on the nerves in the brain\'s lining and the trigeminal ganglion. In rats given fremanezumab beforehand, the wave no longer switched on one type of lining pain fibre (thinly myelinated Aδ fibres) but still switched on the other (C fibres).',
+    ev:'Fewer migraine days: large trials. Fibre detail: rats (Melo-Carrillo 2017).',
+    shows:'The aura is unchanged. About half the lining nerves stay dark, so less pain signal gets through.'},
+  nsaid:{name:'Anti-inflammatory painkillers (ibuprofen, naproxen, aspirin)',short:'NSAID',group:'For an attack',step:[2],pain:'dim',at:'lining',conf:'Established',
+    how:'They block the COX enzymes that make prostaglandins, inflammatory signals that sensitise the pain nerves in the brain\'s lining.',
+    ev:'Large trials for migraine attacks.',
+    shows:'The aura is unchanged. The lining nerves fire more weakly, so the headache should be milder.'},
+  trip:{name:'Triptans (sumatriptan, rizatriptan and others)',short:'Triptan',group:'For an attack',step:[3,4],pain:'block',at:'gang',timing:true,conf:'Established',
+    how:'They act on serotonin 5-HT1B/1D receptors on the trigeminal nerves and blood vessels: they cut CGRP release, damp the signal in the brainstem and narrow the vessels. Because of the vessel effect they are avoided in people with heart disease or past stroke, and US labels list hemiplegic and basilar-type (brainstem) migraine as reasons not to use them.',
+    ev:'Large trials. Timing: Bates 1994, Olesen 2004 (during aura), Burstein 2004 (allodynia).',
+    shows:{aura:'Taken during the aura: in two trials (sumatriptan injection, eletriptan) this did not prevent the headache any better than placebo, so the model lets the signal through.',onset:'Taken when the headache starts: the signal is blocked at the ganglion and brainstem. Triptans work best early, before the skin turns sensitive (allodynia).'}},
+  gep:{name:'Gepants (ubrogepant, rimegepant, zavegepant)',short:'Gepant',group:'For an attack',step:[3],pain:'block',at:'gang',conf:'Established',
+    how:'Small molecules that block the CGRP receptor, so the CGRP released by the pain nerves cannot pass the signal on. They do not narrow blood vessels. In a large trial, after ubrogepant taken during the prodrome (the hours of warning signs before some attacks), 46% of attacks had no moderate or severe headache within 24 hours, vs 29% with placebo. No trial has tested a gepant taken during the aura.',
+    ev:'Large trials, including PRODROME (Dodick 2023).',
+    shows:'The aura is unchanged. CGRP can\'t pass the signal on at the ganglion, so the relays stay dark.'},
+  las:{name:'Lasmiditan',short:'Lasmiditan',group:'For an attack',step:[3,4],pain:'block',at:'nuc',conf:'Established',
+    how:'Acts on serotonin 5-HT1F receptors in the pain pathway without narrowing blood vessels, so it is an option when triptans are unsafe. It often causes dizziness and sleepiness, and the label says not to drive for at least 8 hours after a dose.',
+    ev:'Large trials.',
+    shows:'The aura is unchanged. The signal reaches the brainstem but is damped there, so it doesn\'t reach the thalamus.'},
+  tms:{name:'Single-pulse TMS device',short:'TMS device',group:'Device',step:[0],wave:'stop',at:'wave',conf:'Plausible',
+    how:'A hand-held device held against the back of the head gives a brief magnetic pulse that induces a small current in the cortex. In rats, a pulse given right after a wave was set off suppressed it (a pulse given beforehand did nothing). In a trial where people used it during their aura, 39% were pain-free at 2 hours vs 22% with a sham device.',
+    ev:'Rats: Andreou 2016. People: one trial in migraine with aura (Lipton 2010).',
+    shows:'Used 6 minutes into the aura, the wave stops where it is, as in the rat studies. The trial in people measured pain, not the aura, so whether it shortens a real aura is unknown.'}
+};
+
 /* ---------------- styles ---------------- */
 const CSS=`
 .ab{--ab-ink:var(--ink,#1a1f33);--ab-muted:var(--muted,#5b6482);--ab-line:var(--line,#dde1ec);--ab-surface:var(--surface,#fff);--ab-bg:var(--bg,#f3f4f8);--ab-accent:var(--accent,#3c4fd6);--ab-spark:var(--spark,#c97a0c);--ab-warn:var(--warn,#b8382a);
@@ -467,6 +508,25 @@ const CSS=`
 .ab-infl{position:absolute;left:.7rem;top:3.4rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#e9edff;background:rgba(10,14,28,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.25rem .65rem;backdrop-filter:blur(4px)}
 .ab-infl input{width:6.5rem;accent-color:#ffd27a}
 .ab-src{position:absolute;right:.7rem;top:3.6rem;font-size:.62rem;color:#9aa3c2;text-align:right;pointer-events:none;max-width:45%}
+.ab-rx{grid-column:1/-1;background:var(--ab-bg);border-radius:10px;padding:.7rem .8rem;display:grid;gap:.55rem}
+.ab-rxhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem}
+.ab-rxhead b{font-size:.95rem}
+.ab-rxgroups{display:flex;flex-wrap:wrap;gap:.45rem 1rem}
+.ab-rxg{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.ab-rxg>span{font-family:var(--f-mono,ui-monospace,monospace);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ab-muted);margin-right:.15rem}
+.ab-rxg button{font:inherit;font-size:.8rem;font-weight:600;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--ab-line);background:var(--ab-surface);color:var(--ab-ink);cursor:pointer}
+.ab-rxg button[aria-pressed="true"]{background:#2f7fd8;color:#fff;border-color:transparent}
+.ab-rxg button:focus-visible{outline:2px solid var(--ab-spark);outline-offset:1px}
+.ab-rxcard{background:var(--ab-surface);border:1px solid var(--ab-line);border-left:4px solid #2f7fd8;border-radius:8px;padding:.6rem .75rem;display:grid;gap:.35rem}
+.ab-rxcard h5{margin:0;font-size:.95rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.ab-rxcard p{margin:0;font-size:.85rem;line-height:1.45}
+.ab-rxcard .ab-rxout{font-weight:600;color:#2f7fd8}
+.ab-rxcard .ab-rxev{font-size:.76rem;color:var(--ab-muted)}
+.ab-rxcard .ab-conf{color:#fff;background:#3a4fb8}
+.ab-steps li.rx{border-color:#2f7fd8;opacity:1}
+.ab-rxtag{display:inline-block;margin-left:.4rem;font-size:.66rem;font-weight:700;color:#fff;background:#2f7fd8;border-radius:999px;padding:.05rem .45rem;vertical-align:middle}
+.ab-lab.ab-rxlab{background:#2f7fd8;border-color:#9cc8ff;color:#fff;font-size:.72rem}
+.ab-feed li.rx b{color:#2f7fd8}
 .ab [hidden],.abt[hidden],.abt [hidden]{display:none!important}
 `;
 function injectCSS(){if(document.getElementById('ab-css'))return;const s=document.createElement('style');s.id='ab-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -524,6 +584,16 @@ function create(el,opts){
       <span class="ab-seg ab-modelsel" role="group" aria-label="Wave model"><button data-m="ring">Simple ring</button><button data-m="physics">Wave physics</button></span>
       ${opts.controls===true?`<span class="ab-seg ab-sidesel" role="group" aria-label="Side of vision"><button data-s="-1">Aura on left</button><button data-s="1">Aura on right</button></span>`:''}
     </div>
+    ${opts.rx!==false?`<div class="ab-rx">
+      <div class="ab-rxhead"><b>Treatment map</b><span class="ab-note">Pick a treatment to see where it acts on the brain and the wave-to-headache chain.</span></div>
+      <div class="ab-rxgroups">${['Preventive','For an attack','Device'].map(g=>`<div class="ab-rxg" role="group" aria-label="${g}"><span>${g}</span>${Object.entries(TREATMENTS).filter(([,x])=>x.group===g).map(([k,x])=>`<button data-rx="${k}" aria-pressed="false">${x.short}</button>`).join('')}</div>`).join('')}<div class="ab-rxg"><button data-rx="" aria-pressed="true">None</button></div></div>
+      <div class="ab-rxcard" hidden aria-live="polite">
+        <h5><span class="ab-rxname"></span><span class="ab-conf ab-rxconf"></span></h5>
+        <span class="ab-seg ab-rxwhen" role="group" aria-label="When it is taken" hidden><button data-w="aura">Taken during the aura</button><button data-w="onset">Taken when the headache starts</button></span>
+        <p class="ab-rxhow"></p><p class="ab-rxshow"></p><p class="ab-rxout"></p><p class="ab-rxev"></p>
+      </div>
+      <p class="ab-note">A teaching model of what research shows about each treatment in general. It is not advice about your own care: which treatment suits you, and when to take it, is a decision for you and your doctor.</p>
+    </div>`:''}
     <div class="ab-phys" hidden>
       <div class="ab-presets" role="group" aria-label="Physics presets">
         <button data-p="typical">Typical aura</button><button data-p="long">Long aura that spreads</button><button data-p="fizzle">Fizzles out</button><button data-p="lab">Lab CSD (no brake)</button>
@@ -539,7 +609,7 @@ function create(el,opts){
   </div>`:''}`;
   const q=s=>el.querySelector(s);
   const stage=q('.ab-stage'), labelsEl=q('.ab-labels');
-  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,model:'ring',beta:0.70,brake:0.10,flow:false,pain:false,painDelay:15,maxT:opts.maxT};
+  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,model:'ring',beta:0.70,brake:0.10,flow:false,pain:false,painDelay:15,rx:'',rxWhen:'onset',rxT:6,maxT:opts.maxT};
   let HD=null, HR=null, HL=null;            // hemisphere data and meshes, ready once the brain has loaded
 
   /* renderer */
@@ -626,7 +696,7 @@ function create(el,opts){
       const tgt=[p[0]+o[0]*5,p[1]+o[1]*5,p[2]+o[2]*5];
       const pts=d[3]?[G,[xs*14,-32,-18],[xs*5,-14,-58],tgt]:[G,[xs*58,-44,8],[(xs*58+tgt[0])/2+o[0]*12,(-44+tgt[1])/2+o[1]*12,(8+tgt[2])/2+o[2]*12],tgt];
       const near=[];for(let i=0;i<n;i++){if(Math.hypot(H.base[i*3]-H.base[v*3],H.base[i*3+1]-H.base[v*3+1],H.base[i*3+2]-H.base[v*3+2])<20)near.push(i)}
-      branches.push({mat:mk(pts,0xff5a6e),near,t:Infinity});
+      branches.push({mat:mk(pts,0xff5a6e),near,t:Infinity,p:tgt});
     }
     const relay1=mk([N,[xs*12,-58,-10],G],0xff8a4a), relay2=mk([T,[0,-40,-26],N],0xffb04a);
     const gang=new THREE.Mesh(new THREE.SphereGeometry(4.5,20,14),new THREE.MeshBasicMaterial({color:0x8a93b8,transparent:true,opacity:.7}));gang.position.set(...G);g.add(gang);
@@ -645,17 +715,25 @@ function create(el,opts){
       for(const i of br.near){
         if(w1&&A1[i]>0.5&&D1[i]<=w1.max){const t=w1.delay+D1[i]/state.v;if(t<m)m=t}
         if(w2&&A2[i]>0.5&&D2[i]<=w2.max){const t=w2.delay+D2[i]/state.v;if(t<m)m=t}}
-      br.t=m+state.painDelay;if(br.t<first)first=br.t}
-    painT={nerve:first,head:first+3};
+      br.t=m+state.painDelay;br.blocked=false;if(br.t<first)first=br.t}
+    painT={nerve:first,head:first+3,blocked:Infinity,mild:false};
+    const X=rxNow();if(!X)return;
+    if(X.wave==='fizzle'){S.branches.forEach(b=>b.t=Infinity);painT={nerve:Infinity,head:Infinity,blocked:Infinity,mild:false};return}
+    if(X.pain==='half'){first=Infinity;S.branches.forEach((b,j)=>{if(j%2===0){b.blocked=true;b.t=Infinity}else if(b.t<first)first=b.t});painT.nerve=first;painT.head=first+3;painT.mild=true}
+    if(X.pain==='dim')painT.mild=true;
+    if(X.pain==='block'&&!(X.timing&&state.rxWhen==='aura')&&isFinite(painT.head)){painT.blocked=painT.head;painT.head=Infinity}
   }
+  const rxNow=()=>state.rx&&TREATMENTS[state.rx]?TREATMENTS[state.rx]:null;
   function drawPain(){
     const k=activeHemi()>0?'R':'L';['R','L'].forEach(h=>{if(PAIN[h])PAIN[h].g.visible=state.pain&&h===k});
     pain.visible=state.pain;const S=PAIN[k];if(!S||!state.pain)return;
     const ramp=(t0,dur)=>clamp((state.t-t0)/dur,0,1);
-    for(const br of S.branches)br.mat.uniforms.uP.value=isFinite(br.t)?ramp(br.t,2.5):0;
-    S.relay1.uniforms.uP.value=ramp(painT.nerve+1,1.5);S.relay2.uniforms.uP.value=ramp(painT.head,2);
-    const glow=(m,on)=>{m.material.color.set(on?0xff5a6e:0x8a93b8);m.material.opacity=on?0.95:0.6};
-    glow(S.gang,state.t>=painT.nerve+1);glow(S.nuc,state.t>=painT.nerve+2.5);glow(S.thal,state.t>=painT.head+2);
+    const X=rxNow(), dim=X&&X.pain==='dim', blk=isFinite(painT.blocked), at=X&&X.at;
+    for(const br of S.branches){br.mat.uniforms.uP.value=isFinite(br.t)?ramp(br.t,2.5)*(dim?0.45:1):0;br.mat.uniforms.uCol.value.set(br.blocked?0x2f7fd8:0xff5a6e);if(br.blocked)br.mat.uniforms.uP.value=0.25}
+    S.relay1.uniforms.uP.value=blk&&at==='gang'?0:ramp(painT.nerve+1,1.5)*(dim?0.6:1);
+    S.relay2.uniforms.uP.value=blk?0:ramp(painT.head,2)*(dim?0.6:1);
+    const glow=(m,on,stop)=>{m.material.color.set(stop?0x2f7fd8:on?0xff5a6e:0x8a93b8);m.material.opacity=on||stop?0.95:0.6};
+    glow(S.gang,state.t>=painT.nerve+1,blk&&at==='gang');glow(S.nuc,!(blk&&at==='gang')&&state.t>=painT.nerve+2.5,blk&&at==='nuc');glow(S.thal,state.t>=painT.head+2,false);
   }
 
   /* wave state */
@@ -699,6 +777,10 @@ function create(el,opts){
       for(const i of (B.lists[R.M1]||[]))allow[i]=0;
       // waves that run until they reach an area
       if(w.reach){let m=1e9;for(const i of B.lists[w.reach]){if(allow[i]>0.5&&dist[i]<m)m=dist[i]}w.max=(m<1e8?m:80)+w.extra}
+      // treatments that act on the wave itself
+      const X=rxNow();
+      if(X&&X.wave==='fizzle')w.max=Math.min(w.max,9);
+      if(X&&X.wave==='stop')w.max=Math.min(w.max,Math.max(0,state.rxT-w.delay)*state.v+3);
       D.array.set(dist);D.needsUpdate=Al.needsUpdate=true;
       for(const r in B.lists){let m=1e9;for(const i of B.lists[r]){if(allow[i]>0.5&&dist[i]<w.max-4&&dist[i]<m)m=dist[i]}
         if(m<1e8){const t=w.delay+m/state.v;if(!(r in onsets)||t<onsets[r])onsets[r]=t}}
@@ -769,13 +851,32 @@ function create(el,opts){
     {t:'1. The wave (CSD) spreads through cortex',d:'About 3 mm per minute. This is the aura.',rx:[['Several older preventive drugs (topiramate, valproate and others) make animal cortex harder to tip into CSD','Animal studies'],['Tonabersat, which blocks gap junctions between cells, reduced attacks with aura but not without aura in a small trial','One small trial, 2009']]},
     {t:'2. Blood flow drops behind it',d:'A brief rise, then about 20–30% less flow for hours. It follows the wave rather than causing it, which led most researchers to abandon the old "narrowed blood vessels cause aura" theory.',rx:[['No treatment targets this step','Established physiology']]},
     {t:'3. Signals seep into the brain\'s lining',d:'In animal studies, potassium, glutamate and inflammatory signals (via pannexin-1 channels and HMGB1) reach the meninges. This has not been shown directly in people.',rx:[['Anti-inflammatory painkillers (NSAIDs such as ibuprofen, naproxen) help many attacks','Established'],['Blocking pannexin-1 stopped this cascade in mice','Animal studies']]},
-    {t:'4. Pain nerves in the lining fire and release CGRP',d:'In rats, trigeminal nerves switch on about 15 minutes after the wave on average (range about 3–30, in roughly half of experiments) and release CGRP and PACAP.',rx:[['Triptans calm these nerves and cut CGRP release. Taking one during the aura itself did not prevent the headache in a trial, so guidelines generally recommend them at the start of the headache rather than during the aura','Established'],['Gepants and CGRP antibodies block CGRP or its receptor','Established, large trials'],['An antibody against PACAP (bocunebart) reduced migraine days','Phase 2 trials']]},
+    {t:'4. Pain nerves in the lining fire and release CGRP',d:'In rats, trigeminal nerves switch on about 15 minutes after the wave on average (range about 3–30, in roughly half of experiments) and release CGRP and PACAP.',rx:[['Triptans calm these nerves and cut CGRP release. Taking one during the aura itself did not prevent the headache in two trials, so guidelines generally recommend them at the start of the headache rather than during the aura','Established'],['Gepants and CGRP antibodies block CGRP or its receptor','Established, large trials'],['An antibody against PACAP (bocunebart) reduced migraine days','Phase 2 trials']]},
     {t:'5. Brainstem and thalamus: the headache',d:'The signal is relayed through the brainstem to the thalamus and cortex. If it keeps building, these relays become sensitised, so even touch on the skin can hurt (allodynia).',rx:[['Triptans worked better when taken before allodynia set in','Clinical studies'],['Lasmiditan acts on 5-HT1F receptors without narrowing blood vessels','Established']]},
   ];
   function buildChain(){
     const ol=q('.ab-steps');if(!ol||ol.childElementCount)return;
     CHAIN.forEach(c=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=c.t;const p=document.createElement('p');p.textContent=c.d;const ul=document.createElement('ul');
-      c.rx.forEach(([x,ev])=>{const r=document.createElement('li');r.textContent=x;const e=document.createElement('em');e.textContent=ev;r.appendChild(e);ul.appendChild(r)});li.append(b,p,ul);ol.appendChild(li)});
+      c.rx.forEach(([x,ev])=>{const r=document.createElement('li');r.textContent=x;const e=document.createElement('em');e.textContent=ev;r.appendChild(e);ul.appendChild(r)});
+      const tag=document.createElement('span');tag.className='ab-rxtag';tag.hidden=true;b.appendChild(tag);li.append(b,p,ul);ol.appendChild(li)});
+  }
+  function syncRx(){
+    const X=rxNow();
+    el.querySelectorAll('.ab-rxg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rx===(state.rx||'')?'true':'false'));
+    const items=q('.ab-steps')?[...q('.ab-steps').children]:[];
+    items.forEach((li,i)=>{const on=!!X&&X.step.includes(i);li.classList.toggle('rx',on);const t=li.querySelector('.ab-rxtag');if(t){t.hidden=!on;t.textContent=X?X.short+' acts here':''}});
+    const card=q('.ab-rxcard');if(!card)return;card.hidden=!X;if(!X)return;
+    q('.ab-rxname').textContent=X.name;const cf=q('.ab-rxconf');cf.textContent=X.conf;cf.dataset.c=X.conf;
+    q('.ab-rxhow').textContent=X.how;q('.ab-rxev').textContent='Evidence: '+X.ev;
+    q('.ab-rxshow').textContent='In the 3D view: '+(typeof X.shows==='string'?X.shows:X.shows[state.rxWhen]);
+    const wh=q('.ab-rxwhen');wh.hidden=!X.timing;wh.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===state.rxWhen?'true':'false'));
+    q('.ab-rxout').textContent=rxOutcome();
+  }
+  function rxOutcome(){
+    const X=rxNow();if(!X)return '';
+    const aura=Object.keys(onsets).length?(X.wave==='fizzle'?'a brief flicker at most':X.wave==='stop'?`stops spreading at about ${fmt(state.rxT)}`:'unchanged'):'none';
+    const head=isFinite(painT.blocked)?`blocked (it would have started at about ${fmt(painT.blocked)})`:isFinite(painT.head)?`starts at about ${fmt(painT.head)}${painT.mild?', with a weaker pain signal':''}`:'none predicted';
+    return `This run: aura ${aura}; headache ${head}.`;
   }
   function drawChain(){
     const items=q('.ab-steps')?q('.ab-steps').children:[];if(!items.length)return;
@@ -789,10 +890,15 @@ function create(el,opts){
     const items=Object.entries(onsets).filter(([r])=>r!=='2'&&r!=='11').sort((a,b)=>a[1]-b[1]);
     if(!items.length){const li=document.createElement('li');li.className='past';li.innerHTML='<b>—</b><span></span>';li.lastChild.textContent='No aura: the wave never reaches an area with a map you would notice.';feed.appendChild(li)}
     for(const [r,t] of items){const li=document.createElement('li');li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=experience(r,activeHemi());feed.appendChild(li)}
+    const X=rxNow();
+    if(X&&isFinite(painT.blocked)){const li=document.createElement('li');li.className='rx';li.dataset.t=painT.blocked;li.innerHTML=`<b>${fmt(painT.blocked)}</b><span></span>`;li.lastChild.textContent=`The headache would start here, but the ${X.short.toLowerCase()} blocks the signal (in this model)`;feed.appendChild(li)}
+    if(X&&X.wave){const t=X.wave==='stop'?state.rxT:1.5,li=document.createElement('li');li.className='rx';li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=X.wave==='stop'?'TMS pulse: the wave stops spreading (rat result)':'The wave fizzles out before it can spread';feed.appendChild(li)}
     if(isFinite(painT.head)){const side=activeHemi()<0?'left':'right';
       [[painT.nerve,'Pain nerves in the brain\'s lining switch on (timing from animal studies)'],[painT.head,`Headache likely begins, often on the ${side} side (the same side as the wave), though it can be on both sides or the other side`]].forEach(([t,txt])=>{
         const li=document.createElement('li');li.className='pain';li.dataset.t=t;li.innerHTML=`<b>${fmt(t)}</b><span></span>`;li.lastChild.textContent=txt;feed.appendChild(li)});
-      [...feed.children].sort((a,b)=>(+a.dataset.t||0)-(+b.dataset.t||0)).forEach(li=>feed.appendChild(li))}
+      }
+    [...feed.children].sort((a,b)=>(+a.dataset.t||0)-(+b.dataset.t||0)).forEach(li=>feed.appendChild(li));
+    syncRx();
     const sc=SCENARIOS[state.scenario];
     q('.ab-blurb').textContent=(state.model==='physics'?'Wave physics: the wave is simulated, not drawn. Where it goes and how long it lasts come out of the simulation. ':sc.blurb)+(state.scenario==='language'&&state.side<0?' Language areas sit on the left for most people, so this scenario always uses the left hemisphere (aura on the right).':'');
     const pn=q('.ab-physnote');if(pn)pn.textContent=state.model==='physics'&&physInfo?`This run: the wave covered ${physInfo.area.toFixed(0)} cm² of the ${physInfo.total.toFixed(0)} cm² hemisphere (${Math.round(physInfo.v1*100)}% of V1) and lasted about ${Math.round(physInfo.minutes)} minutes at ${state.v} mm/min.${physInfo.area>physInfo.total*0.8?' It engulfed the whole hemisphere, as CSD does in rodent experiments. Real auras stay far smaller, which is one reason researchers think human cortex has a brake like this.':''}`:'';
@@ -808,6 +914,16 @@ function create(el,opts){
     {k:6,t:'Hand area',m:0},{k:7,t:'Face area',m:0},{k:'cs',t:'Central sulcus',m:0},{k:9,t:'Language (Wernicke)',m:0},{k:10,t:'Language (Broca)',m:0},{k:'syl',t:'Lateral (Sylvian) fissure',m:0}];
   const anchorOf=k=>{const B=activeData();if(!B)return null;const i=B.anchorIdx[k];if(i===undefined)return null;const f=state.inflate,a=B.pos,b=B.infl;return [a[i*3]+(b[i*3]-a[i*3])*f,a[i*3+1]+(b[i*3+1]-a[i*3+1])*f,a[i*3+2]+(b[i*3+2]-a[i*3+2])*f]};
   const labEls=LABELS.map(L=>{const d=document.createElement('span');d.className='ab-lab';d.textContent=L.t;labelsEl.appendChild(d);return d});
+  const rxLab=document.createElement('span');rxLab.className='ab-lab ab-rxlab';rxLab.hidden=true;stage.appendChild(rxLab);
+  function placeRx(){
+    const X=rxNow();rxLab.hidden=true;if(!X||!HD)return;
+    let p=null;const k=activeHemi()>0?'R':'L',S=PAIN[k],B=activeData();
+    if(X.at==='wave'&&waves[0]&&waves[0].src!==undefined){const i=waves[0].src,f=state.inflate;p=[0,1,2].map(c=>B.pos[i*3+c]+(B.infl[i*3+c]-B.pos[i*3+c])*f)}
+    else if(S&&state.pain){p=X.at==='gang'?S.G:X.at==='nuc'?S.N:S.branches[2].p}
+    if(!p)return;
+    vtmp.set(p[0],p[1],p[2]).project(camera);if(vtmp.z>1)return;
+    rxLab.textContent=X.short+' acts here';rxLab.style.left=((vtmp.x+1)/2*stage.clientWidth)+'px';rxLab.style.top=((1-vtmp.y)/2*stage.clientHeight)+'px';rxLab.hidden=false;
+  }
   const vtmp=new THREE.Vector3();
   function placeLabels(){
     labelsEl.hidden=!state.labels;if(!state.labels)return;
@@ -856,9 +972,10 @@ function create(el,opts){
     const cur=Object.entries(onsets).filter(([r,t])=>state.t>=t).map(([r])=>r);
     const box=q('.ab-nowtxt');box.innerHTML='';
     if(state.t<0.05){box.textContent='Nothing yet. Press play or drag the timeline.';return}
-    if(!cur.length&&state.t<painT.head){box.textContent=waves.length?'The wave is spreading, but through cortex you would not notice.':'—';return}
+    if(!cur.length&&state.t<painT.head&&state.t<painT.blocked){box.textContent=waves.length?'The wave is spreading, but through cortex you would not notice.':'—';return}
     const ul=document.createElement('ul');cur.filter(r=>r!=='11'&&(r!=='2'||cur.length===1)).forEach(r=>{const li=document.createElement('li');li.textContent=experience(r,activeHemi());if(r==='8')li.className='ab-warn';ul.appendChild(li)});
-    if(state.t>=painT.head){const li=document.createElement('li');li.className='ab-warn';li.textContent=`Headache, often on the ${activeHemi()<0?'left':'right'} side`;ul.appendChild(li)}
+    if(state.t>=painT.head){const li=document.createElement('li');li.className='ab-warn';li.textContent=`Headache, often on the ${activeHemi()<0?'left':'right'} side`+(painT.mild?', likely milder':'');ul.appendChild(li)}
+    if(state.t>=painT.blocked){const li=document.createElement('li');li.textContent=`No headache: the ${rxNow().short.toLowerCase()} blocked the pain signal in this model`;ul.appendChild(li)}
     box.appendChild(ul);
   }
 
@@ -908,7 +1025,7 @@ function create(el,opts){
     path.visible=state.pathway;
     if(state.pathway&&!reduce)pulses.forEach(p=>{const u=((now/2600)+p.o)%1;p.s.position.copy(p.c.getPointAt(u))});
     renderer.render(scene,camera);
-    placeLabels();drawField();drawBody();drawNow();drawPain();drawChain();
+    placeLabels();placeRx();drawField();drawBody();drawNow();drawPain();drawChain();
     q('.ab-hclock').textContent=fmt(state.t);
     const tl=q('.ab-time');if(tl&&document.activeElement!==tl)tl.value=state.t;const ck=q('.ab-clock');if(ck)ck.textContent=fmt(state.t);
     el.querySelectorAll('.ab-feed li').forEach(li=>li.classList.toggle('past',state.t>=+li.dataset.t));
@@ -934,7 +1051,7 @@ function create(el,opts){
   q('.ab-inflr').addEventListener('input',e=>{state.inflate=+e.target.value;view(state.view)});
   if(opts.controls){
     q('.ab-scn').addEventListener('change',e=>api.set({scenario:e.target.value}));
-    el.querySelectorAll('.ab-modelsel button').forEach(b=>b.addEventListener('click',()=>api.set({model:b.dataset.m})));
+    el.querySelectorAll('.ab-modelsel button').forEach(b=>b.addEventListener('click',()=>{const X=rxNow();api.set(b.dataset.m==='physics'&&X&&X.wave?{model:'physics',rx:''}:{model:b.dataset.m})}));
     const PRE={typical:[0.70,0.10],long:[0.69,0.05],fizzle:[0.76,0.10],lab:[0.70,0]};
     el.querySelectorAll('.ab-presets button').forEach(b=>b.addEventListener('click',()=>{const [be,br]=PRE[b.dataset.p];api.set({beta:be,brake:br,model:'physics'})}));
     q('.ab-ex').addEventListener('change',e=>api.set({beta:0.80-(+e.target.value)/100*0.14}));   // 0..100 -> beta 0.80..0.66
@@ -942,6 +1059,8 @@ function create(el,opts){
     q('.ab-ex').addEventListener('input',e=>{q('.ab-exo').textContent=e.target.value+'%'});
     q('.ab-br').addEventListener('input',e=>{q('.ab-bro').textContent=e.target.value==='0'?'off':(+e.target.value/100).toFixed(2)});
   }
+  el.querySelectorAll('.ab-rxg button').forEach(b=>b.addEventListener('click',()=>api.set({rx:b.dataset.rx})));
+  el.querySelectorAll('.ab-rxwhen button').forEach(b=>b.addEventListener('click',()=>api.set({rxWhen:b.dataset.w})));
   if(opts.controls===true){
     q('.ab-play').addEventListener('click',()=>{if(state.t>=state.maxT)state.t=0;state.playing=!state.playing;syncPlay()});
     q('.ab-time').addEventListener('input',e=>{state.t=+e.target.value;state.playing=false;syncPlay()});
@@ -951,10 +1070,13 @@ function create(el,opts){
   const api={
     state,SCENARIOS,REGION_NAMES,
     set(o){
-      const before=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v,state.model,state.beta,state.brake]);
+      const KEY=()=>JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v,state.model,state.beta,state.brake,state.rx,state.rxWhen]);
+      const before=KEY(), rxBefore=state.rx;
       Object.assign(state,o);
+      if(o.rx!==undefined){if(!TREATMENTS[state.rx])state.rx='';const X=rxNow();
+        if(X&&state.rx!==rxBefore){if(X.wave){state.model='ring';if(state.view!=='back'&&state.view!=='inside')view('back')}if(X.pain){state.pain=true;view('side');const c=q('.ab-chain');if(c)c.open=true}}}
       if(o.t!==undefined)state.t=clamp(+o.t,0,state.maxT);
-      const after=JSON.stringify([state.scenario,state.side,state.E0,state.th0,state.v,state.model,state.beta,state.brake]);
+      const after=KEY();
       if(before!==after){dirty=true;if(o.side!==undefined||o.scenario!==undefined)view(state.view)}
       if(o.inflate!==undefined){state.inflate=clamp(+o.inflate,0,1);const r=q('.ab-inflr');if(r)r.value=state.inflate;view(state.view)}
       syncUI();syncPlay();
@@ -968,6 +1090,7 @@ function create(el,opts){
       const lines=[`Scenario: ${SCENARIOS[state.scenario].label} (${SCENARIOS[state.scenario].conf}).`,`Time: ${fmt(state.t)} minutes into the aura. Wave speed ${state.v} mm/min.`,`Wave is in the ${h<0?'left':'right'} hemisphere, so symptoms are on the ${h<0?'right':'left'} side.`,`View: ${state.view}. Labels ${state.labels?'on':'off'}, visual pathway ${state.pathway?'shown':'hidden'}, blood flow ${state.flow?'shown':'hidden'}, pain pathway ${state.pain?'shown':'hidden'}, surface ${state.inflate>0.5?'inflated':'folded'}.`,`Wave model: ${state.model==='physics'?`reaction-diffusion physics (excitability ${Math.round((0.80-state.beta)/0.14*100)}%, brake ${state.brake.toFixed(2)})${physInfo?`, this run covered ${physInfo.area.toFixed(0)} cm² and lasted ~${Math.round(physInfo.minutes)} min`:''}`:'simple expanding ring with a chosen route'}.`,`Anatomy: ${HD&&HD.R.real?'real FreeSurfer fsaverage brain with histology-based area labels':'generated schematic brain'}.`];
       const on=Object.entries(onsets).sort((a,b)=>a[1]-b[1]).map(([r,t])=>`${REGION_NAMES[r]} reached at ${fmt(t)}${state.t>=t?' (already)':''}`);
       if(on.length)lines.push('Predicted symptom onsets: '+on.join('; ')+'.');
+      const X=rxNow();if(X)lines.push(`Treatment shown: ${X.name}${X.timing?` (taken ${state.rxWhen==='aura'?'during the aura':'when the headache starts'})`:''}. ${rxOutcome()}`);
       if(isFinite(painT.head))lines.push(`Pain pathway (animal timing, ${state.painDelay} min delay): lining nerves switch on at ${fmt(painT.nerve)}, headache predicted at ${fmt(painT.head)}, often on the same side as the wave (many people get it on both sides or the other side).`);
       return lines.join('\n');
     },
@@ -1017,6 +1140,7 @@ ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
     {name:'highlight_area',description:'Make one brain area pulse so the learner can find it. Use 0 to clear.',inputSchema:{type:'object',properties:{area:{type:'number'}},required:['area']},execute:i=>{brain.focus(Number(i.area));act('highlight → '+(brain.REGION_NAMES[i.area]||'none'));return 'ok'}},
     {name:'set_physics',description:'Switch to the reaction-diffusion wave model and set it. excitability 0-100 (how easily cortex tips over; ~70 is the model default, not a measured value), brake 0-0.4 (global feedback; 0.10 is the default, 0 = rodent-style CSD that engulfs the hemisphere). Use model "ring" to go back to the simple model. Returns the model state once the run finishes or starts.',inputSchema:{type:'object',properties:{model:{type:'string',enum:['physics','ring']},excitability:{type:'number'},brake:{type:'number'}},required:['model']},execute:i=>{const p={model:String(i.model)};if(i.excitability!==undefined)p.beta=0.80-clamp(Number(i.excitability),0,100)/100*0.14;if(i.brake!==undefined)p.brake=clamp(Number(i.brake),0,0.4);brain.set(p);act('wave model → '+p.model);return brain.describe()}},
     {name:'inflate',description:'Inflate the brain surface like a balloon (1) so the folds open up and V1 inside the calcarine sulcus becomes visible, or fold it back (0).',inputSchema:{type:'object',properties:{amount:{type:'number'}},required:['amount']},execute:i=>{brain.set({inflate:Number(i.amount)});act('inflate → '+Number(i.amount));return 'ok'}},
+    {name:'set_treatment',description:'Show where a treatment acts: highlights its step in the wave-to-headache chain and shows its effect in 3D (preventives make the wave fizzle, the TMS device stops it, NSAIDs dim the lining nerves, CGRP antibodies block about half of them, triptans/gepants/lasmiditan block the relay). Use "none" to clear. Returns the model state with the outcome.',inputSchema:{type:'object',properties:{id:{type:'string',enum:['none',...Object.keys(TREATMENTS)],description:Object.entries(TREATMENTS).map(([k,x])=>k+' = '+x.name).join('; ')},when:{type:'string',enum:['aura','onset'],description:'Triptans only: taken during the aura or when the headache starts'}},required:['id']},execute:i=>{const p={rx:i.id==='none'?'':String(i.id)};if(i.when)p.rxWhen=String(i.when);brain.set(p);act('treatment → '+(TREATMENTS[p.rx]?TREATMENTS[p.rx].short:'none'));return brain.describe()}},
     {name:'toggle',description:'Show or hide labels, coloured areas, the visual pathway from eyes to cortex, the blood-flow layer (brief rise then ~25% drop behind the wave), or the pain pathway (trigeminal nerves in the brain lining, ganglion, brainstem, thalamus).',inputSchema:{type:'object',properties:{what:{type:'string',enum:['labels','regions','pathway','flow','pain']},on:{type:'boolean'}},required:['what','on']},execute:i=>{const k=String(i.what);brain.state[k]=!!i.on;brain.set({});act(k+' '+(i.on?'on':'off'));return 'ok'}},
   ]:[];
   form.addEventListener('submit',async e=>{
@@ -1050,5 +1174,5 @@ ${brain?'Current state of the 3D brain model:\n'+brain.describe():''}`;
   return {ask(t){ta.value=t;form.requestSubmit()}};
 }
 
-window.AuraBrain={create,tutor,SCENARIOS,_v1ToField:v1ToField,_fieldToV1:fieldToV1};
+window.AuraBrain={create,tutor,SCENARIOS,TREATMENTS,_v1ToField:v1ToField,_fieldToV1:fieldToV1};
 })();

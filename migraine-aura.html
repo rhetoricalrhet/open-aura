@@ -844,6 +844,12 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <li>Palm-Meinders IH et al. Structural brain changes in migraine (CAMERA-2). JAMA, 2012.</li>
     <li>Dahlem MA, Hadjikhani N. Migraine aura: retracting particle-like waves in weakly susceptible cortex. PLoS One, 2009.</li>
     <li>Dahlem MA, Isele TM. Transient localized wave patterns and their application to migraine. J Math Neurosci, 2013.</li>
+    <li>Olesen J, Diener HC, Schoenen J, Hettiarachchi J. No effect of eletriptan administration during the aura phase of migraine. Eur J Neurol, 2004.</li>
+    <li>Lampl C et al. Lamotrigine reduces migraine aura and migraine attacks in patients with migraine with aura. J Neurol Neurosurg Psychiatry, 2005.</li>
+    <li>Melo-Carrillo A et al. Fremanezumab—a humanized monoclonal anti-CGRP antibody—inhibits thinly myelinated (Aδ) but not unmyelinated (C) meningeal nociceptors. J Neurosci, 2017.</li>
+    <li>Dodick DW et al. Ubrogepant for the treatment of migraine attacks during the prodrome: a phase 3, multicentre, randomised, double-blind, placebo-controlled, crossover trial in the USA. Lancet, 2023.</li>
+    <li>Andreou AP et al. Transcranial magnetic stimulation and potential cortical and trigeminothalamic mechanisms in migraine. Brain, 2016.</li>
+    <li>Lipton RB et al. Single-pulse transcranial magnetic stimulation for acute treatment of migraine with aura: a randomised, double-blind, parallel-group, sham-controlled trial. Lancet Neurol, 2010.</li>
     <li>Dunlosky J et al. Improving students' learning with effective learning techniques. Psychol Sci Public Interest, 2013.</li>
     <li>Roediger HL, Karpicke JD. Test-enhanced learning. Psychol Sci, 2006.</li>
   </ul>
@@ -1211,9 +1217,17 @@ const STEPS=[
   q:{p:'Could a wave like this still matter?',o:['No, it has no effect','Possibly: some researchers think silent waves could trigger migraine without aura','Yes, it always causes a stroke'],a:1,
      e:'Possibly. Silent waves could trigger the headache without any aura you notice. That would link migraine with and without aura, but it is speculation: nobody has recorded it yet.'}},
  {title:'From wave to headache',set:{scenario:'visual',t:26,view:'side',pain:true,flow:true},
-  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15 minutes later on average in rats. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step.',
+  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15 minutes later on average in rats. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step, or pick a treatment in the Treatment map below.',
   q:{p:'Which messenger released by those nerves do several migraine drugs block?',o:['Serotonin','CGRP','Dopamine'],a:1,
      e:'CGRP (calcitonin gene-related peptide). Gepants and CGRP antibodies block it. Why some auras come with no headache at all is still unknown, and a 2025 review calls the link "mysterious".'}},
+ {title:'Treatments: stopping the wave',set:{scenario:'visual',t:12,view:'back',rx:'prev'},
+  text:'Now the Treatment map below the brain is set to the older daily preventives (topiramate, valproate, propranolol, amitriptyline). In rats, weeks of daily dosing made cortex harder to tip into a wave, so here the wave fizzles out. A single dose did nothing, which fits with preventives needing weeks to work. Try Lamotrigine and the TMS device too: they also act on the wave itself.',
+  q:{p:'In the rat studies, what did a single dose of these preventives do to spreading depression?',o:['Stopped it completely','Nothing: only weeks of daily dosing made waves harder to start','Made it spread faster'],a:1,
+     e:'Nothing. Only chronic daily dosing cut how often waves started (by 40–80%) and raised the threshold. That is why a preventive is judged after weeks to months, not days.'}},
+ {title:'Treatments: blocking the pain',set:{scenario:'visual',t:24,view:'side',rx:'trip',rxWhen:'onset'},
+  text:'Now a triptan, taken when the headache starts. The aura runs exactly as before, because triptans do not act on the wave. The lining nerves still fire, but the signal is blocked at the ganglion and brainstem (blue), so no headache is predicted. Switch the card to "Taken during the aura" and the headache comes back: in two trials, triptans taken during the aura did not prevent it.',
+  q:{p:'Based on the trials, when do guidelines generally suggest taking a triptan in an attack with aura?',o:['As soon as the aura starts','When the headache starts, ideally before the skin turns sensitive','Only once the pain is severe'],a:1,
+     e:'When the headache starts. Taken during the aura they did not prevent the headache in two trials, and they work far better before allodynia (sensitive skin) sets in. Your own plan is for you and your doctor to decide.'}},
 ];
 let step=Math.min(store.get('aura-tour',0),STEPS.length-1);
 const answered={};
@@ -1225,6 +1239,7 @@ function show(i){
   ['labels','regions','pathway','flow','pain'].forEach(k=>{if(k in set){brain.state[k]=set[k];delete set[k]}});
   if(!('inflate' in set))set.inflate=0;
   if(!('model' in set))set.model='ring';
+  if(!('rx' in set))set.rx='';
   if('view' in set){const v=set.view;delete set.view;brain.set(set);brain.view(v)}else brain.set(set);
   if('focus' in S.set)brain.focus(S.set.focus);
   brain.play(!!play);
