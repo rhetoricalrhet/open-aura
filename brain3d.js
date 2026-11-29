@@ -1006,6 +1006,7 @@ function create(el,opts){
   let last=performance.now(),raf=0,visible=true;
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(stage);
   const listeners=[], frameHooks=[];
+  const pickRay=new THREE.Raycaster();
   function frame(now){
     raf=requestAnimationFrame(frame);
     const dt=Math.min(0.1,(now-last)/1000);last=now;
@@ -1098,6 +1099,23 @@ function create(el,opts){
     painTimes:()=>Object.assign({},painT),                     // minutes: lining nerves on, headache, or blocked
     waveMax:()=>waves[0]&&isFinite(waves[0].max)?waves[0].max:0, // how far the first wave travels before it stops (mm)
     anchorPos:k=>anchorOf(k),                                   // e.g. 'cal' (calcarine sulcus, V1) on the active hemisphere
+    // what is under a screen point (normalised device coords): brain area, and for V1 the spot in your vision it handles
+    pick(nx,ny){
+      if(!HD)return null;pickRay.setFromCamera(new THREE.Vector2(nx,ny),camera);
+      const hits=pickRay.intersectObjects([HR,HL].filter(m=>m.visible),false);if(!hits.length)return null;
+      const h=hits[0],isR=h.object===HR,B=isR?HD.R:HD.L,f=h.face;let best=f.a,bd=1e18;
+      for(const i of [f.a,f.b,f.c]){const d=(B.pos[i*3]-h.point.x)**2+(B.pos[i*3+1]-h.point.y)**2+(B.pos[i*3+2]-h.point.z)**2;if(d<bd){bd=d;best=i}}
+      const reg=Math.round(B.region[best]);let field=null;
+      if(reg===1&&isFinite(B.uu[best])){const xy=v1ToField(B.uu[best],B.vv[best]);field={dx:(isR?-1:1)*xy[0],dy:xy[1]}}
+      const at=h.object.geometry.attributes,w=waves[0];let arrive=null;
+      if(w&&at.aA1.array[best]>0.5&&at.aD1.array[best]<=w.max)arrive=(w.delay||0)+at.aD1.array[best]/state.v;
+      return {i:best,region:reg,name:REGION_NAMES[reg]||null,field,arrive,point:[h.point.x,h.point.y,h.point.z],hemi:isR?'right':'left'};
+    },
+    // the V1 point that handles a spot in your vision (dx: degrees right of centre, dy: degrees up)
+    v1Point(dx,dy){
+      if(!HD)return null;const B=dx>=0?HD.L:HD.R,E=Math.max(0.05,Math.hypot(dx,dy)),th=Math.atan2(dy,Math.abs(dx))*180/Math.PI,uv=fieldToV1(E,th),i=v1Vertex(B,uv[0],uv[1]),f=state.inflate;
+      return {pos:[0,1,2].map(c=>B.pos[i*3+c]+(B.infl[i*3+c]-B.pos[i*3+c])*f),hemi:dx>=0?'left':'right',mmFromPole:uv[0]};
+    },
     painAnchors(){const S=PAIN[activeHemi()>0?'R':'L'];return S?{G:S.G,N:S.N,T:S.T,branch:S.branches[2].p}:null},
     onsets:()=>Object.assign({},onsets),
     describe(){

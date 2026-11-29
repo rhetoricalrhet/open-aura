@@ -44,6 +44,7 @@ button{font:inherit;color:inherit}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .25s linear}
 #micro{position:absolute;left:0;top:0;display:block;pointer-events:none;will-change:transform,opacity}
 .plab{position:absolute;transform:translate(-50%,-140%);font-size:.72rem;font-weight:600;color:var(--ink);background:rgba(6,8,16,.72);border:1px solid rgba(255,116,130,.45);padding:.15rem .5rem;border-radius:7px;white-space:nowrap;pointer-events:none}
+.plab.pinlab{border-color:rgba(243,196,106,.8);color:var(--aura-hot);transform:translate(-50%,70%);z-index:2}
 .plab.blocked{border-color:rgba(143,180,255,.7);color:#dbe6ff}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 60%,rgba(3,4,9,.55) 100%)}
 
@@ -140,6 +141,67 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 .sheet .fine{font-size:.74rem;color:var(--muted)}
 .big{font-family:var(--f-mono);font-size:1.6rem;text-align:center;color:var(--aura-hot);margin:.3rem 0}
 
+/* card footer: sources and the inspect hint */
+.card .foot{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.linkbtn{background:none;border:0;padding:.2rem 0;cursor:pointer;color:var(--soft);font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem}
+.linkbtn:hover{color:var(--ink)}
+.linkbtn svg{width:.9rem;height:.9rem;transition:transform .25s var(--ease)}
+.linkbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.hintc{font-size:.72rem;color:var(--muted);display:inline-flex;align-items:center;gap:.35rem}
+.hintc svg{width:.85rem;height:.85rem;color:var(--aura)}
+.srcs{margin:.55rem 0 0;padding:0;list-style:none;display:grid;gap:.3rem;font-size:.76rem;color:var(--soft)}
+.srcs li{padding-left:.8rem;position:relative;line-height:1.4}
+.srcs li::before{content:"";position:absolute;left:0;top:.5em;width:.32rem;height:.32rem;border-radius:50%;background:var(--muted)}
+.srcs .why{font-size:.74rem;color:var(--muted);padding-left:0}
+.srcs .why::before{display:none}
+
+/* inspector */
+.insp{position:fixed;z-index:6;top:calc(var(--top) + 4.4rem);right:calc(var(--pad-r) + 10.6rem);width:min(23rem,calc(100vw - 2rem));padding:.95rem 1.05rem 1rem;max-height:calc(100vh - 13rem);overflow:auto;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.insp .ihead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.3rem}
+.insp .kick{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--aura);display:inline-flex;align-items:center;gap:.4rem}
+.insp .kick::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--aura);box-shadow:0 0 8px var(--aura)}
+.insp h3{font-family:var(--f-title);font-weight:400;font-size:1.35rem;line-height:1.12;margin:0 0 .4rem}
+.insp p{margin:0;color:var(--soft);font-size:.88rem}
+.insp .acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.insp .acts button{height:2.2rem;padding:0 .8rem;border-radius:999px;border:1px solid var(--line-hi);background:transparent;color:var(--ink);font-size:.78rem;font-weight:600;cursor:pointer}
+.insp .acts button:hover{border-color:var(--aura);color:var(--aura-hot)}
+.xbtn{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;flex:none}
+.xbtn:hover{color:var(--ink);border-color:var(--line-hi)}
+.ask{margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.ask form{display:flex;gap:.4rem}
+.ask input{flex:1;min-width:0;height:2.5rem;border-radius:999px;border:1px solid var(--line-hi);background:rgba(5,6,12,.55);color:var(--ink);padding:0 .95rem;font:inherit;font-size:.86rem}
+.ask input:focus{outline:2px solid var(--aura);outline-offset:1px;border-color:transparent}
+.ask .send{width:2.5rem;height:2.5rem;border-radius:50%;border:0;background:var(--aura);color:#2a1d05;cursor:pointer;display:grid;place-items:center;flex:none}
+.ask .send svg{width:1rem;height:1rem}
+.ask .sugg{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.ask .sugg button{font-size:.72rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
+.ask .sugg button:hover{color:var(--ink);border-color:var(--line-hi)}
+.ans{margin-top:.65rem;font-size:.86rem;color:var(--ink);line-height:1.55;white-space:pre-wrap}
+.ans.wait{color:var(--muted)}
+.ask .fine{font-size:.68rem;color:var(--muted);margin-top:.5rem}
+.tapring{position:fixed;z-index:5;width:2.2rem;height:2.2rem;margin:-1.1rem 0 0 -1.1rem;border-radius:50%;border:2px solid var(--aura-hot);box-shadow:0 0 18px rgba(243,196,106,.7);pointer-events:none;animation:ring .9s var(--ease) forwards}
+@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* about sheet */
+.keyrow{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;align-items:start;margin:.6rem 0}
+.keyrow .tag{justify-self:start;margin-top:.15rem}
+.sheet h4{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 .3rem;font-weight:500}
+.sheet ul.plain{margin:.3rem 0;padding-left:1.1rem;color:var(--soft);font-size:.88rem}
+.sheet ul.plain li{margin:.2rem 0}
+.review{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .8rem;border-radius:12px;background:rgba(111,211,230,.07);border:1px solid rgba(111,211,230,.25);font-size:.84rem;color:var(--soft)}
+.review svg{width:1.1rem;height:1.1rem;color:var(--data);flex:none;margin-top:.1rem}
+
+/* loading splash */
+.splash{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 45%,#121833 0%,#070912 62%,#05060c 100%);transition:opacity .7s var(--ease)}
+.splash.gone{opacity:0;pointer-events:none}
+.splash .in{display:grid;justify-items:center;gap:.9rem;text-align:center}
+.splash .ring{width:3.2rem;height:3.2rem;border-radius:50%;border:2px solid rgba(243,196,106,.18);border-top-color:var(--aura);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.splash small{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--aura)}
+.splash b{font-family:var(--f-title);font-weight:400;font-size:1.7rem}
+.splash span{font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.splash .ring{animation:none}.tapring{animation:none;opacity:0}}
+
 /* first-use nudge */
 .nudge{position:fixed;left:50%;top:calc(var(--top) + 4.6rem);transform:translateX(-50%);z-index:4;font-size:.8rem;color:var(--ink);padding:.5rem .95rem;border-radius:999px;background:var(--glass-hi);border:1px solid var(--line-hi);white-space:nowrap;transition:opacity .5s}
 .nudge b{color:var(--aura)}
@@ -147,6 +209,8 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 /* phone portrait: card moves to the top, rail becomes compact */
 @media (max-width:640px){
   .brand b{font-size:1.05rem}
+  .insp{top:auto;bottom:calc(7.3rem + var(--bot));left:var(--pad-l);right:var(--pad-r);width:auto;max-height:46vh}
+  .hintc{display:none}
   #rxBtn .lbl{display:none}
   .brand{min-width:0}.brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
   .pill{height:2.3rem;padding:0 .7rem;font-size:.76rem}.pill.icon,#rxBtn{width:2.3rem;padding:0;justify-content:center}
@@ -183,6 +247,7 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
   <div id="brain"></div>
   <canvas id="field" aria-label="Your visual field with the aura, at true size"></canvas>
   <canvas id="micro" aria-hidden="true"></canvas>
+  <span class="plab pinlab" id="pinLab" hidden aria-hidden="true">Your pinned spot</span>
   <div id="plabs" aria-hidden="true"><span class="plab" data-k="G">Trigeminal ganglion</span><span class="plab" data-k="N">Brainstem</span><span class="plab" data-k="T">Thalamus</span></div>
   <div class="vignette"></div>
 </div>
@@ -191,6 +256,7 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
   <div class="brand"><small>Open Aura</small><b>Journey Through a Migraine</b></div>
   <div class="tools">
     <button class="pill" id="rxBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7" /></svg><span class="lbl" id="rxLbl">Treatment</span></button>
+    <button class="pill icon" id="aboutBtn" aria-label="About this model" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
     <button class="pill" id="sizeBtn" title="Switch between true size and the whole aura">True size</button>
     <button class="pill icon" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -202,7 +268,24 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
   <p id="cText"></p>
   <div class="live" id="cLive"></div>
   <div class="rxline" id="cRx" hidden></div>
+  <div class="foot"><button class="linkbtn" id="srcBtn" aria-expanded="false" aria-controls="srcList">How we know<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="hintc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".5"/></svg>Tap anything to inspect it</span></div>
+  <ul class="srcs" id="srcList" hidden></ul>
 </section>
+
+<aside class="insp glass" id="insp" hidden aria-live="polite" aria-labelledby="iTitle">
+  <div class="ihead"><span class="kick" id="iKick">Inspecting</span><button class="xbtn" id="iClose" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <h3 id="iTitle"></h3>
+  <p id="iText"></p>
+  <div class="acts" id="iActs"></div>
+  <div class="ask" id="ask" hidden>
+    <form id="askForm"><input id="askIn" type="text" placeholder="Ask about this…" aria-label="Ask a question about what you tapped" autocomplete="off"><button class="send" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <div class="sugg" id="askSugg"><button type="button">Why does this matter?</button><button type="button">Is this proven?</button><button type="button">What happens next?</button></div>
+    <div class="ans" id="askAns" hidden></div>
+    <p class="fine">Answers come from Claude, grounded in this page's reviewed facts. They can be wrong, and they're not medical advice.</p>
+  </div>
+</aside>
+
+<div class="splash" id="splash"><div class="in"><div class="ring"></div><small>Open Aura</small><b>Journey Through a Migraine</b><span>Loading a real brain, averaged from 40 MRI scans…</span></div></div>
 
 <nav class="rail glass" aria-label="Zoom levels">
   <span class="lbl">Zoom</span>
@@ -260,6 +343,33 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
     <div class="grp" id="rxWhenG" hidden><span class="lab" style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:.35rem">When the triptan is taken</span><div class="chips"><button class="chip rx" data-w="aura">During the aura</button><button class="chip rx" data-w="onset">When the headache starts</button></div></div>
     <p class="fine" id="rxEv"></p>
     <div class="row"><button class="btn primary" id="rxClose">Done</button></div>
+  </div>
+</div>
+
+<!-- about -->
+<div class="scrim" id="about" hidden>
+  <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="aboutH">
+    <span class="kick">About this model</span>
+    <h2 id="aboutH">What's measured, what's modelled, what's drawn</h2>
+    <p>Journey Through a Migraine follows one typical visual aura from what you see to the headache. Every level says how much of it rests on measurement, so you can tell evidence from illustration.</p>
+    <h4>Evidence key</h4>
+    <div class="keyrow"><span class="tag data">Anatomy</span><span>Real structure: the brain is FreeSurfer's fsaverage, an average of 40 people's MRI scans, with most areas from microscope maps of donated brains. The visual and pain pathways are simplified.</span></div>
+    <div class="keyrow"><span class="tag model">Model</span><span>Computed from published measurements: the visual-field map of cortex (Horton &amp; Hoyt 1991) and a wave speed of about 3 mm a minute.</span></div>
+    <div class="keyrow"><span class="tag illus">Illustration</span><span>Drawn to explain, based on animal studies or a hypothesis. Nothing at these levels has been recorded in a person during an aura.</span></div>
+    <h4>Review</h4>
+    <div class="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>On 29 November 2026, two independent AI fact-checkers reviewed every claim against primary sources. They found no factual errors; their wording corrections were all applied. <b>Not yet reviewed by a clinician or migraine researcher.</b></span></div>
+    <h4>Limits</h4>
+    <ul class="plain">
+      <li>One average brain and one typical aura. Real brains and auras vary a lot.</li>
+      <li>True size depends on your calibration and viewing distance.</li>
+      <li>Treatment effects are drawn as all-or-nothing to make the idea clear. Real treatments make attacks less likely or milder.</li>
+      <li>Timings at the lining and relay come from rat studies.</li>
+    </ul>
+    <h4>Safety</h4>
+    <p class="fine">For learning only, not medical advice. A first-ever aura, sudden onset, weakness, trouble speaking, vision loss in one eye, or aura lasting over an hour needs urgent medical care.</p>
+    <h4>Credits</h4>
+    <p class="fine">Brain: FreeSurfer fsaverage © The General Hospital Corporation (MGH), modified (downsampled and re-labelled) under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH. Rendering: three.js. Part of Open Aura, an open project on migraine aura. Version 0.3 · 29 November 2026.</p>
+    <div class="row"><button class="btn primary" id="aboutClose">Close</button></div>
   </div>
 </div>
 
@@ -330,6 +440,16 @@ const LV=[
     title:()=>'The relay to <em>the headache</em>',
     text:()=>'The pain signal travels along the trigeminal nerve to its ganglion, on to the brainstem, then the thalamus and cortex, where the headache is felt. When the headache is one-sided, it is usually on the same side as the wave. Timings come from animal studies and are illustrative. Drag to turn the brain.'},
 ];
+const SRC=[
+  ['Schwartz EL. Spatial mapping in the primate sensory projection. Biol Cybern, 1977.','Horton JC, Hoyt WF. The representation of the visual field in human striate cortex. Arch Ophthalmol, 1991.','Lashley KS. Patterns of cerebral integration indicated by the scotomas of migraine. Arch Neurol Psychiatry, 1941.'],
+  ['Horton JC, Hoyt WF. Arch Ophthalmol, 1991 (how each half of vision maps to the opposite hemisphere).','Hadjikhani N et al. Mechanisms of migraine aura revealed by functional MRI in human visual cortex. PNAS, 2001.'],
+  ['Hadjikhani N et al. PNAS, 2001 (the wave tracked at about 3.5 mm/min).','McLeod GA et al. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.','Fischl B et al. High-resolution intersubject averaging and a coordinate system for the cortical surface. Hum Brain Mapp, 1999 (the fsaverage brain).'],
+  ['Richards W. The fortification illusions of migraines. Sci Am, 1971.','Grüsser OJ. Migraine phosphenes and the retino-cortical magnification factor. Vision Res, 1995.','Dahlem MA and colleagues: models of the aura wave in cortex, 2004 onward.','Yacoub E et al. High-field fMRI unveils orientation columns in humans. PNAS, 2008.'],
+  ['Pietrobon D, Moskowitz MA. Chaos and commotion in the wake of cortical spreading depression and spreading depolarizations. Nat Rev Neurosci, 2014.','Takano T et al. Cortical spreading depression causes and coincides with tissue hypoxia. Nat Neurosci, 2007.','McLeod GA et al. Headache, 2025.'],
+  ['Zhang X et al. Activation of meningeal nociceptors by cortical spreading depression. J Neurosci, 2010.','Bolay H et al. Intrinsic brain activity triggers trigeminal meningeal afferents in a migraine model. Nat Med, 2002.','Karatas H et al. Spreading depression triggers headache by activating neuronal Panx1 channels. Science, 2013.','Kaag Rasmussen M et al. Trigeminal ganglion neurons are directly activated by influx of CSF solutes in a migraine model. Science, 2024.'],
+  ['Levy D, Moskowitz MA. Meningeal mechanisms and the migraine connection. Annu Rev Neurosci, 2023.','Zhang X et al. J Neurosci, 2010 (timing).','REFORM study on headache side in migraine with aura. J Headache Pain, 2024.'],
+];
+const TAGWHY={model:'Model: computed from published measurements.',data:'Anatomy: real structure, simplified.',illus:'Illustration: drawn to explain, from animal studies or a hypothesis; not recorded in a person during an aura.'};
 const RATE=[60,60,60,10,1,60,60];   // playback speed per level: the tissue is shown at real speed
 const ZMIN=1,ZMAX=LV.length;
 
@@ -421,7 +541,8 @@ stage.addEventListener('touchmove',e=>{
 },{passive:false});
 stage.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;if(!e.touches.length)swipe=null});
 addEventListener('keydown',e=>{
-  if(!$('cal').hidden||!$('settings').hidden||!$('rxSheet').hidden){if(e.key==='Escape'){closeSheets()}return}
+  if(!$('insp').hidden&&e.key==='Escape'&&$('cal').hidden&&$('settings').hidden&&$('rxSheet').hidden&&$('about').hidden){closeInsp();return}
+  if(!$('cal').hidden||!$('settings').hidden||!$('rxSheet').hidden||!$('about').hidden){if(e.key==='Escape'){closeSheets()}return}
   if(e.target.closest&&e.target.closest('input,button')&&e.code==='Space')return;
   if(e.code==='Space'){e.preventDefault();togglePlay()}
   if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();goTo(clamp(Math.floor(st.zoom+1e-3)+1,ZMIN,ZMAX))}
@@ -445,17 +566,23 @@ function renderCard(force){
   const card=$('card'),L=LV[i];
   const put=()=>{$('cNum').textContent=`Level ${i+1} · ${L.name}`;const tg=$('cTag');tg.textContent=L.tag[0];tg.className='tag '+L.tag[1];$('cTitle').innerHTML=L.title();$('cText').textContent=L.text();
     const r=typeof rxNote==='function'?rxNote(i):null,el=$('cRx');el.hidden=!r;if(r){el.innerHTML='';const b=document.createElement('b');b.textContent=rxNow().short;el.appendChild(b);if(r.here){const t=document.createElement('i');t.textContent='acts here';el.appendChild(t)}el.appendChild(document.createTextNode(' '+r.t));el.classList.toggle('here',!!r.here)}
+    const sl=$('srcList');sl.innerHTML='';const why=document.createElement('li');why.className='why';why.textContent=TAGWHY[L.tag[1]]||'';sl.appendChild(why);SRC[i].forEach(r=>{const li=document.createElement('li');li.textContent=r;sl.appendChild(li)});
+    $('cTag').title=TAGWHY[L.tag[1]]||'';
     card.classList.remove('swap')};
   if(shown<0||reduce||force){put()}else{card.classList.add('swap');setTimeout(put,220)}
   shown=i;
   dots.forEach((d,j)=>d.setAttribute('aria-current',j===i?'step':'false'));
   try{history.replaceState(null,'','#'+L.k)}catch(e){}
 }
-$('card').addEventListener('click',()=>$('card').classList.toggle('open'));
+$('card').addEventListener('click',e=>{if(e.target.closest('button,a'))return;$('card').classList.toggle('open')});
+$('srcBtn').addEventListener('click',()=>{const o=$('srcList').hidden;$('srcList').hidden=!o;$('srcBtn').setAttribute('aria-expanded',o?'true':'false')});
+$('aboutBtn').addEventListener('click',()=>{$('about').hidden=false;$('aboutClose').focus()});
+$('aboutClose').addEventListener('click',closeSheets);
+$('about').addEventListener('click',e=>{if(e.target===$('about'))closeSheets()});
 
 /* ---------- sheets ---------- */
 function openCal(){$('cal').hidden=false;step(0)}
-function closeSheets(){$('cal').hidden=true;$('settings').hidden=true;$('rxSheet').hidden=true}
+function closeSheets(){$('cal').hidden=true;$('settings').hidden=true;$('rxSheet').hidden=true;$('about').hidden=true}
 function step(n){document.querySelectorAll('#cal [data-step]').forEach(s=>s.hidden=+s.dataset.step!==n);
   const f=document.querySelector(`#cal [data-step="${n}"] .btn.primary`);if(f)f.focus();if(n===1)drawCard();if(n===2)drawDist()}
 const CARD_W=85.6,CARD_H=53.98;
@@ -541,12 +668,98 @@ function rxNote(i){
   }
   return null;
 }
+/* ---------- point and ask ---------- */
+const K=17.3,A=0.75,PHI=70*Math.PI/180;
+const f2c=(x,y)=>{const u=x+A;return [K*Math.log(Math.hypot(u,y)),K*Math.atan2(y,u)]};
+st.pin=null;   // a spot in your vision, in degrees from the centre of gaze (dx right, dy up), linked across levels
+let inspCtx='',askAbort=null,sample=null;
+const fd=(v,d=1)=>Math.abs(v).toFixed(d);
+function fieldDesc(dx,dy){const E=Math.hypot(dx,dy);return E<0.3?'right at the centre of your gaze':`${fd(E)}° from the centre of your gaze, in the ${dx>=0?'right':'left'} half, ${Math.abs(dy)<0.3?'on the horizontal':(dy>0?'above':'below')+' the horizontal'}`}
+function arrivalFor(dx,dy){   // when the level-1 arc would reach this spot, or null
+  const x=st.side*dx;if(x<=0)return null;
+  const t0=st.th0*Math.PI/180,[w0r,w0i]=f2c(st.E0*Math.cos(t0),st.E0*Math.sin(t0)),[wr,wi]=f2c(x,dy),dr=wr-w0r,di=wi-w0i;
+  if(Math.abs(Math.atan2(di,dr))>PHI)return null;return Math.max(0,(Math.hypot(dr,di)-0.3)/st.v)}
+const REG_TXT={2:'Visual area V2 wraps around V1 and has its own map of vision, helping process shapes and edges.',3:'Part of the touch strip, which maps the body. A wave here would cause tingling in the leg on the opposite side (uncommon).',4:'Part of the touch strip that maps the trunk. A wave here would cause tingling on the opposite side of the body.',5:'Part of the touch strip that maps the arm. During a sensory aura, tingling often creeps up the arm.',6:'The hand area of the touch strip. Sensory auras most often start as pins and needles in the hand, on the opposite side.',7:'The face and mouth area of the touch strip. Tingling here together with the hand is called cheiro-oral.',8:"The motor strip. Typical auras don't reach it; weakness during an aura is hemiplegic migraine, which is rare and needs a doctor's assessment.",9:"Wernicke's area, involved in understanding language, usually on the left. A wave here can make words hard to understand or find.",10:"Broca's area, involved in producing speech, usually on the left. A wave here can make speech jumbled or slow.",11:'Area MT, which handles motion. If a wave reaches it, moving things may look jerky (rarely described).'};
+const PAIN_TXT={G:['The trigeminal ganglion',"The cell bodies of the trigeminal nerve, which carries pain from the face and the brain's coverings. Signals from the lining arrive here first."],N:['The brainstem relay','The trigeminal nucleus caudalis: the first relay for head pain. With repeated input it can become sensitised, so even touch on the skin can hurt (allodynia).'],T:['The thalamus','Relays the pain signal up to the cortex, where it is felt as headache.']};
+function showInsp(kick,title,text,acts,ctx){
+  $('iKick').textContent=kick;$('iTitle').textContent=title;$('iText').textContent=text;inspCtx=ctx||title+'. '+text;
+  const box=$('iActs');box.innerHTML='';(acts||[]).forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.addEventListener('click',f);box.appendChild(b)});
+  box.hidden=!(acts&&acts.length);$('askAns').hidden=true;$('askIn').value='';$('insp').hidden=false;
+}
+function closeInsp(){$('insp').hidden=true;if(askAbort)askAbort.abort()}
+$('iClose').addEventListener('click',closeInsp);
+function ring(x,y){if(reduce)return;const r=document.createElement('div');r.className='tapring';r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),950)}
+const clearAct=['Clear pin',()=>{st.pin=null;closeInsp()}];
+function inspectField(dx,dy){
+  st.pin={dx,dy};
+  const hemi=dx>=0?'left':'right',same=st.side*dx>0,v=brain&&brain.v1Point(dx,dy),at=arrivalFor(dx,dy);
+  const where=v?` It is handled by your ${hemi} primary visual cortex, about ${Math.round(v.mmFromPole)} mm forward from the back tip (estimated from the average map).`:'';
+  const when=!same?' Your aura is in the other half of vision, so this wave never reaches it: each hemisphere handles the opposite half.':at!==null?` In this model the arc reaches it about ${fmt(at)} after the aura starts.`:' In this model the arc curves past it without reaching it.';
+  showInsp('A spot in your vision','A point '+fieldDesc(dx,dy),"Pinned: you'll see the same spot marked on the brain."+where+when,[['Show it on the brain',()=>goTo(3)],clearAct],`a point in the visual field ${fieldDesc(dx,dy)}, handled by the ${hemi} V1 about ${v?Math.round(v.mmFromPole):'?'} mm from the occipital pole.${when}`);
+}
+function handleTap(x,y){
+  const z=st.zoom,i=nearest();ring(x,y);
+  if(i===0){const cx=crossX(cssW),ppd=ppdFor(cssW);inspectField((x-cx)/ppd,(cssH/2-y)/ppd);return}
+  if(i>=3&&i<=5){const pt=brain?brain.painTimes():{nerve:Infinity};const r=micro.inspect(clamp(z,4,6),x,y,{t:st.t,v:st.v,waveMax:brain?brain.waveMax():71,passT:isFinite(pt.nerve)?pt.nerve-15:Infinity,nerveT:pt.nerve});
+    showInsp(LV[i].name+' · illustration',r.title,r.text,[],`${r.ctx} (level ${i+1}, ${LV[i].name}, which is an illustration)`);return}
+  if(!T)return;
+  const nx=x/cssW*2-1,ny=-(y/cssH)*2+1;
+  // the pain relay: the labelled stations first
+  if(i===6){const A2=brain.painAnchors(),pt=brain.painTimes();if(A2){for(const k of ['G','N','T']){const q=A2[k],v=new THREE.Vector3(q[0],q[1],q[2]).project(T.camera),sx=(v.x+1)/2*cssW,sy=(1-v.y)/2*cssH;
+    if(Math.hypot(sx-x,sy-y)<44){const X=rxNow(),blk=isFinite(pt.blocked)&&(k==='T'||(k==='N'&&X&&X.at==='gang'));
+      const st2=blk?` With the ${X.short.toLowerCase()} chosen, the model shows the signal stopping before here.`:isFinite(pt.head)?` In this model it becomes active at about ${fmt(k==='G'?pt.nerve+1:k==='N'?pt.nerve+2.5:pt.head)}.`:'';
+      showInsp('Pain relay',PAIN_TXT[k][0],PAIN_TXT[k][1]+st2,[],PAIN_TXT[k][0]+'. '+PAIN_TXT[k][1]+st2);return}}}}
+  // your vision floating ahead (pathway level)
+  if(i===1&&plane&&plane.visible){const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(nx,ny),T.camera);const h=rc.intersectObject(plane,false)[0];
+    if(h&&h.uv){const tw=texC.width,th=texC.height,k=tw/cssW,ppd=ppdFor(cssW)*k,cx=crossX(cssW)*k;inspectField((h.uv.x*tw-cx)/ppd,(th/2-(1-h.uv.y)*th)/ppd);return}}
+  const p=brain.pick(nx,ny);
+  if(!p){showInsp('Nothing here','Tap the brain','Tap the surface of the brain to see what that area does'+(i===6?', or one of the labelled pain stations.':(i===1?', or your vision floating ahead.':'.')));return}
+  const hemiTxt=p.hemi+' hemisphere';
+  if(p.field){st.pin={dx:p.field.dx,dy:p.field.dy};const arr=p.arrive!=null?` The wave reaches this patch at about ${fmt(p.arrive)}.`:" The wave doesn't reach this patch in this scenario.";
+    showInsp('Primary visual cortex (V1)','This patch sees a spot '+fieldDesc(p.field.dx,p.field.dy),`Part of the ${hemiTxt}'s map of vision. Pinned: you'll see the same spot marked in your vision.${arr}`,[['Show it in your vision',()=>goTo(1)],clearAct],`a patch of V1 in the ${hemiTxt} that handles a point ${fieldDesc(p.field.dx,p.field.dy)}.${arr}`);return}
+  const txt=REG_TXT[p.region]||'Cortex without a map you would notice during an aura. A wave here may cause no symptoms at all: a "silent" wave, which is a hypothesis.';
+  const arr=p.arrive!=null?` The wave reaches here at about ${fmt(p.arrive)} in this scenario.`:'';
+  showInsp('Brain area',p.name||'Cortex · '+hemiTxt,txt+arr,[],`${p.name||'unmapped cortex'} in the ${hemiTxt}. ${txt}${arr}`);
+}
+let down=null;
+stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+stage.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(d<8&&dt<450&&!pinch)handleTap(e.clientX,e.clientY)});
+// the pin, drawn in your vision (flat and floating) and on the brain
+function drawPin(c2,W,H,ppd,cx,scale){
+  if(!st.pin)return;const x=cx+st.pin.dx*ppd,y=H/2-st.pin.dy*ppd;if(x<-20||x>W+20||y<-20||y>H+20)return;
+  const r=10*scale,pulse=reduce?1:1+0.15*Math.sin(performance.now()/1000*3);
+  c2.save();c2.setTransform(1,0,0,1,0,0);c2.globalAlpha=1;c2.strokeStyle='rgba(255,230,176,.95)';c2.lineWidth=2*scale;c2.shadowColor='rgba(243,196,106,.9)';c2.shadowBlur=12*scale;
+  c2.beginPath();c2.arc(x,y,r*pulse,0,7);c2.stroke();c2.fillStyle='rgba(255,230,176,.95)';c2.beginPath();c2.arc(x,y,2.4*scale,0,7);c2.fill();c2.restore();
+}
+let pinMesh=null;
+if(T){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(3,16,12),new THREE.MeshBasicMaterial({color:0xffe6b0,depthTest:false,transparent:true})));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(8,20,14),new THREE.MeshBasicMaterial({color:0xf3c46a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false})));
+  g.children.forEach(m=>{m.renderOrder=999});g.visible=false;T.scene.add(g);pinMesh=g}   // drawn after the see-through brain so it stays visible
+function updatePin(z){
+  if(!pinMesh)return;const show=!!st.pin&&z>1.5&&z<3.4&&brain&&brain.ready();pinMesh.visible=show;if(!show){$('pinLab').hidden=true;return}
+  const v=brain.v1Point(st.pin.dx,st.pin.dy);if(!v){pinMesh.visible=false;return}pinMesh.position.set(v.pos[0],v.pos[1],v.pos[2]);
+  const s=reduce?1:1+0.18*Math.sin(performance.now()/1000*3);pinMesh.scale.setScalar(s*(z<2.5?1.6:1));
+  const pv=pinMesh.position.clone().project(T.camera),pl=$('pinLab');pl.hidden=!(z>2.6&&pv.z<1);pl.style.left=((pv.x+1)/2*cssW)+'px';pl.style.top=((1-pv.y)/2*cssH)+'px';
+}
+// ask: the page's own question box, using Claude through the artifact runtime
+(async()=>{try{sample=window.claude&&await window.claude.use('sample')}catch(e){sample=null}if(sample)$('ask').hidden=false})();
+const FACTS=`Reviewed facts for Journey Through a Migraine (Open Aura). Aura comes from cortical spreading depression (CSD): a slow wave of intense firing then silence, moving about 3 mm/min (range 2-5) across visual cortex; tracked in area V3A by fMRI (Hadjikhani 2001); recorded with depth electrodes during one person's aura in 2025 (McLeod, a single case). Each hemisphere handles the opposite half of vision, so the aura stays on one side and closing one eye doesn't remove it. Central vision maps to the occipital pole and gets far more cortex (Horton & Hoyt 1991: k 17.3 mm, a 0.75 deg), so the arc grows and speeds up as it moves outward. Zigzags: a leading but unproven explanation is that the front lights orientation columns (Richards 1971); human columns are about 1.4-1.8 mm apart (Yacoub 2008). Neurons fire in a burst then fall silent for minutes while extracellular potassium (about 30-60 mM) and glutamate rise (animal data). In rats, meningeal pain fibres often switch on about 15 min after CSD (Zhang 2010, about half of experiments); such fibres release CGRP, which widens vessels; CSF solutes may also reach the trigeminal ganglion directly (2024). Not shown directly in people. The brain itself has no pain sensors. Pain relay: trigeminal nerve, ganglion, brainstem (trigeminal nucleus caudalis), thalamus, cortex. When one-sided, the headache is usually on the wave's side. Treatments: older preventives made rat cortex harder to tip into CSD after weeks of dosing (Ayata 2006); triptans taken during aura did not prevent headache in two trials; about a third are pain-free at 2 h with triptans or lasmiditan in trials; gepants block the CGRP receptor; CGRP antibodies mop up CGRP outside the brain; single-pulse TMS gave 39% vs 22% pain-free at 2 h in migraine with aura (Lipton 2010). Red flags needing urgent care: first-ever aura, sudden onset, weakness, trouble speaking, vision loss in one eye, aura over 60 minutes.`;
+async function ask(q){
+  if(!sample||!q.trim())return;if(askAbort)askAbort.abort();askAbort=new AbortController();
+  const ans=$('askAns');ans.hidden=false;ans.className='ans wait';ans.textContent='Thinking…';
+  const prompt=`You are the guide inside an educational 3D experience about migraine aura. Answer the learner's question in plain, warm language in at most 110 words. Rely on the reviewed facts below and well-established science; when something is unproven or comes from animal studies, say so briefly. Never give personal medical advice: if they describe their own symptoms or treatment choices, suggest talking with a doctor, and if anything sounds like a red flag, say to seek urgent care. No markdown, no lists.\n\n${FACTS}\n\nRight now: level ${nearest()+1} of 7 (${LV[nearest()].name}), minute ${fmt(st.t)} of the aura${rxNow()?', treatment shown: '+rxNow().name:''}. The learner tapped: ${inspCtx}\n\nQuestion: ${q}`;
+  try{const r=await sample(prompt,{signal:askAbort.signal,onText:({text})=>{ans.className='ans';ans.textContent=text}});ans.className='ans';ans.textContent=r.text}
+  catch(e){if(e&&e.name==='AbortError')return;ans.className='ans wait';ans.textContent=e&&e.code==='not_granted'?'Asking needs permission, which was declined.':e&&e.code==='rate_limited'?'Too many questions just now. Try again in a moment.':'Could not get an answer just now.';if(e&&e.code==='not_granted')$('ask').hidden=true}
+}
+$('askForm').addEventListener('submit',e=>{e.preventDefault();ask($('askIn').value)});
+document.querySelectorAll('#askSugg button').forEach(b=>b.addEventListener('click',()=>{$('askIn').value=b.textContent;ask(b.textContent)}));
+
 let nudgeT=0;
 function startJourney(){if(!store.get('oa-nudged',0)){nudgeT=setTimeout(()=>{$('nudge').hidden=false},9000)}}
 function hideNudge(soft){if(soft)return;clearTimeout(nudgeT);if(!$('nudge').hidden){$('nudge').hidden=true}store.set('oa-nudged',1)}
 
 /* ---------- frame ---------- */
-let last=performance.now(),texTick=0;
+let last=performance.now(),texTick=0,splashDone=false;
 const fmt=t=>Math.floor(t)+':'+String(Math.floor((t%1)*60)).padStart(2,'0');
 const plabs=[...document.querySelectorAll('#plabs .plab')];
 function frame(now){
@@ -558,9 +771,11 @@ function frame(now){
   // level 1 is drawn flat at full resolution; from there the same image hands over to the plane in 3D
   const fo=1-sm(1.015,1.16,z);
   fieldC.style.opacity=fo;fieldC.style.visibility=fo<=0.001?'hidden':'visible';
-  if(fo>0.001)field.render(now);
+  if(fo>0.001){field.render(now);drawPin(fieldC.getContext('2d'),fieldC.width,fieldC.height,ppdFor(cssW)*dpr,crossX(cssW)*dpr,dpr)}
   if(plane){const d=PD+120*sm(1,2,z),k=d/PD,a=cssW/cssH;plane.position.z=EYE.z+d;plane.scale.set(planeBase*a*k,planeBase*k,1)}   // drifts out as you leave the eyes, keeping its size as seen from them
-  if(plane){plane.visible=z<3.6;if(z>1.001&&plane.visible){if((texTick++&(phoneish?1:0))===0){texField.render(now);tex.needsUpdate=true}plane.material.opacity=1-0.45*sm(2.3,3,z);edge.material.opacity=0.55*sm(1.05,1.4,z)*(1-0.5*sm(2.3,3,z))}}
+  if(plane){plane.visible=z<3.6;if(z>1.001&&plane.visible){if((texTick++&(phoneish?1:0))===0){texField.render(now);{const k=texC.width/cssW;drawPin(texC.getContext('2d'),texC.width,texC.height,ppdFor(cssW)*k,crossX(cssW)*k,k*1.6)}tex.needsUpdate=true}plane.material.opacity=1-0.45*sm(2.3,3,z);edge.material.opacity=0.55*sm(1.05,1.4,z)*(1-0.5*sm(2.3,3,z))}}
+  updatePin(z);
+  if(!splashDone&&(!brain||brain.ready()||now>9000)){splashDone=true;$('splash').classList.add('gone');setTimeout(()=>$('splash').remove(),800)}
   // playback speed follows the level: the tissue is shown at real speed
   st.rate=RATE[nearest()];
   if(brain){

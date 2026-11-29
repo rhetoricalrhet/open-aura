@@ -195,7 +195,43 @@ function create(cv){
     }else drawTissue(now,ctx,1,clamp(m-5,0,1),1);
     g.globalAlpha=1;
   }
-  return {layout,render};
+  // what is under a tap (CSS pixels), using the same geometry as render
+  function inspect(m,xc,yc,ctx){
+    const x=xc*dpr,y=yc*dpr,fr=front(ctx),mm=v=>v<1?Math.round(v*1000)+' µm':v.toFixed(1)+' mm';
+    if(m<4.5){
+      const ppmm=Math.min(W,H)/5.5,xF=W*0.56,cy=H*0.5,X=fr.F+(x-xF)/ppmm,Y=(y-cy)/ppmm,[o]=ori(X,Y);
+      let ang=Math.round(((o*180/Math.PI)+180)%180);
+      const s=fr.started?fr.F-X:null;
+      let state;
+      if(!fr.started)state='The wave has not started yet.';
+      else if(fr.amp<0.05&&s<0)state='The wave stopped before reaching it.';
+      else if(s<-0.15)state=`The front is ${mm(-s)} away and reaches it in about ${Math.max(1,Math.round(-s/ctx.v*60))} seconds.`;
+      else if(s<=0.15)state='The front is passing it right now: it is firing, and may be part of the zigzag you see.';
+      else state=`The front passed it ${Math.max(1,Math.round(s/ctx.v*60))} seconds ago; it is now silent, part of the blind patch.`;
+      return {kind:'column',title:`An orientation column · prefers ${ang}° edges`,text:`Neurons in this column respond best to edges tilted about ${ang}°. ${state} The map is generated to look like measured human maps, with columns about 1.5 mm apart.`,ctx:`orientation column preferring ${ang} degree edges; ${state}`};
+    }
+    const pan=clamp(m-5,0,1),ppmm=Math.min(W,H)/(0.62*(1+0.75*ease(pan))),xF=W*0.55,cy=H*0.5;
+    const spotX=isFinite(ctx.passT)?ctx.v*ctx.passT:fr.F,ride=1-ease(pan),viewX=ride*fr.F+(1-ride)*spotX,camY=0.32+(-0.43-0.32)*ease(pan);
+    const X=viewX+(x-xF)/ppmm,Y=camY+(y-cy)/ppmm;
+    const on=isFinite(ctx.nerveT)&&ctx.t>=ctx.nerveT;
+    if(Y<-0.64)return {kind:'skull',title:'Above the lining',text:'Beyond the dura is the inner surface of the skull. Nothing here is involved in the aura.',ctx:'the space above the dura, toward the skull'};
+    if(Y<-0.38){
+      if(Math.abs(Y+0.5)<0.03)return {kind:'artery',title:'A small artery in the dura',text:`Branches of the middle meningeal artery run in the dura. ${on?'CGRP released by nearby pain fibres is widening it now (in animal studies).':'In animal studies, CGRP released by pain fibres widens these vessels.'} Widening alone probably doesn't cause the pain; the nerve activity does.`,ctx:`meningeal artery in the dura; ${on?'currently widened by CGRP':'not yet widened'}`};
+      for(const f of fibres){const k=Math.max(0,Math.min(f.pts.length-1,Math.round((((X%TILE)+TILE)%TILE+0.2)/0.05)));if(Math.abs(f.pts[k][1]-Y)<0.02)return {kind:'fibre',title:'A trigeminal pain fibre',text:`Branches of the trigeminal nerve run through the dura and carry pain signals to the trigeminal ganglion. ${on?'It is firing now and releasing CGRP.':isFinite(ctx.nerveT)?`In rats, fibres like this switched on about 15 minutes after the wave; here at about ${Math.floor(ctx.nerveT)} min.`:'No wave reached this spot, so it stays quiet.'}`,ctx:`trigeminal pain fibre in the dura; ${on?'firing and releasing CGRP':'quiet'}`}}
+      return {kind:'dura',title:'The dura, the brain\'s outer lining',text:'A tough membrane under the skull, rich in pain-sensing nerve fibres and blood vessels. The brain itself has no pain sensors; headache pain is thought to start in coverings like this.',ctx:'dura mater, the outer brain lining'};
+    }
+    if(Y<-0.03)return {kind:'csf',title:'Arachnoid and fluid space',text:`A web-like membrane and the cerebrospinal fluid around the brain. ${isFinite(ctx.passT)&&ctx.t>ctx.passT?'Signals released by the wave (potassium, glutamate, inflammatory molecules) are thought to diffuse through here toward the dura, based on animal studies.':'After the wave passes beneath, signals are thought to diffuse through here.'}`,ctx:'arachnoid and CSF space between cortex and dura'};
+    // cortex: nearest neuron in the repeating tile
+    let best=null,bd=0.035;
+    const k0=Math.floor(X/TILE);for(let k=k0-1;k<=k0+1;k++)for(const c of cells){const d=Math.hypot(k*TILE+c.x-X,c.y-Y);if(d<bd){bd=d;best={c,X:k*TILE+c.x}}}
+    if(best){const s=fr.started?fr.F-best.X:-9;let st;
+      if(!fr.started||s<-0.04)st=fr.started&&fr.ended?'The wave stopped before reaching it, so it is resting normally.':'It is resting, firing now and then as usual.';
+      else if(s<=0.04)st='The front is here: it is firing in an intense burst.';
+      else st=`The front passed ${Math.max(1,Math.round(s/ctx.v*60))} seconds ago. It is silent and slightly swollen, and will stay quiet for several minutes before recovering.`;
+      return {kind:'neuron',title:'A pyramidal neuron',text:`The main signalling cells of the cortex. ${st} Based on animal recordings.`,ctx:`pyramidal neuron in visual cortex; ${st}`}}
+    return {kind:'space',title:'The space between cells',text:`Cyan dots stand for potassium and gold for glutamate. During the wave, potassium outside the cells rises several-fold (to about 30-60 mM in animal studies) and glutamate floods out, which helps the wave spread to neighbouring cells. Shown far larger and sparser than real.`,ctx:'extracellular space with potassium and glutamate'};
+  }
+  return {layout,render,inspect};
 }
 window.AuraMicro={create};
 })();
