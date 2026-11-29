@@ -1,0 +1,36 @@
+name: Accuracy report
+description: A claim that is wrong, out of date or overstated
+title: "[Accuracy] "
+labels: ["accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. Corrections from people who know the science are the most valuable contribution to Open Aura.
+  - type: dropdown
+    id: page
+    attributes:
+      label: Where is it?
+      options: [Journey Through a Migraine, Aura Simulator, The guide, Home page, Research notes, Other]
+    validations: {required: true}
+  - type: textarea
+    id: quote
+    attributes:
+      label: The exact text
+      description: Copy the claim as it appears, and say which level, chapter or section.
+    validations: {required: true}
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong, and what it should say
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Ideally a primary paper, systematic review or guideline (first author, year, journal, link or DOI).
+    validations: {required: true}
+  - type: input
+    id: expertise
+    attributes:
+      label: Your background (optional)
+      description: For example, neurologist, headache researcher, nurse, person with aura. Helps us weigh the report; never required.

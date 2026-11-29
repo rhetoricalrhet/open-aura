@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest a feature, level, translation or accessibility fix
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you add or change, and who would it help?
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (if it's about the science)
+      description: Sources that support it, so it can be labelled honestly.

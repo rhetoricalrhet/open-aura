@@ -34,6 +34,14 @@ The script adds the standard page header that Claude artifacts add automatically
 
 To publish with GitHub Pages: in the repository's Settings → Pages, set the source to the `main` branch and the `/docs` folder. GitHub Pages on a private repository needs a paid GitHub plan; on a free plan the repository must be public.
 
+## Licence
+
+- **Code:** MIT (`LICENSE`).
+- **Written content, illustrations and research notes:** CC BY 4.0 (`LICENSE-CONTENT.md`). Share and adapt freely, with credit to Open Aura.
+- **Brain data:** the FreeSurfer Software License (`licenses/brain-data-LICENSE.txt`).
+
+Want to help? See `CONTRIBUTING.md`. Corrections with a source are especially welcome.
+
 ## Credits
 
 3D brain data: FreeSurfer fsaverage, © The General Hospital Corporation (MGH), obtained via the MNE-Python fsaverage package, used and modified under the FreeSurfer Software License. This project is not endorsed by MGH. The conversion script is in `tools/fsconvert.py`.

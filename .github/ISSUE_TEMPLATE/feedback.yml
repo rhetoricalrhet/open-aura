@@ -1,0 +1,38 @@
+name: Feedback
+description: Tell us how the site worked for you
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for trying Open Aura. Please don't share personal medical details here; issues are public.
+  - type: dropdown
+    id: page
+    attributes:
+      label: What did you try?
+      multiple: true
+      options: [Journey Through a Migraine, Aura Simulator, The guide, Home page]
+    validations: {required: true}
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Phone, Tablet, Laptop or desktop]
+  - type: textarea
+    id: clear
+    attributes:
+      label: What was clear or helpful?
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing, slow or broken?
+  - type: textarea
+    id: explain
+    attributes:
+      label: In five sentences or fewer, how does an aura lead to a headache? (optional)
+      description: This helps us see whether the site teaches what it should. There are no wrong answers.
+  - type: dropdown
+    id: aura
+    attributes:
+      label: If you get aura yourself, did the true-size aura look like yours?
+      options: [I don't get aura, Very like mine, Somewhat like mine, Not like mine]

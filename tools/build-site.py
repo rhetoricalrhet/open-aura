@@ -15,6 +15,7 @@ Usage:  python3 tools/build-site.py      (from the repo root)
 import os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = 'https://rhetoricalrhet.github.io/open-aura/'   # the public address, for share previews
 OUT = os.path.join(ROOT, 'docs')
 
 PAGES = {                      # source file -> published file
@@ -24,7 +25,7 @@ PAGES = {                      # source file -> published file
     'migraine-aura.html': 'migraine-aura.html',
 }
 ASSETS = ['brain3d.js', 'brain-fsavg6.js', 'aura-field.js', 'aura-micro.js',
-          'licenses/brain-data-LICENSE.txt']
+          'licenses/brain-data-LICENSE.txt', 'share.png']
 # claude.ai links to our own pages -> local files
 LINKS = {
     'https://claude.ai/artifact/XoMQzWo1StDTeSMJLQp5KM': 'aura-simulator.html',
@@ -42,6 +43,14 @@ HEAD = '''<!doctype html>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{base}{dst}">
+<meta property="og:image" content="{base}share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Aura: migraine aura, from the first shimmer to the headache">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{base}{dst}">
 <meta name="theme-color" content="#05060c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cpath d='M18 44a18 18 0 0 1 28-26' fill='none' stroke='%23f3c46a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23ffe6b0'/%3E%3C/svg%3E">
 <style>:root{{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
@@ -68,7 +77,7 @@ def build():
         html = re.sub(r'<meta name="claude:[^"]*"[^>]*>\s*', '', html)
         for a, b in LINKS.items():
             html = html.replace(a, b)
-        page = HEAD.format(title=title, desc=DESC.get(dst, '')) + html + TAIL
+        page = HEAD.format(title=title, desc=DESC.get(dst, ''), base=BASE, dst='' if dst == 'index.html' else dst) + html + TAIL
         open(os.path.join(OUT, dst), 'w', encoding='utf-8').write(page)
     for a in ASSETS:
         d = os.path.join(OUT, a)
