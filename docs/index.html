@@ -13,20 +13,30 @@
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<script>(function(){try{if(localStorage.getItem("oa-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}})();</script>
 <style>
 /* Open Aura home. The same single dark world as the Journey: night blues, aura gold as the
    signature, cyan for anatomy and data, violet for illustration, coral for pain. */
 :root{
+  /* Open Aura atlas palette: dark by default (easier on light-sensitive eyes), light is an opt-in on warm paper.
+     Yellow means the aura wave and time; steel blue marks anatomy and data; coral marks pain and warnings. */
   color-scheme:dark;
-  --night:#05060c;--deep:#0b0e1b;--glass:rgba(16,19,34,.6);--line:rgba(196,204,255,.13);--line-hi:rgba(196,204,255,.26);
-  --ink:#eef0fb;--soft:#c5cae4;--muted:#8d95b8;
-  --aura:#f3c46a;--aura-hot:#ffe6b0;--aura-dim:rgba(243,196,106,.14);
-  --data:#6fd3e6;--illus:#b8a0ff;--pain:#ff7482;
-  --f-title:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --f-body:"Instrument Sans","Helvetica Neue",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --night:#121417;--deep:#1a1d21;--glass:rgba(26,29,33,.72);--line:rgba(235,231,223,.1);--line-hi:rgba(235,231,223,.2);
+  --ink:#ebe7df;--soft:#c3bfb6;--muted:#8f8b83;
+  --aura:#f0c24b;--aura-hot:#f7d98a;--aura-dim:rgba(240,194,75,.14);
+  --data:#9db4cc;--illus:#ad9fd0;--pain:#e88a7a;--plate:#0d0f12;
+  --f-title:"IBM Plex Sans","Helvetica Neue",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --night:#f2eee6;--deep:#faf8f3;--glass:rgba(250,248,243,.82);--line:rgba(29,31,34,.12);--line-hi:rgba(29,31,34,.24);
+  --ink:#1d1f22;--soft:#3f4246;--muted:#6b675f;
+  --aura:#9a6f0e;--aura-hot:#7d5a0b;--aura-dim:rgba(154,111,14,.12);
+  --data:#3d5973;--illus:#6a5a9a;--pain:#b0463a;--plate:#15181c;
 }
 *{box-sizing:border-box}
 body{background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -35,61 +45,63 @@ a{color:inherit}
 .mono{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase}
 
 /* top */
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(5,6,12,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--night) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:11;background:var(--night)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.8rem}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
 .brand svg{width:1.7rem;height:1.7rem}
-.brand b{font-family:var(--f-title);font-weight:400;font-size:1.3rem;letter-spacing:.01em}
+.brand b{font-family:var(--f-title);font-weight:600;font-size:1.05rem;letter-spacing:-.01em}
 nav.links{display:flex;gap:.2rem;flex-wrap:wrap}
 nav.links a{font-size:.85rem;font-weight:600;color:var(--soft);text-decoration:none;padding:.4rem .7rem;border-radius:999px}
 nav.links a:hover{color:var(--ink);background:var(--glass)}
-nav.links a:focus-visible,.btn:focus-visible,.card a:focus-visible{outline:2px solid var(--aura);outline-offset:2px}
+nav.links a:focus-visible,.btn:focus-visible,.card a:focus-visible,.oa-theme:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+.oa-theme{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;margin-left:.3rem}
+.oa-theme:hover{color:var(--ink)}
 
 /* hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 30% 50%,rgba(5,6,12,.2),rgba(5,6,12,.85) 75%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 30% 50%,color-mix(in srgb,var(--night) 20%,transparent),color-mix(in srgb,var(--night) 86%,transparent) 75%);pointer-events:none}
 .hero .wrap{position:relative;z-index:1;padding-block:clamp(4rem,12vw,8.5rem) clamp(3.5rem,9vw,6.5rem)}
-.hero .mono{color:var(--aura)}
-.hero h1{font-family:var(--f-title);font-weight:400;font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.02;letter-spacing:-.015em;margin:.6rem 0 1.1rem;max-width:14ch;text-wrap:balance}
-.hero h1 em{color:var(--aura-hot)}
+.hero .mono{color:var(--muted)}
+.hero h1{font-family:var(--f-title);font-weight:600;font-size:clamp(2.4rem,6.2vw,4.6rem);line-height:1.04;letter-spacing:-.032em;margin:.7rem 0 1.1rem;max-width:15ch;text-wrap:balance}
+.hero h1 .dim{color:var(--muted)}
 .hero p.lede{font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--soft);max-width:38rem;margin:0}
 .ctas{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
 .btn{display:inline-flex;align-items:center;gap:.5rem;height:3rem;padding:0 1.35rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;border:1px solid var(--line-hi);color:var(--ink)}
-.btn.primary{background:var(--aura);border-color:transparent;color:#2a1d05;box-shadow:0 0 30px rgba(243,196,106,.3)}
-.btn.primary:hover{background:var(--aura-hot)}
-.btn:not(.primary):hover{border-color:var(--aura);color:var(--aura-hot)}
+.btn.primary{background:var(--ink);border-color:transparent;color:var(--night)}
+.btn.primary:hover{background:var(--soft)}
+.btn:not(.primary):hover{border-color:var(--ink)}
 .btn svg{width:1rem;height:1rem}
 .trust{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:2.2rem;font-size:.82rem;color:var(--muted)}
 .trust span{display:inline-flex;align-items:center;gap:.45rem}
-.trust i{width:.45rem;height:.45rem;border-radius:50%;background:var(--aura);display:inline-block}
+.trust i{width:.45rem;height:.45rem;border-radius:1px;background:var(--data);display:inline-block}
 
 /* sections */
 section.block{padding-block:clamp(3rem,8vw,5.5rem)}
 .sh{display:grid;gap:.5rem;margin-bottom:2rem;max-width:44rem}
 .sh .mono{color:var(--muted)}
-.sh h2{font-family:var(--f-title);font-weight:400;font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.08;margin:0;text-wrap:balance}
+.sh h2{font-family:var(--f-title);font-weight:600;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
 .sh p{margin:0;color:var(--soft)}
 
 /* the three experiences */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 @media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
-.card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(22,26,46,.75),rgba(11,14,27,.75));border:1px solid var(--line);border-radius:22px;padding:1.3rem 1.3rem 1.2rem;min-width:0;transition:border-color .3s var(--ease),transform .3s var(--ease)}
+.card{position:relative;display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.3rem 1.2rem;min-width:0;transition:border-color .3s var(--ease),transform .3s var(--ease)}
 .card:hover{border-color:var(--line-hi);transform:translateY(-2px)}
-.card.feature{border-color:rgba(243,196,106,.35);box-shadow:0 0 0 1px rgba(243,196,106,.08),0 20px 60px rgba(0,0,0,.35)}
-.card .art{height:9.5rem;border-radius:14px;background:#070912;border:1px solid var(--line);margin-bottom:1.1rem;overflow:hidden;display:grid;place-items:center}
+.card.feature{border-color:var(--line-hi)}
+.card .art{height:9.5rem;border-radius:8px;background:var(--plate);border:1px solid var(--line);margin-bottom:1.1rem;overflow:hidden;display:grid;place-items:center}
 .card .art svg{width:100%;height:100%}
 .card .kick{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
-.card .kick .mono{color:var(--aura)}
-.badge{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .45rem;border-radius:999px;background:var(--aura);color:#2a1d05}
-.card h3{font-family:var(--f-title);font-weight:400;font-size:1.65rem;line-height:1.1;margin:0 0 .5rem}
+.card .kick .mono{color:var(--muted)}
+.badge{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.1rem .4rem;border-radius:3px;border:1px solid var(--line-hi);color:var(--soft)}
+.card h3{font-family:var(--f-title);font-weight:600;font-size:1.3rem;line-height:1.2;letter-spacing:-.015em;margin:0 0 .5rem}
 .card p{margin:0;color:var(--soft);font-size:.95rem}
 .card ul{margin:.8rem 0 1.1rem;padding:0;list-style:none;display:grid;gap:.35rem;font-size:.88rem;color:var(--soft)}
 .card ul li{padding-left:1.1rem;position:relative}
-.card ul li::before{content:"";position:absolute;left:0;top:.62em;width:.42rem;height:1px;background:var(--aura)}
-.card .go{margin-top:auto;display:inline-flex;align-items:center;gap:.45rem;font-weight:600;color:var(--aura-hot);text-decoration:none;font-size:.95rem}
-.card .go::after{content:"";position:absolute;inset:0;border-radius:22px}
+.card ul li::before{content:"";position:absolute;left:0;top:.62em;width:.42rem;height:1px;background:var(--muted)}
+.card .go{margin-top:auto;display:inline-flex;align-items:center;gap:.45rem;font-weight:600;color:var(--ink);text-decoration:none;font-size:.95rem}
+.card .go::after{content:"";position:absolute;inset:0;border-radius:14px}
 .card .go svg{width:1rem;height:1rem;transition:transform .3s var(--ease)}
 .card:hover .go svg{transform:translateX(3px)}
 
@@ -101,12 +113,12 @@ section.block{padding-block:clamp(3rem,8vw,5.5rem)}
 .hcell p{margin:0;color:var(--soft);font-size:.92rem}
 .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
 .tag{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:999px;border:1px solid}
-.tag.data{color:var(--data);border-color:rgba(111,211,230,.4);background:rgba(111,211,230,.12)}
-.tag.model{color:var(--aura);border-color:rgba(243,196,106,.4);background:var(--aura-dim)}
-.tag.illus{color:var(--illus);border-color:rgba(184,160,255,.4);background:rgba(184,160,255,.12)}
+.tag.data{color:var(--data);border-color:color-mix(in srgb,var(--data) 45%,transparent);background:color-mix(in srgb,var(--data) 12%,transparent)}
+.tag.model{color:var(--soft);border-color:var(--line-hi);background:transparent}
+.tag.illus{color:var(--illus);border-color:color-mix(in srgb,var(--illus) 45%,transparent);background:color-mix(in srgb,var(--illus) 12%,transparent)}
 
 /* safety */
-.safety{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start;border:1px solid rgba(255,116,130,.35);background:rgba(255,116,130,.06);border-radius:18px;padding:1.2rem 1.3rem}
+.safety{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start;border:1px solid color-mix(in srgb,var(--pain) 40%,transparent);background:color-mix(in srgb,var(--pain) 7%,transparent);border-radius:12px;padding:1.2rem 1.3rem}
 .safety svg{width:1.6rem;height:1.6rem;color:var(--pain)}
 .safety h4{margin:0 0 .3rem;font-size:1rem}
 .safety p{margin:0;color:var(--soft);font-size:.93rem}
@@ -118,8 +130,8 @@ footer a{color:var(--soft)}
 </style>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Open Aura home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46a20 20 0 0 1 30-30" fill="none" stroke="#f3c46a" stroke-width="5" stroke-linecap="round"/><path d="M22 46a12 12 0 0 1 18-18" fill="none" stroke="#f3c46a" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="34" r="4" fill="#ffe6b0"/></svg><b>Open Aura</b></a>
-  <nav class="links" aria-label="Main"><a href="journey.html">Journey</a><a href="aura-simulator.html">Simulator</a><a href="migraine-aura.html">Guide</a><a href="#honest">How we know</a></nav>
+  <a class="brand" href="#top" aria-label="Open Aura home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46a20 20 0 0 1 30-30" fill="none" stroke="#f0c24b" stroke-width="5" stroke-linecap="round"/><path d="M22 46a12 12 0 0 1 18-18" fill="none" stroke="#f0c24b" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="34" r="4" fill="#ffe6b0"/></svg><b>Open Aura</b></a>
+  <nav class="links" aria-label="Main"><a href="journey.html">Journey</a><a href="aura-simulator.html">Simulator</a><a href="migraine-aura.html">Guide</a><a href="#honest">How we know</a><button class="oa-theme" id="oaTheme" aria-label="Switch to light mode" title="Light or dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav>
 </div></header>
 
 <main id="top">
@@ -127,7 +139,7 @@ footer a{color:var(--soft)}
   <canvas id="arc" aria-hidden="true"></canvas>
   <div class="wrap">
     <span class="mono">An open project on migraine aura</span>
-    <h1 id="h1">Migraine aura, from the first shimmer <em>to the headache</em></h1>
+    <h1 id="h1">Migraine aura, <span class="dim">from the first shimmer to the headache</span></h1>
     <p class="lede">See an aura drawn at its real size for your eyes, follow the wave through a real human brain, and learn what research knows, and what it doesn't, about how it becomes a headache and where treatments act.</p>
     <div class="ctas">
       <a class="btn primary" href="journey.html">Start the journey<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -141,7 +153,7 @@ footer a{color:var(--soft)}
   <div class="sh"><span class="mono">Three ways in</span><h2 id="exp">Watch it, explore it, learn it</h2><p>Each works on its own, on a phone or a computer.</p></div>
   <div class="cards">
     <article class="card feature">
-      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><defs><radialGradient id="g1" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#1a2244"/><stop offset="1" stop-color="#070912"/></radialGradient></defs><rect width="320" height="150" fill="url(#g1)"/><g fill="none" stroke="#f3c46a" stroke-linecap="round"><circle cx="160" cy="75" r="16" stroke-opacity=".9" stroke-width="2"/><circle cx="160" cy="75" r="36" stroke-opacity=".55" stroke-width="1.5"/><circle cx="160" cy="75" r="62" stroke-opacity=".3" stroke-width="1.2"/><circle cx="160" cy="75" r="92" stroke-opacity=".16" stroke-width="1"/></g><g font-family="JetBrains Mono, monospace" font-size="8" fill="#8d95b8"><text x="177" y="78">eyes</text><text x="197" y="62">brain</text><text x="221" y="44">tissue</text><text x="249" y="22">pain relay</text></g><circle cx="160" cy="75" r="3" fill="#ffe6b0"/></svg></div>
+      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><defs><radialGradient id="g1" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#1f232a"/><stop offset="1" stop-color="#0d0f12"/></radialGradient></defs><rect width="320" height="150" fill="url(#g1)"/><g fill="none" stroke="#f0c24b" stroke-linecap="round"><circle cx="160" cy="75" r="16" stroke-opacity=".9" stroke-width="2"/><circle cx="160" cy="75" r="36" stroke-opacity=".55" stroke-width="1.5"/><circle cx="160" cy="75" r="62" stroke-opacity=".3" stroke-width="1.2"/><circle cx="160" cy="75" r="92" stroke-opacity=".16" stroke-width="1"/></g><g font-family="IBM Plex Mono, monospace" font-size="8" fill="#9a968e"><text x="177" y="78">eyes</text><text x="197" y="62">brain</text><text x="221" y="44">tissue</text><text x="249" y="22">pain relay</text></g><circle cx="160" cy="75" r="3" fill="#ffe6b0"/></svg></div>
       <div class="kick"><span class="mono">Journey</span><span class="badge">New</span></div>
       <h3>Journey Through a Migraine</h3>
       <p>One aura at its real size for your eyes, then a continuous zoom inward through seven levels.</p>
@@ -149,7 +161,7 @@ footer a{color:var(--soft)}
       <a class="go" href="journey.html">Start the journey<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>
     <article class="card">
-      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#070912"/><g fill="none" stroke="#f6efe0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" id="zz"></g><path d="M118 75h8M122 71v8" stroke="#ff6b5a" stroke-width="2" stroke-linecap="round"/><line x1="122" y1="8" x2="122" y2="142" stroke="#ff8c78" stroke-opacity=".3" stroke-dasharray="4 4"/></svg></div>
+      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#0d0f12"/><g fill="none" stroke="#f6efe0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" id="zz"></g><path d="M118 75h8M122 71v8" stroke="#ff6b5a" stroke-width="2" stroke-linecap="round"/><line x1="122" y1="8" x2="122" y2="142" stroke="#ff8c78" stroke-opacity=".3" stroke-dasharray="4 4"/></svg></div>
       <div class="kick"><span class="mono">Simulator</span></div>
       <h3>Aura Simulator</h3>
       <p>The lab: tweak everything and watch what changes, from your vision to the brain to the headache.</p>
@@ -157,7 +169,7 @@ footer a{color:var(--soft)}
       <a class="go" href="aura-simulator.html">Open the simulator<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </article>
     <article class="card">
-      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#070912"/><g stroke-linecap="round"><rect x="96" y="22" width="128" height="106" rx="8" fill="#0f1326" stroke="rgba(196,204,255,.2)"/><line x1="112" y1="44" x2="190" y2="44" stroke="#eef0fb" stroke-opacity=".8" stroke-width="5"/><line x1="112" y1="62" x2="206" y2="62" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><line x1="112" y1="74" x2="198" y2="74" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><line x1="112" y1="86" x2="170" y2="86" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><rect x="112" y="98" width="42" height="14" rx="7" fill="rgba(243,196,106,.18)" stroke="#f3c46a" stroke-opacity=".6"/><rect x="160" y="98" width="46" height="14" rx="7" fill="rgba(111,211,230,.12)" stroke="#6fd3e6" stroke-opacity=".5"/></g></svg></div>
+      <div class="art"><svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#0d0f12"/><g stroke-linecap="round"><rect x="96" y="22" width="128" height="106" rx="8" fill="#0f1326" stroke="rgba(196,204,255,.2)"/><line x1="112" y1="44" x2="190" y2="44" stroke="#eef0fb" stroke-opacity=".8" stroke-width="5"/><line x1="112" y1="62" x2="206" y2="62" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><line x1="112" y1="74" x2="198" y2="74" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><line x1="112" y1="86" x2="170" y2="86" stroke="#8d95b8" stroke-opacity=".5" stroke-width="3"/><rect x="112" y="98" width="42" height="14" rx="7" fill="rgba(243,196,106,.18)" stroke="#f3c46a" stroke-opacity=".6"/><rect x="160" y="98" width="46" height="14" rx="7" fill="rgba(111,211,230,.12)" stroke="#6fd3e6" stroke-opacity=".5"/></g></svg></div>
       <div class="kick"><span class="mono">Guide</span></div>
       <h3>The Migraine Aura Guide</h3>
       <p>The science in plain language, with tools that help it stick.</p>
@@ -207,11 +219,14 @@ function draw(now){
   for(let b=0;b<2;b++){const rb=r-b*2.6;if(rb<3)continue;const n=Math.floor(2*PHI/(1.1/rb));x.beginPath();let st=false;
     for(let j=0;j<=n;j++){const phi=-PHI+j*(2*PHI/n),rad=rb+(j%2?0.95:-0.95),[fx,fy]=c2f(w0r+rad*Math.cos(phi),rad*Math.sin(phi));if(fx<=0){st=false;continue}const px=cx+fx*ppd,py=cy-fy*ppd;st?x.lineTo(px,py):x.moveTo(px,py);st=true}
     const fade=1-Math.max(0,(T-20)/8),sh=reduce?1:0.75+0.25*Math.sin(now/1000*2*Math.PI*0.8);
-    x.strokeStyle=`rgba(243,196,106,${(b?0.22:0.6)*fade*sh})`;x.lineWidth=(b?1.4:2.4)*dpr;x.stroke()}
+    x.strokeStyle=`rgba(240,194,75,${(b?0.22:0.6)*fade*sh})`;x.lineWidth=(b?1.4:2.4)*dpr;x.stroke()}
   x.fillStyle='rgba(255,107,90,.55)';x.fillRect(cx-6*dpr,cy-dpr,12*dpr,2*dpr);x.fillRect(cx-dpr,cy-6*dpr,2*dpr,12*dpr);
   if(!reduce)requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
+// light or dark (dark by default), remembered per browser
+(function(){const b=document.getElementById('oaTheme');const sync=()=>{const l=document.documentElement.dataset.theme==='light';b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode')};sync();
+  b.addEventListener('click',()=>{const l=document.documentElement.dataset.theme==='light';if(l)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='light';try{localStorage.setItem('oa-theme',l?'dark':'light')}catch(e){}sync()})})();
 })();
 </script>
 

@@ -53,9 +53,9 @@ function create(fc,st){
       wash='rgba(180,180,182,0.5)';
     }else{
       // eyes closed: near-black with a faint grain, tinted toward the page's night blue
-      s.fillStyle='#07080f';s.fillRect(0,0,W,H);
+      s.fillStyle='#0b0c0e';s.fillRect(0,0,W,H);
       let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
-      for(let i=0;i<W*H/900;i++){s.fillStyle='rgba(170,175,220,'+(rnd()*0.05)+')';s.fillRect(rnd()*W,rnd()*H,dpr,dpr)}
+      for(let i=0;i<W*H/900;i++){s.fillStyle='rgba(200,196,188,'+(rnd()*0.05)+')';s.fillRect(rnd()*W,rnd()*H,dpr,dpr)}
       wash='rgba(60,62,84,0.35)';
     }
     const d=deg.getContext('2d');d.clearRect(0,0,W,H);
@@ -82,7 +82,7 @@ function create(fc,st){
     const light=st.scene!=='dark';
     if(st.grid){
       fx.save();fx.strokeStyle=light?'rgba(30,40,90,.2)':'rgba(150,200,230,.14)';fx.fillStyle=light?'rgba(30,40,90,.55)':'rgba(160,210,235,.5)';
-      fx.lineWidth=dpr;fx.font=(10*dpr)+'px "JetBrains Mono", ui-monospace, monospace';fx.textAlign='center';
+      fx.lineWidth=dpr;fx.font=(10*dpr)+'px "IBM Plex Mono", ui-monospace, monospace';fx.textAlign='center';
       [2,5,10,20,30,40,50,60,70].forEach(e=>{const R=e*ppd;if(R>Math.hypot(W,H)*1.2||R<10*dpr)return;fx.beginPath();fx.arc(cxp,cyp,R,0,Math.PI*2);fx.stroke();
         const lx=cxp+st.side*R;if(lx>8*dpr&&lx<W-8*dpr&&R>14*dpr)fx.fillText(e+'°',lx,cyp+14*dpr)});
       fx.setLineDash([6*dpr,6*dpr]);fx.strokeStyle=light?'rgba(180,40,30,.4)':'rgba(255,140,120,.35)';

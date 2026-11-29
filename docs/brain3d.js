@@ -439,7 +439,7 @@ const CSS=`
 .ab{--ab-ink:var(--ink,#1a1f33);--ab-muted:var(--muted,#5b6482);--ab-line:var(--line,#dde1ec);--ab-surface:var(--surface,#fff);--ab-bg:var(--bg,#f3f4f8);--ab-accent:var(--accent,#3c4fd6);--ab-spark:var(--spark,#c97a0c);--ab-warn:var(--warn,#b8382a);
   display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:.8rem;color:var(--ab-ink);font-size:.95rem}
 @media (max-width:860px){.ab{grid-template-columns:minmax(0,1fr)}}
-.ab-stage{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#18203a 0%,#090c16 70%);aspect-ratio:4/3;min-width:0;touch-action:none}
+.ab-stage{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#1d2127 0%,#0b0d10 70%);aspect-ratio:4/3;min-width:0;touch-action:none}
 @media (max-width:560px){.ab-stage{aspect-ratio:4/5}.ab-views{top:4.6rem}.ab-views button,.ab-tog button{font-size:.72rem;padding:.32rem .55rem}.ab-hud{font-size:.72rem}.ab-hud b{font-size:1.05rem}.ab-lab{font-size:.6rem}}
 .ab-stage canvas{display:block;width:100%;height:100%}
 .ab-hud{position:absolute;left:.7rem;top:.6rem;right:.7rem;display:flex;justify-content:space-between;gap:.5rem;pointer-events:none;color:#e9edff;font-size:.8rem}
@@ -448,7 +448,7 @@ const CSS=`
 .ab-conf{display:inline-block;font-family:var(--f-mono,ui-monospace,monospace);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:.12rem .5rem;border-radius:999px;margin-top:.25rem;background:rgba(255,255,255,.12);color:#fff}
 .ab-conf[data-c="Established"]{background:#1f6f4a}.ab-conf[data-c="Plausible"]{background:#3a4fb8}.ab-conf[data-c="Hypothesis"]{background:#8a5a12}.ab-conf[data-c="Speculation"]{background:#7a2e3a}
 .ab-views{position:absolute;right:.6rem;top:5rem;display:flex;flex-direction:column;align-items:flex-end;gap:.3rem}
-.ab-views button,.ab-tog button{font:inherit;font-size:.75rem;font-weight:600;padding:.35rem .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,28,.6);color:#e9edff;cursor:pointer;backdrop-filter:blur(4px)}
+.ab-views button,.ab-tog button{font:inherit;font-size:.75rem;font-weight:600;padding:.35rem .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#e9edff;cursor:pointer;backdrop-filter:blur(4px)}
 .ab-views button[aria-pressed="true"],.ab-tog button[aria-pressed="true"]{background:#e9edff;color:#0b1020}
 .ab-views button:focus-visible,.ab-tog button:focus-visible{outline:2px solid #ffd27a;outline-offset:1px}
 .ab-tog{position:absolute;left:.6rem;bottom:.6rem;display:flex;gap:.3rem;flex-wrap:wrap}
@@ -461,7 +461,7 @@ const CSS=`
 .ab-now ul{margin:0;padding-left:1.1rem}.ab-now li{margin:.2rem 0}
 .ab-now .ab-warn{color:var(--ab-warn)}
 .ab-insets{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.5rem}
-.ab-inset{background:#0d1020;border-radius:10px;padding:.4rem;color:#cfd6f5;font-size:.7rem;text-align:center}
+.ab-inset{background:#0f1114;border-radius:10px;padding:.4rem;color:#cfd6f5;font-size:.7rem;text-align:center}
 .ab-inset canvas{width:100%;aspect-ratio:1/1;display:block}
 .ab-inset svg{width:100%;height:auto;display:block;max-height:11rem}
 .ab-feed{margin:0;padding:0;list-style:none;display:grid;gap:.25rem;font-size:.85rem}
@@ -505,7 +505,7 @@ const CSS=`
 .ab-steps ul{margin:.2rem 0 0;padding-left:1rem;font-size:.78rem}
 .ab-steps em{font-style:normal;font-family:var(--f-mono,ui-monospace,monospace);font-size:.68rem;color:var(--ab-muted);margin-left:.3rem}
 .ab-loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6f5;font-size:.85rem;pointer-events:none}
-.ab-infl{position:absolute;left:.7rem;top:3.4rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#e9edff;background:rgba(10,14,28,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.25rem .65rem;backdrop-filter:blur(4px)}
+.ab-infl{position:absolute;left:.7rem;top:3.4rem;display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#e9edff;background:rgba(14,16,19,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.25rem .65rem;backdrop-filter:blur(4px)}
 .ab-infl input{width:6.5rem;accent-color:#ffd27a}
 .ab-src{position:absolute;right:.7rem;top:3.6rem;font-size:.62rem;color:#9aa3c2;text-align:right;pointer-events:none;max-width:45%}
 .ab-rx{grid-column:1/-1;background:var(--ab-bg);border-radius:10px;padding:.7rem .8rem;display:grid;gap:.55rem}

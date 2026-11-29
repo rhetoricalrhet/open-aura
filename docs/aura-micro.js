@@ -87,7 +87,7 @@ function create(cv){
     }
     // scale bar and legend
     scale(ppmm,1,'1 mm');
-    if(W/dpr>700){const lx=70*dpr,ly=H*0.2+20*dpr,R=24*dpr;g.font=`${10*dpr}px "JetBrains Mono", monospace`;g.fillStyle='rgba(197,202,228,.75)';g.textAlign='center';
+    if(W/dpr>700){const lx=70*dpr,ly=H*0.2+20*dpr,R=24*dpr;g.font=`${10*dpr}px "IBM Plex Mono", monospace`;g.fillStyle='rgba(197,202,228,.75)';g.textAlign='center';
       for(let a=0;a<12;a++){const o=-Math.PI/2+a*Math.PI/12,[r,gg,b]=hsl2rgb(hue(o),0.5,0.55);g.strokeStyle=`rgb(${r|0},${gg|0},${b|0})`;g.lineWidth=3*dpr;const c=Math.cos(o),s=Math.sin(o),ang=a*Math.PI/6;const px=lx+Math.cos(ang)*R,py=ly+Math.sin(ang)*R;g.beginPath();g.moveTo(px-c*7*dpr,py+s*7*dpr);g.lineTo(px+c*7*dpr,py-s*7*dpr);g.stroke()}
       g.fillText('colour = preferred',lx,ly+R+20*dpr);g.fillText('edge angle',lx,ly+R+33*dpr)}
     g.restore();
@@ -104,7 +104,7 @@ function create(cv){
     g.save();g.globalAlpha=alpha;
     // backgrounds by depth: dura, CSF, cortex
     const yD0=SY(-0.64),yD1=SY(-0.38),yP=SY(0);
-    g.fillStyle='#0a0c18';g.fillRect(0,0,W,H);
+    g.fillStyle='#0c0d10';g.fillRect(0,0,W,H);
     const cg=g.createLinearGradient(0,yP,0,SY(1.1));cg.addColorStop(0,'#1a1730');cg.addColorStop(1,'#10111f');g.fillStyle=cg;g.fillRect(0,yP,W,Math.max(0,H-yP));
     g.fillStyle='#0b1424';g.fillRect(0,yD1,W,Math.max(0,yP-yD1));
     const dg=g.createLinearGradient(0,yD0,0,yD1);dg.addColorStop(0,'#2a2030');dg.addColorStop(1,'#3a2b38');g.fillStyle=dg;g.fillRect(0,yD0,W,Math.max(0,yD1-yD0));
@@ -170,7 +170,7 @@ function create(cv){
       if(lit>0.05&&!reduce){for(let q=0;q<3;q++){const u=((t*0.5+q/3+fi*0.13)%1),i=Math.floor(u*(f.pts.length-1)),pt=f.pts[i];g.fillStyle=`rgba(${HOT},${lit})`;g.beginPath();g.arc(SX(base+pt[0]),SY(pt[1]),Math.max(2*dpr,0.0045*ppmm),0,7);g.fill()}}
     });
     // labels
-    g.font=`${11*dpr}px "Instrument Sans", system-ui, sans-serif`;g.textAlign='left';
+    g.font=`${11*dpr}px "IBM Plex Sans", system-ui, sans-serif`;g.textAlign='left';
     const lab=(txt,x,y,c)=>{if(y<20*dpr||y>H-20*dpr)return;g.fillStyle=c||'rgba(197,202,228,.7)';g.fillText(txt,x,y)};
     const lx=W*0.06+(W/dpr>640?0:0);
     const LX=W/dpr>640?W*0.36:16*dpr;
@@ -183,7 +183,7 @@ function create(cv){
     scale(ppmm,0.1,'0.1 mm');
     g.restore();
   }
-  function scale(ppmm,mm,txt){const L=mm*ppmm,x=W*0.06,y=H-8.6*16*dpr;g.save();g.globalAlpha=1;g.strokeStyle='rgba(238,240,251,.7)';g.lineWidth=2*dpr;g.beginPath();g.moveTo(x,y);g.lineTo(x+L,y);g.stroke();g.fillStyle='rgba(238,240,251,.75)';g.font=`${10*dpr}px "JetBrains Mono", monospace`;g.textAlign='left';g.fillText(txt,x,y-6*dpr);g.restore()}
+  function scale(ppmm,mm,txt){const L=mm*ppmm,x=W*0.06,y=H-8.6*16*dpr;g.save();g.globalAlpha=1;g.strokeStyle='rgba(238,240,251,.7)';g.lineWidth=2*dpr;g.beginPath();g.moveTo(x,y);g.lineTo(x+L,y);g.stroke();g.fillStyle='rgba(238,240,251,.75)';g.font=`${10*dpr}px "IBM Plex Mono", monospace`;g.textAlign='left';g.fillText(txt,x,y-6*dpr);g.restore()}
 
   function render(now,m,ctx){
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
