@@ -1,6 +1,6 @@
-# Open Aura Journey: plan
+# Journey Through a Migraine: plan
 
-A new, separate experience: one moment of one aura, seen at every scale, from your own eyes inward. The current simulator and guide stay as they are.
+Part of Open Aura. Working name: **Journey Through a Migraine** (page title; the project brand stays Open Aura). A new, separate experience: one moment of one aura, seen at every scale, from your own eyes inward. The current simulator and guide stay as they are.
 
 Status: plan only, nothing built yet. Written 29 November 2026.
 
@@ -10,7 +10,7 @@ Status: plan only, nothing built yet. Written 29 November 2026.
 |---|---|---|
 | Guide (`migraine-aura.html`) | Yes: chapters, 3D tour, review, quizzes | Gets a "Try the Journey" link once the Journey is good enough |
 | Simulator (`aura-simulator.html`) | Yes: six scenes, sticky timeline, treatment map | Gets the same link. It stays the "lab" where you can tweak everything |
-| Journey (`journey.html`) | — | A new page and a new artifact with its own link |
+| Journey Through a Migraine (`journey.html`) | — | A new page and a new artifact with its own link |
 
 Rule: the Journey may reuse code from the simulator and `brain3d.js`, but no change for the Journey is allowed to break the existing pages. Shared code gets exported, not rewritten. If a shared function has to change, both old pages are retested before publishing.
 
@@ -54,6 +54,15 @@ Treatments appear as an overlay at every level, so you see where each one acts (
 - Stored in the browser only. Without calibration the page uses a reasonable default and says so.
 - The view goes full screen when available, but works without it.
 
+**Desktop and phone, both first-class.**
+Both are required from phase 1 onward; no phase is done until it works on both.
+- *Desktop (landscape, mouse or trackpad):* the scene fills the window; a zoom rail on the right edge; the timeline across the bottom; the tutor and prediction cards slide in from the right without covering the centre of the scene.
+- *Phone (portrait, touch):* the scene fills the screen; pinch or a vertical swipe moves through levels; a slim zoom rail on the right edge with the level name; the timeline across the bottom, clear of the home bar; cards come up as a bottom sheet that can be swiped away. Landscape on phones also works, laid out like desktop.
+- *True scale on phones:* the card calibration works the same way. The default distance is 30 cm instead of 50 cm, because people hold phones closer. The aura at true size often fills most of a phone screen, which is accurate and part of the point.
+- *Touch rules:* tap targets at least 44 px; no hover-only information; pinch zooms the journey, not the page; edge swipes are left to the phone.
+- *Performance budget:* a steady 60 frames per second on a recent laptop and an iPhone or Android phone from the last ~4 years, and at least 30 on older ones. Levels load on demand, phones get lighter materials and fewer particles, and rendering pauses when the page is hidden.
+- *Testing:* every phase is checked at desktop width, phone portrait and phone landscape, plus one real phone, not only an emulator.
+
 **Reuse.**
 - From `brain3d.js`: brain data loading, geodesic waves, scenarios, the visual pathway, the pain pathway, the treatment table and effects, the tutor. Export what the Journey needs on `window.AuraBrain`, without changing what existing pages call.
 - From the simulator: the log-map maths and field renderer, moved into a small shared file only if both pages can use it unchanged.
@@ -73,11 +82,11 @@ Each phase ends with something you can open and try. Later phases depend on the 
 ### Phase 0: groundwork (small)
 - Create `journey.html` with the state object, timeline bar and calibration screen.
 - Export the needed pieces from `brain3d.js`. Retest the guide and simulator.
-- Done when: the page loads, calibration works, and the timeline drives a placeholder.
+- Done when: the page loads, calibration works on desktop and phone, and the timeline drives a placeholder.
 
 ### Phase 1: the two-level prototype (the real test)
 - Level 1 at true scale, plus one continuous zoom out through the eye into the 3D brain, on one timeline.
-- Done when: the transition is smooth on a laptop and a phone, and five people try it.
+- Done when: the transition is smooth on a laptop and on a real phone (portrait and landscape), and five people try it, at least two of them on a phone.
 - **Go or no-go:** does the transition feel like one continuous thing, and do testers explain why the aura stays on one side better than with the current simulator? If not, rethink before building more.
 
 ### Phase 2: the full path
@@ -99,7 +108,7 @@ Each phase ends with something you can open and try. Later phases depend on the 
 
 ### Phase 6: finish
 - An independent accuracy review of all new text and every level's tag, as we did for the guide.
-- Accessibility (keyboard, screen-reader text for each level), phone layout, performance on older laptops.
+- Accessibility (keyboard, screen-reader text for each level), and a final pass on older laptops and older phones against the performance budget.
 - Publish as its own artifact and add links from the guide and simulator.
 
 ## 6. Safety and accuracy rules
@@ -121,17 +130,21 @@ Each phase ends with something you can open and try. Later phases depend on the 
 | Risk | What we'd do |
 |---|---|
 | The seamless zoom from 2D vision into 3D feels clumsy | It is the phase 1 test. Fallback: a short cinematic transition instead of free zoom |
-| Phones can't render all levels smoothly | Load levels on demand; simpler materials on phones |
+| Phones can't render all levels smoothly | Performance budget from phase 1; levels load on demand; simpler materials and fewer particles on phones |
+| Touch gestures clash (pinch the journey vs zoom the page, swipe vs scroll) | One gesture model decided in phase 1 and tested on real phones |
 | Levels 4–5 look authoritative but are illustrations | Strong tags, plain wording, and the accuracy review |
 | True-scale calibration is fiddly | Skippable, with a sensible default |
 | Scope grows | Each phase is usable on its own; stop after any phase if it's good enough |
 
 ## 9. Decisions for you
 
-1. **Name:** "Open Aura Journey" for now. Alternatives: "Open Aura: Inside", "The Zoom".
-2. **Sharing:** private like the guide, or a public link like the simulator?
-3. **Phone priority:** design phone-first, or desktop-first with a phone version later?
-4. **Narration voice:** the built-in Claude voice for now, or a custom voice later?
+Decided:
+- **Name:** Journey Through a Migraine (part of Open Aura).
+- **Devices:** desktop and phone are both required in every phase.
+
+Still open:
+1. **Sharing:** private like the guide, or a public link like the simulator?
+2. **Narration voice:** the built-in Claude voice for now, or a custom voice later?
 
 ## 10. Rough size
 
