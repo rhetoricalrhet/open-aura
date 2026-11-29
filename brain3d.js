@@ -610,7 +610,7 @@ function create(el,opts){
   </div>`:''}`;
   const q=s=>el.querySelector(s);
   const stage=q('.ab-stage'), labelsEl=q('.ab-labels');
-  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,model:'ring',beta:0.70,brake:0.10,flow:false,pain:false,painDelay:15,rx:'',rxWhen:'onset',rxT:6,maxT:opts.maxT};
+  const state={t:0,side:1,E0:2.5,th0:15,v:3,scenario:'visual',playing:false,rate:60,labels:true,regions:true,pathway:false,view:'back',focus:0,inflate:0,model:'ring',beta:0.70,brake:0.10,flow:false,pain:false,painDelay:15,rx:'',rxWhen:'onset',rxT:6,dim:1,maxT:opts.maxT};
   let HD=null, HR=null, HL=null;            // hemisphere data and meshes, ready once the brain has loaded
 
   /* renderer */
@@ -994,7 +994,7 @@ function create(el,opts){
     if(!VIEWS[name])name='back';state.view=name;const B=activeData();const h=B?B.xsign:1;const [p,t]=VIEWS[name](h);
     // the inflated surface is bigger and sits further from the midline: aim at it and step back
     const f=state.inflate, tt=new THREE.Vector3(t[0]+h*40*f,t[1],t[2]), pp=new THREE.Vector3(...p).sub(new THREE.Vector3(...t)).multiplyScalar(1+0.45*f).add(tt);
-    camGoal={p:pp,t:tt};
+    if(!opts.externalCamera)camGoal={p:pp,t:tt};   // a host page that drives the camera itself turns this off
     el.querySelectorAll('.ab-views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===name?'true':'false'));
   }
 
@@ -1005,13 +1005,14 @@ function create(el,opts){
   /* loop */
   let last=performance.now(),raf=0,visible=true;
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(stage);
-  const listeners=[];
+  const listeners=[], frameHooks=[];
   function frame(now){
     raf=requestAnimationFrame(frame);
     const dt=Math.min(0.1,(now-last)/1000);last=now;
     if(state.playing){state.t+=dt*state.rate/60;if(state.t>=state.maxT){state.t=state.maxT;state.playing=false;syncPlay()}listeners.forEach(f=>f(state))}
     if(dirty)recompute();
     stepPhysics();
+    for(const f of frameHooks)f(now,dt);
     if(!visible||!HR){if(HR===null&&visible)renderer.render(scene,camera);return}
     if(camGoal){camera.position.lerp(camGoal.p,0.08);controls.target.lerp(camGoal.t,0.08);if(camera.position.distanceTo(camGoal.p)<1)camGoal=null}
     controls.update();
@@ -1021,6 +1022,7 @@ function create(el,opts){
     U.uR2.value=waves[1]?Math.max(0,state.v*(state.t-waves[1].delay)):0;
     U.uM1.value=waves[0]?waves[0].max:80;U.uM2.value=waves[1]?waves[1].max:80;
     O.uR1.value=O.uR2.value=0;
+    U.uDim.value=O.uDim.value=state.dim;
     shared.uFlow.value=state.flow?1:0;shared.uV.value=state.v;
     shared.uTime.value=reduce?0:now/1000;shared.uRegions.value=state.regions?1:0;shared.uFocus.value=state.focus||0;shared.uInfl.value=state.inflate;
     // in the inside view, hide the other hemisphere so the medial face shows
@@ -1091,6 +1093,8 @@ function create(el,opts){
     view, play(on){state.playing=on===undefined?!state.playing:!!on;syncPlay()},
     focus(k){state.focus=k||0},
     onTick(f){listeners.push(f)},
+    onFrame(f){frameHooks.push(f)},          // called every frame before rendering, for host pages that add objects or drive the camera
+    three:{scene,camera,controls,renderer,stage},
     onsets:()=>Object.assign({},onsets),
     describe(){
       const h=activeHemi();

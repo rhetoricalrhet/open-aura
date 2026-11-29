@@ -4,6 +4,7 @@ Migraine aura, from the first shimmer to the headache: an evidence-based guide, 
 
 - **Guide** (`migraine-aura.html`): learn the science and keep it, with a guided 3D tour and spaced review.
 - **Simulator** (`aura-simulator.html`): watch one aura play out in six scenes, from what you see to where treatments act.
+- **Journey Through a Migraine** (`journey.html`, prototype): one aura at its real size for your eyes, then a continuous zoom through the visual pathway into the brain. Uses `aura-field.js` (the aura drawing, copied from the simulator) and `brain3d.js`. Plan: `plans/journey-plan.md`.
 - **Research** (`research/`): AI-assisted hypotheses, critiqued.
 
 ## Files

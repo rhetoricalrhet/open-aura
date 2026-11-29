@@ -2,7 +2,7 @@
 
 Part of Open Aura. Working name: **Journey Through a Migraine** (page title; the project brand stays Open Aura). A new, separate experience: one moment of one aura, seen at every scale, from your own eyes inward. The current simulator and guide stay as they are.
 
-Status: plan only, nothing built yet. Written 29 November 2026.
+Status: phases 0 and 1 built (prototype published 29 November 2026): calibration, true-size aura, one timeline, and a continuous zoom from your eyes through the visual pathway into the brain, on desktop and phone. Next: test with five people (go or no-go).
 
 ## 1. What we keep, what we add
 
