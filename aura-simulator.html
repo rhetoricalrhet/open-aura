@@ -89,6 +89,48 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .notes ul{padding-left:1.2rem}
 .sources{font-size:.85rem;color:var(--muted)}
 .b3-intro{margin:0 0 .8rem;color:var(--muted);max-width:60rem;font-size:.95rem}
+/* scenes + sticky timeline */
+.scenes{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:1rem}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
+.scenes-in{display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;padding-block:.5rem;max-width:76rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scenes-in::-webkit-scrollbar{display:none}
+.scenes a{flex:none;display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:600;color:var(--muted);text-decoration:none;padding:.42rem .8rem;border-radius:999px;white-space:nowrap}
+.scenes a i{font-style:normal;font-family:var(--f-mono);font-size:.7rem;opacity:.7}
+.scenes a:hover{color:var(--ink);background:var(--surface)}
+.scenes a[aria-current="page"]{background:var(--accent);color:var(--surface)}
+.scenes a:focus-visible{outline:2px solid var(--spark);outline-offset:1px}
+[data-show]{display:none}
+body[data-scene="see"] [data-show~="see"],body[data-scene="brain"] [data-show~="brain"],body[data-scene="pain"] [data-show~="pain"],body[data-scene="treat"] [data-show~="treat"],body[data-scene="tune"] [data-show~="tune"],body[data-scene="notes"] [data-show~="notes"]{display:revert}
+body[data-scene="see"] .app[data-show],body[data-scene="tune"] .app[data-show]{display:grid}
+.lede{margin:0 0 1rem;max-width:52rem}
+.lede h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;letter-spacing:-.01em}
+.lede p{margin:.35rem 0 0;color:var(--muted)}
+.scene-next{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0 0}
+.scene-next a{font-weight:600;color:var(--accent);text-decoration:none;padding:.5rem .2rem}
+.scene-next a:hover{text-decoration:underline}
+/* the 3D module shows only the controls that belong to the current scene */
+body:not([data-scene="treat"]) #brain3d .ab-rx{display:none}
+body:not([data-scene="brain"]) #brain3d .ab-modelsel,body:not([data-scene="brain"]) #brain3d .ab-phys{display:none!important}
+body[data-scene="brain"] #brain3d .ab-chain{display:none}
+/* in Treatments the picker sits above the brain, so you can switch while watching */
+body[data-scene="treat"] #brain3d .ab-controls{order:-1}
+body[data-scene="treat"] #brain3d .ab-rxhow{display:none}
+body[data-scene="treat"] #brain3d .ab-rxcard.more .ab-rxhow{display:block}
+body[data-scene="treat"] #brain3d .ab-rxmore{display:inline-block}
+body[data-scene="treat"] #brain3d .ab-rxcard:not(.more) .ab-rxev,body[data-scene="treat"] #brain3d .ab-rxcard:not(.more) .ab-rxshow{display:none}
+body[data-scene="treat"] #brain3d .ab-rx .ab-note,body[data-scene="treat"] #brain3d .ab-controls>.ab-row{display:none}
+/* the big title is for the start; later scenes give the space to the views */
+body:not([data-scene="see"]) header.top{padding-block:.8rem .4rem}
+body:not([data-scene="see"]) header.top p,body:not([data-scene="see"]) header.top .eyebrow{display:none}
+body:not([data-scene="see"]) header.top h1{font-size:1.25rem}
+.tlbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tlbar-in{max-width:76rem;margin:0 auto;padding-block:.5rem .35rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tlbar .now{font-size:.8rem;color:var(--muted);margin:0 0 .2rem 3.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlbar .now b{color:var(--ink);font-weight:600}
+body[data-scene="notes"] .tlbar{display:none}
+body{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))}
+body[data-scene="notes"]{padding-bottom:0}
+@media (max-width:640px){.tlbar .now{margin-left:3.3rem}.lede h2{font-size:1.35rem}}
 .b3-acc{font-size:.8rem;color:var(--muted);margin:.8rem 0;border-left:3px solid var(--accent);padding-left:.7rem;max-width:60rem}
 </style>
 
@@ -96,21 +138,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <header class="top">
     <span class="eyebrow">Simulation built from cortex maps and published aura drawings</span>
     <h1>Aura Simulator</h1>
-    <p>Left: what a typical visual aura looks like, centred on where you're looking. Right: the electrical wave on a flattened map of your visual cortex that causes it. Press play, or drag the timeline. The wave moves at a steady speed in the brain, and the brain's map turns that steady speed into the growing, speeding-up arc you see.</p>
+    <p>Follow one aura from the first shimmer to the headache, and see where treatments act. One timeline at the bottom drives every view.</p>
   </header>
+</div>
+<nav class="scenes" aria-label="Scenes"><div class="scenes-in">
+  <a href="#see"><i>1</i>What you see</a><a href="#brain"><i>2</i>Inside the brain</a><a href="#pain"><i>3</i>Wave to headache</a><a href="#treat"><i>4</i>Treatments</a><a href="#tune"><i>5</i>Your aura</a><a href="#notes"><i>6</i>How it's built</a>
+</div></nav>
+<div class="wrap">
+  <div class="lede" data-show="see"><h2>What you see, and the wave that causes it</h2><p><em>What you see</em> shows a typical visual aura, centred on where you're looking. <em>Where the wave is</em> shows the electrical wave on a flattened map of your visual cortex. The wave moves at a steady speed in the brain, and the brain's map turns that steady speed into the growing, speeding-up arc you see. Press play below.</p></div>
+  <div class="lede" data-show="brain"><h2>Inside the brain, in 3D</h2><p>The same wave on a see-through model of a real brain. Drag to turn it, pinch or scroll to zoom. Pick a scenario to see what happens when the wave travels beyond visual cortex, or switch to <em>Wave physics</em> to simulate it.</p></div>
+  <div class="lede" data-show="pain"><h2>From wave to headache</h2><p>The wave leaves a trail. Blood flow drops behind it, irritants seep into the brain's lining, and pain nerves there switch on and relay to the brainstem and thalamus. Play through the minutes and follow the five steps beside the brain.</p></div>
+  <div class="lede" data-show="treat"><h2>Where treatments act</h2><p>Pick a treatment, then play the timeline. A few act on the wave; most leave the aura alone and block the pain. A teaching model, not advice: which treatment suits you, and when, is for you and your doctor.</p></div>
+  <div class="lede" data-show="tune"><h2>Tune it to your aura</h2><p>Change the side, starting point, speed and background to match what you see. Every scene uses these settings.</p></div>
 
-  <div class="app">
+  <div class="app" data-show="see tune">
     <div class="panel">
       <h2>What you see <span id="fieldLabel">right half of vision · eyes fixed on the cross</span></h2>
       <canvas id="field" aria-label="Simulated visual field showing a migraine aura"></canvas>
-      <div class="timeline">
-        <div class="tl-row">
-          <button class="play" id="play" aria-label="Play">▶</button>
-          <input type="range" id="time" min="0" max="45" step="0.01" value="0" aria-label="Minutes since aura onset">
-          <span class="time" id="clock">0:00</span>
-        </div>
-        <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45 min</span></div>
-      </div>
       <p class="stage" id="stage"></p>
     </div>
 
@@ -126,16 +170,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </div>
 
-  <section class="panel b3" style="margin-top:1rem" aria-labelledby="b3h">
-    <h2 id="b3h">Inside the brain, in 3D <span>drag to turn · pinch or scroll to zoom</span></h2>
-    <p class="b3-intro">The same wave on a see-through model of the whole brain, kept in step with the timeline above. Pick a scenario to see what happens when the wave travels beyond visual cortex, and watch the symptom timeline fill in. Change <em>Side of vision</em> or the starting point below and the wave moves to match.</p>
+  <section class="panel b3" data-show="brain pain treat" aria-label="3D brain">
     <div id="brain3d"></div>
-    <p class="b3-acc">How accurate is this model? This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans. V1, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The wave travels through the grey matter, dipping into and out of the folds. Slide <em>Folded → Inflated</em> to open the folds and see V1 come out of the calcarine sulcus. Two parts are estimates: the hand and face areas are placed along the touch strip using the classic body map, and V1's visual-field map uses the Horton &amp; Hoyt numbers from above. fsaverage's V1 is about 65 mm long, shorter than the 80 mm average, so in 3D the wave leaves V1 a few minutes sooner. Real brains differ in this way too.</p>
+    <p class="b3-acc" data-show="brain">How accurate is this model? This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans. V1, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The wave travels through the grey matter, dipping into and out of the folds. Slide <em>Folded → Inflated</em> to open the folds and see V1 come out of the calcarine sulcus. Two parts are estimates: the hand and face areas are placed along the touch strip using the classic body map, and V1's visual-field map uses the Horton &amp; Hoyt numbers from above. fsaverage's V1 is about 65 mm long, shorter than the 80 mm average, so in 3D the wave leaves V1 a few minutes sooner. Real brains differ in this way too.</p>
     <div id="tutor"></div>
   </section>
 
-  <div class="panel" style="margin-top:1rem">
-    <h2>Tune it to your aura <span>defaults = textbook typical aura</span></h2>
+  <div class="panel" style="margin-top:1rem" data-show="tune">
+    <h2>Settings <span>defaults = textbook typical aura</span></h2>
     <div class="controls">
       <div class="ctl"><span class="lab">Side of vision</span>
         <div class="seg" data-key="side"><button data-v="-1" aria-pressed="false">Left</button><button data-v="1" aria-pressed="true">Right</button></div>
@@ -166,7 +208,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </div>
 
-  <section class="notes">
+  <nav class="scene-next" aria-label="Scene navigation" data-show="see brain pain treat tune"><a class="sn-prev" href="#see"></a><a class="sn-next" href="#brain"></a></nav>
+  <section class="notes" data-show="notes">
     <h2>How this is built, and why it's accurate</h2>
     <p>The core geometry and speed come from published measurements. Some details are informed estimates: the width of the front, the zigzag angle and the recovery timing. These are the main ingredients.</p>
 
@@ -242,6 +285,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <p class="sources">For learning only. A first aura, sudden onset, weakness, or loss of vision in one eye needs urgent medical care.</p>
   </section>
 </div>
+<div class="tlbar" role="region" aria-label="Aura timeline"><div class="tlbar-in">
+  <p class="now" id="tlNow" aria-live="off"></p>
+  <div class="tl-row">
+    <button class="play" id="play" aria-label="Play">▶</button>
+    <input type="range" id="time" min="0" max="45" step="0.01" value="0" aria-label="Minutes since aura onset">
+    <span class="time" id="clock">0:00</span>
+  </div>
+  <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45 min</span></div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -449,8 +501,6 @@ function hexA(c,a){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x)
 /* ---------- readouts + stage text ---------- */
 function readouts(){
   const [w0r,w0i]=start(), r=radius();
-  $('clock').textContent=Math.floor(st.t)+':'+String(Math.floor((st.t%1)*60)).padStart(2,'0');
-  $('time').value=st.t;
   $('roDist').textContent=(st.v*st.t).toFixed(1)+' mm';
   const [x,y]=c2f(w0r+r,w0i), E=Math.hypot(x,y);
   const onField=x>0&&E<=60;
@@ -475,6 +525,8 @@ function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now;
   if(st.playing){st.t+=dt*st.rate/60; if(st.t>=45){st.t=45;st.playing=false;syncPlay()}}
   if(W>2){renderField(now);renderBrain();readouts();}
+  $('clock').textContent=Math.floor(st.t)+':'+String(Math.floor((st.t%1)*60)).padStart(2,'0');
+  if(document.activeElement!==$('time'))$('time').value=st.t;
   requestAnimationFrame(frame);
 }
 
@@ -517,6 +569,7 @@ requestAnimationFrame(frame);
   if(!window.AuraBrain||!st){el.textContent='The 3D view could not load in this browser.';return}
   const brain=AuraBrain.create(el,{controls:'scenario',maxT:45});
   if(!brain)return;
+  window.__auraBrain=brain;if(window.__auraScene)window.__auraScene();
   (function sync(){brain.set({t:st.t,side:st.side,E0:st.E0,th0:st.th0,v:st.v});requestAnimationFrame(sync)})();
   AuraBrain.tutor(document.getElementById('tutor'),brain,{
     title:'Ask the AI tutor about what you see',
@@ -533,5 +586,42 @@ Silent CSD in areas you would not notice may trigger migraine without aura: a hy
 ICHD-3 needs 3 of 6 features: gradual spread over 5 min or more, two or more symptoms in succession, each 5-60 min, one-sided, positive symptoms, headache within 60 min.
 Warning signs needing urgent care: first-ever aura, sudden onset, weakness, aura over 60 minutes, vision loss in one eye only, worst headache of your life.`
   });
+})();
+</script>
+<script>
+/* scenes: one page, six views, routed on the hash so each can be bookmarked */
+(function(){
+  const st=window.__auraSt, SC=['see','brain','pain','treat','tune','notes'];
+  const NAME={see:'What you see',brain:'Inside the brain',pain:'Wave to headache',treat:'Treatments',tune:'Your aura',notes:"How it's built"};
+  const links=[...document.querySelectorAll('.scenes a')];
+  let cur=null;
+  function apply(first){
+    let sc=(location.hash||'').slice(1);if(!SC.includes(sc))sc='see';
+    const changed=sc!==cur;cur=sc;document.body.dataset.scene=sc;
+    links.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+sc?'page':'false'));
+    const on=links.find(a=>a.getAttribute('aria-current')==='page');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+    const i=SC.indexOf(sc), pv=document.querySelector('.sn-prev'), nx=document.querySelector('.sn-next');
+    if(pv){pv.hidden=i===0;if(i>0){pv.href='#'+SC[i-1];pv.textContent='← '+NAME[SC[i-1]]}}
+    if(nx){nx.href='#'+SC[i+1];nx.textContent='Next: '+NAME[SC[i+1]]+' →'}
+    const b=window.__auraBrain;
+    if(b&&changed){
+      // set the 3D brain up for the scene; the learner can change anything after
+      if(sc==='brain'){b.state.pain=false;b.state.flow=false;b.set({rx:''});b.view('back')}
+      if(sc==='pain'){b.state.pain=true;b.state.flow=true;b.set({rx:'',model:'ring'});b.view('side');const c=document.querySelector('#brain3d .ab-chain');if(c)c.open=true;if(st&&st.t<14&&!st.playing)st.t=14}
+      if(sc==='treat'){b.state.flow=false;b.set({model:'ring'});b.state.pain=true;b.set({});b.view('side');if(st&&st.t<14&&!st.playing)st.t=14}
+    }
+    if(!first&&changed)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  window.__auraScene=()=>{cur=null;apply(true)};
+  addEventListener('hashchange',()=>apply(false));
+  apply(true);
+  // one-line status above the timeline: the stage of the aura, or the newest symptom in the 3D scenes
+  const now=document.getElementById('tlNow');
+  setInterval(()=>{
+    let txt='';
+    if(cur==='see'||cur==='tune'){const b=document.querySelector('#stage b');txt=b?b.textContent:''}
+    else{const li=document.querySelectorAll('#brain3d .ab-nowtxt li');txt=li.length?li[li.length-1].textContent:(document.querySelector('#brain3d .ab-nowtxt')||{}).textContent||''}
+    if(now.textContent!==txt)now.textContent=txt;
+  },250);
 })();
 </script>

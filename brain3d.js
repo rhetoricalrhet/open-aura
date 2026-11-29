@@ -522,6 +522,7 @@ const CSS=`
 .ab-rxcard p{margin:0;font-size:.85rem;line-height:1.45}
 .ab-rxcard .ab-rxout{font-weight:600;color:#2f7fd8}
 .ab-rxcard .ab-rxev{font-size:.76rem;color:var(--ab-muted)}
+.ab-rxmore{display:none;justify-self:start;font:inherit;font-size:.8rem;font-weight:600;color:var(--ab-accent);background:none;border:0;padding:.2rem 0;cursor:pointer}
 .ab-rxcard .ab-conf{color:#fff}
 .ab-steps li.rx{border-color:#2f7fd8;opacity:1}
 .ab-rxtag{display:inline-block;margin-left:.4rem;font-size:.66rem;font-weight:700;color:#fff;background:#2f7fd8;border-radius:999px;padding:.05rem .45rem;vertical-align:middle}
@@ -590,7 +591,7 @@ function create(el,opts){
       <div class="ab-rxcard" hidden aria-live="polite">
         <h5><span class="ab-rxname"></span><span class="ab-conf ab-rxconf"></span></h5>
         <span class="ab-seg ab-rxwhen" role="group" aria-label="When it is taken" hidden><button data-w="aura">Taken during the aura</button><button data-w="onset">Taken when the headache starts</button></span>
-        <p class="ab-rxhow"></p><p class="ab-rxshow"></p><p class="ab-rxout"></p><p class="ab-rxev"></p>
+        <p class="ab-rxout"></p><p class="ab-rxshow"></p><p class="ab-rxhow"></p><p class="ab-rxev"></p><button type="button" class="ab-rxmore" aria-expanded="false">How it works</button>
       </div>
       <p class="ab-note">A teaching model of what research shows about each treatment in general. It is not advice about your own care: which treatment suits you, and when to take it, is a decision for you and your doctor.</p>
     </div>`:''}
@@ -781,8 +782,8 @@ function create(el,opts){
       // treatments that act on the wave itself
       const X=rxNow();
       if(X&&X.wave==='fizzle')w.max=Math.min(w.max,9);
-      // the front fades over its last ~7 mm, so cap 7 mm past the pulse point; waves that start after the pulse are untouched
-      if(X&&X.wave==='stop'&&w.delay<state.rxT)w.max=Math.min(w.max,(state.rxT-w.delay)*state.v+7);
+      // onsets count points closer than max-4 mm, so cap 4 mm past the pulse point: nothing reached after the pulse is listed. Waves that start after the pulse are untouched
+      if(X&&X.wave==='stop'&&w.delay<state.rxT)w.max=Math.min(w.max,(state.rxT-w.delay)*state.v+4);
       D.array.set(dist);D.needsUpdate=Al.needsUpdate=true;
       for(const r in B.lists){let m=1e9;for(const i of B.lists[r]){if(allow[i]>0.5&&dist[i]<w.max-4&&dist[i]<m)m=dist[i]}
         if(m<1e8){const t=w.delay+m/state.v;if(!(r in onsets)||t<onsets[r])onsets[r]=t}}
@@ -805,7 +806,7 @@ function create(el,opts){
     const cached=physCache.get(key);
     if(cached){finishPhysics(B,hm,other,cached);return}
     const sim=csdSimulate(B,seeds,{beta:state.beta,G:state.brake,seedR:6},220);
-    job={B,hm,other,sim,seeds,key};q('.ab-busy').hidden=false;
+    job={B,hm,other,sim,seeds,key};q('.ab-busy').hidden=false;syncRx();
   }
   function stepPhysics(){
     if(!job)return;
@@ -872,7 +873,7 @@ function create(el,opts){
     q('.ab-rxhow').textContent=X.how;q('.ab-rxev').textContent='Evidence: '+X.ev;
     q('.ab-rxshow').textContent='In the 3D view: '+(typeof X.shows==='string'?X.shows:X.shows[state.rxWhen]);
     const wh=q('.ab-rxwhen');wh.hidden=!X.timing;wh.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===state.rxWhen?'true':'false'));
-    q('.ab-rxout').textContent=rxOutcome();
+    q('.ab-rxout').textContent=job?'This run: simulating…':rxOutcome();
   }
   function rxOutcome(){
     const X=rxNow();if(!X)return '';
@@ -1062,6 +1063,7 @@ function create(el,opts){
     q('.ab-br').addEventListener('input',e=>{q('.ab-bro').textContent=e.target.value==='0'?'off':(+e.target.value/100).toFixed(2)});
   }
   el.querySelectorAll('.ab-rxg button').forEach(b=>b.addEventListener('click',()=>api.set({rx:b.dataset.rx})));
+  const more=q('.ab-rxmore');if(more)more.addEventListener('click',()=>{const c=q('.ab-rxcard'),on=!c.classList.contains('more');c.classList.toggle('more',on);more.setAttribute('aria-expanded',on?'true':'false');more.textContent=on?'Less':'How it works'});
   el.querySelectorAll('.ab-rxwhen button').forEach(b=>b.addEventListener('click',()=>api.set({rxWhen:b.dataset.w})));
   if(opts.controls===true){
     q('.ab-play').addEventListener('click',()=>{if(state.t>=state.maxT)state.t=0;state.playing=!state.playing;syncPlay()});
