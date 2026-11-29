@@ -88,6 +88,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .notes .mono{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);padding:.05em .35em;border-radius:4px}
 .notes ul{padding-left:1.2rem}
 .sources{font-size:.85rem;color:var(--muted)}
+.b3-intro{margin:0 0 .8rem;color:var(--muted);max-width:60rem;font-size:.95rem}
+.b3-acc{font-size:.8rem;color:var(--muted);margin:.8rem 0;border-left:3px solid var(--accent);padding-left:.7rem;max-width:60rem}
 </style>
 
 <div class="wrap">
@@ -104,10 +106,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="timeline">
         <div class="tl-row">
           <button class="play" id="play" aria-label="Play">▶</button>
-          <input type="range" id="time" min="0" max="30" step="0.01" value="0" aria-label="Minutes since aura onset">
+          <input type="range" id="time" min="0" max="45" step="0.01" value="0" aria-label="Minutes since aura onset">
           <span class="time" id="clock">0:00</span>
         </div>
-        <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 min</span></div>
+        <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45 min</span></div>
       </div>
       <p class="stage" id="stage"></p>
     </div>
@@ -123,6 +125,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <p class="safety">Real auras flicker rapidly. The shimmer here is slowed down on purpose, because fast flashing light can trigger migraine. With reduced motion turned on in your system settings, the shimmer stops.</p>
     </div>
   </div>
+
+  <section class="panel b3" style="margin-top:1rem" aria-labelledby="b3h">
+    <h2 id="b3h">Inside the brain, in 3D <span>drag to turn · pinch or scroll to zoom</span></h2>
+    <p class="b3-intro">The same wave on a see-through model of the whole brain, kept in step with the timeline above. Pick a scenario to see what happens when the wave travels beyond visual cortex, and watch the symptom timeline fill in. Change <em>Side of vision</em> or the starting point below and the wave moves to match.</p>
+    <div id="brain3d"></div>
+    <p class="b3-acc">How accurate is this model? The lobes, the four main folds and where each area sits are typical human anatomy. The small folds are generated, so they won't match any real brain. V1's visual-field map uses the same Horton &amp; Hoyt numbers as the simulator above. The time it takes the wave to reach each area is calculated from its distance along the brain's surface.</p>
+    <div id="tutor"></div>
+  </section>
 
   <div class="panel" style="margin-top:1rem">
     <h2>Tune it to your aura <span>defaults = textbook typical aura</span></h2>
@@ -149,7 +159,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <small>Measured range is about 2–5 mm/min. Slower means a longer aura.</small></div>
       <div class="ctl"><span class="lab">Play speed</span>
         <div class="seg" data-key="rate"><button data-v="30" aria-pressed="false">30×</button><button data-v="60" aria-pressed="true">60×</button><button data-v="120" aria-pressed="false">120×</button></div>
-        <small>60× plays 30 real minutes in 30 seconds.</small></div>
+        <small>60× plays 45 real minutes in 45 seconds.</small></div>
       <div class="ctl"><span class="lab">Overlays</span>
         <div class="seg" data-key="grid"><button data-v="1" aria-pressed="true">Degree rings on</button><button data-v="0" aria-pressed="false">Off</button></div>
         <div style="margin-top:.5rem"><button class="btn" id="reset">Reset to textbook aura</button></div></div>
@@ -175,6 +185,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h3>5. A wave segment, a blind zone, and recovery</h3>
     <p>The wave isn't drawn as a full expanding circle. Real auras are C-shaped and don't engulf the whole half of vision, which Dahlem and colleagues model as a <em>travelling wave segment</em>: a front of limited width. Here the front spans ±70° around its direction of travel. Behind the front, cortex is silent for a few minutes (the blind patch, drawn as smudged loss of detail rather than black, because the brain tends to fill gaps in), then recovers over several more minutes. So vision clears from the centre outward while the arc is still moving at the edge.</p>
 
+    <h3>6. The 3D brain</h3>
+    <p>The 3D model places primary visual cortex along the calcarine sulcus on the brain's inner face, with central vision at the occipital pole, and gives every point the same visual-field coordinates used above. It's squeezed sideways because the real V1 is folded deep inside the sulcus. Beyond V1, the wave advances over the brain surface by its shortest path (the geodesic distance) at the speed you set, and stays inside one hemisphere. That's how the model predicts when tingling or speech trouble would start. It also shows a real open question: one wave from visual cortex would take about half an hour to reach the hand area, yet many people feel tingling sooner. That gap is one reason researchers suspect separate waves in different areas.</p>
+
     <h3>What this can't show</h3>
     <ul>
       <li>Real V1 is folded inside the calcarine fissure and varies in size between people by up to about 2–3 times. The map here is an average, flattened.</li>
@@ -193,16 +206,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>Hadjikhani N et al. Mechanisms of migraine aura revealed by functional MRI in human visual cortex. PNAS, 2001.</li>
       <li>Dahlem MA, Hadjikhani N. Migraine aura: retracting particle-like waves in weakly susceptible cortex. PLoS One, 2009.</li>
       <li>McLeod et al. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
+      <li>Gollion C et al. Somatosensory migraine auras evoked by bihemispheric cortical spreading depression events in human parietal cortex. J Cereb Blood Flow Metab, 2025.</li>
+      <li>Penfield W, Boldrey E. Somatic motor and sensory representation in the cerebral cortex of man as studied by electrical stimulation. Brain, 1937.</li>
     </ul>
     <p class="sources">For learning only. A first aura, sudden onset, weakness, or loss of vision in one eye needs urgent medical care.</p>
   </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="brain3d.js"></script>
 <script>
 (function(){
 const K=17.3, A=0.75, PHI=70*Math.PI/180, LAMBDA=2.2, HZ=0.43*LAMBDA;
 const DEF={t:0,playing:false,rate:60,side:1,scene:'dark',colored:0,fov:40,E0:2.5,th0:15,v:3,grid:1};
 const st=Object.assign({},DEF);
+window.__auraSt=st;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -424,14 +443,14 @@ function readouts(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now;
-  if(st.playing){st.t+=dt*st.rate/60; if(st.t>=30){st.t=30;st.playing=false;syncPlay()}}
+  if(st.playing){st.t+=dt*st.rate/60; if(st.t>=45){st.t=45;st.playing=false;syncPlay()}}
   if(W>2){renderField(now);renderBrain();readouts();}
   requestAnimationFrame(frame);
 }
 
 /* ---------- controls ---------- */
 function syncPlay(){$('play').textContent=st.playing?'❚❚':'▶';$('play').setAttribute('aria-label',st.playing?'Pause':'Play')}
-$('play').addEventListener('click',()=>{if(st.t>=30)st.t=0;st.playing=!st.playing;syncPlay()});
+$('play').addEventListener('click',()=>{if(st.t>=45)st.t=0;st.playing=!st.playing;syncPlay()});
 $('time').addEventListener('input',e=>{st.t=+e.target.value});
 document.querySelectorAll('.seg').forEach(seg=>{
   seg.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;
@@ -460,5 +479,29 @@ layout();
 // open on an informative frame: arc mid-way
 st.t=7;
 requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function(){
+  const st=window.__auraSt, el=document.getElementById('brain3d');
+  if(!window.AuraBrain||!st){el.textContent='The 3D view could not load in this browser.';return}
+  const brain=AuraBrain.create(el,{controls:'scenario',maxT:45});
+  if(!brain)return;
+  (function sync(){brain.set({t:st.t,side:st.side,E0:st.E0,th0:st.th0,v:st.v});requestAnimationFrame(sync)})();
+  AuraBrain.tutor(document.getElementById('tutor'),brain,{
+    title:'Ask the AI tutor about what you see',
+    starter:['Why does my aura stay on one side?','Show me where central vision is in the brain','Why does tingling start in the hand and then the mouth?','What would make this an emergency?'],
+    facts:`Aura comes from cortical spreading depression (CSD): a slow wave of intense firing followed by silence, moving 2-5 mm/min (about 3) across cortex. Lashley 1941 drawings, Hadjikhani 2001 fMRI (3.5 +/- 1.1 mm/min), McLeod 2025 electrode recording in one patient (about 3 mm/min).
+Sparkles at the front of the wave (positive symptoms), blind or blurry patch behind it (negative symptoms).
+V1 lies along the calcarine sulcus on the inner face of the occipital lobe. Central vision is at the occipital pole; the periphery is further forward. Upper visual field maps below the calcarine sulcus, lower field above it.
+Each hemisphere sees the opposite half of vision (input from both eyes), so closing one eye does not remove an aura and the aura stops at the vertical midline.
+Cortical magnification (Horton & Hoyt 1991, k 17.3 mm, a 0.75 deg): central vision gets far more cortex, so a steady wave looks slow and small near the centre and fast with big zigzags further out.
+Sensory aura usually starts in the hand and spreads up the arm to the face and mouth (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex, or separate waves start in each area, is debated; one wave at 3 mm/min would take about 30 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw parietal changes, sometimes in both hemispheres.
+Language aura: language areas are in the left hemisphere for most people.
+Motor weakness means hemiplegic migraine, which is rare and needs medical assessment.
+Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
+ICHD-3 needs 3 of 6 features: gradual spread over 5 min or more, two or more symptoms in succession, each 5-60 min, one-sided, positive symptoms, headache within 60 min.
+Warning signs needing urgent care: first-ever aura, sudden onset, weakness, aura over 60 minutes, vision loss in one eye only, worst headache of your life.`
+  });
 })();
 </script>
