@@ -356,16 +356,16 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       <div class="phase"><b>Headache</b><span class="dur">4–72 hours untreated</span><p>Often one-sided, throbbing, worse with movement, with nausea and sensitivity to light and sound.</p></div>
       <div class="phase"><b>Postdrome</b><span class="dur">about 1–2 days</span><p>The "migraine hangover": fatigue, poor concentration, aching.</p></div>
     </div>
-    <p>Brain imaging shows the <strong>hypothalamus</strong>, the brain's clock and appetite centre, changes its activity up to about 48 hours before the pain (Schulte &amp; May, 2016). That explains why the prodrome looks like yawning, cravings and mood shifts. It also means the attack has begun well before the aura.</p>
+    <p>Brain imaging shows the <strong>hypothalamus</strong>, the brain's clock and appetite centre, changes its activity in the day or two before the pain (Schulte &amp; May, 2016; Schulte et al., 2020). That explains why the prodrome looks like yawning, cravings and mood shifts. It also means the attack has begun well before the aura.</p>
     <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"Warning, Show, Pain, Hangover."</strong> Prodrome warns, aura is the light show, then the headache, then the hangover.</p></div>
   </section>
 
   <section id="what">
     <span class="eyebrow">Chapter 2</span>
     <h2>What counts as aura</h2>
-    <p>The International Classification of Headache Disorders (ICHD-3, 2018) defines aura as <strong>recurrent attacks of fully reversible symptoms</strong> from the brain or retina that usually develop gradually and are usually followed by headache. It lists six kinds.</p>
+    <p>The International Classification of Headache Disorders (ICHD-3, 2018) defines aura as <strong>recurrent attacks of fully reversible symptoms</strong> from the brain or retina, usually on one side, that develop gradually and are usually followed by headache. It lists six kinds.</p>
     <div class="types">
-      <div class="type"><span class="letter">V</span> <b>Visual</b><p>The big one: present in more than 90% of auras. Zigzags, flickering, blind spots, heat-haze distortion.</p></div>
+      <div class="type"><span class="letter">V</span> <b>Visual</b><p>The big one: over 90% of people with aura have it, at least in some attacks. Zigzags, flickering, blind spots, heat-haze distortion.</p></div>
       <div class="type"><span class="letter">S</span> <b>Sensory</b><p>Second most common. Pins and needles that travel, often hand → arm → face and tongue, sometimes followed by numbness.</p></div>
       <div class="type"><span class="letter">S</span> <b>Speech / language</b><p>Trouble finding or understanding words (aphasia). Less common than visual or sensory.</p></div>
       <div class="type"><span class="letter">M</span> <b>Motor</b><p>Real weakness on one side. Defines <em>hemiplegic migraine</em>, a rare separate diagnosis.</p></div>
@@ -374,7 +374,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     </div>
     <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>V-S-S-M-B-R: "Very Strange Sights Make Brains Rattle."</strong> The order also runs roughly from most to least common.</p></div>
     <p>Aura isn't all-or-nothing: most people with migraine with aura also have attacks without it.</p>
-    <p>When more than one type happens, they almost always come <strong>one after another</strong>: visual first, then sensory, then speech. That fits a single wave moving forward across the brain from the visual cortex at the back toward sensory and language areas further forward.</p>
+    <p>When more than one type happens, they usually come <strong>one after another</strong>, most often visual first, then sensory, then speech (other orders happen). That fits a single wave moving forward across the brain from the visual cortex at the back toward sensory and language areas further forward.</p>
   </section>
 
   <section id="criteria">
@@ -452,7 +452,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       <li><b>A trigger point tips over.</b> A small patch of cortex gets too much potassium and glutamate (the main excitatory messenger) in the space around its cells. Why it happens on a given day is still unknown.</li>
       <li><b>Cells fire and then collapse.</b> Neurons fire a brief burst, then their ion pumps are overwhelmed. Their charge drops from about −70 mV to near zero.</li>
       <li><b>Ions flood across membranes.</b> Potassium pours out (outside levels jump from about 3 mM to 30–60 mM). Sodium, calcium and chloride rush in. Water follows, so cells swell.</li>
-      <li><b>The wave pushes itself forward.</b> The released potassium and glutamate spread to neighbouring cells and tip them over too. That's why it moves slowly and steadily, at about 2–6 mm/min, like a fire along a fuse.</li>
+      <li><b>The wave pushes itself forward.</b> The released potassium and glutamate spread to neighbouring cells and tip them over too. That's why it moves slowly and steadily, at about 2–5 mm/min (typically ~3), like a fire along a fuse.</li>
       <li><b>Recovery.</b> Cells burn energy to pump ions back. Electrical activity returns over minutes, but the tissue stays changed for longer.</li>
     </ol>
 
@@ -490,7 +490,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       </div>
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
     </div>
-    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" follows Dahlem &amp; Hadjikhani's 2009 proposal and is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing. The <em>Blood flow</em> and <em>Pain pathway</em> layers are schematic. Blood flow follows human measurements (a brief rise, then about 25% less for hours). The pain nerves switch on 15 minutes after the wave passes nearby cortex, a delay measured in animals. The nerve branches are drawn to show the idea, not traced from anatomy.</p>
+    <p class="lab-acc"><strong>How accurate is this model?</strong> Two wave models are available. <em>Simple ring</em> draws a front that expands at a steady speed along a chosen route. <em>Wave physics</em> simulates it: a reaction-diffusion (FitzHugh–Nagumo) model running on the real folded surface, so the wave's shape, reach and length come out of the simulation. Its "brake" is the mean-field inhibitory feedback Dahlem and colleagues proposed (Dahlem &amp; Isele 2013) to explain why human cortex is only weakly susceptible (Dahlem &amp; Hadjikhani 2009). It is a hypothesis. This is a real brain: FreeSurfer's <em>fsaverage</em>, the standard average of 40 people's MRI scans, at true size. V1, V2, MT, the touch strip, the motor strip and Broca's area come from maps made on donated brains under the microscope. The hand and face areas are placed along the touch strip using the classic body map, so treat their exact spots as approximate. Each point in V1 carries the same visual-field map as the simulator (Horton &amp; Hoyt 1991). Brain data © MGH, used and modified under the <a href="licenses/brain-data-LICENSE.txt">FreeSurfer Software License</a>, not endorsed by MGH. When the wave reaches each area is calculated from its distance along the brain's surface at 3 mm/min. Scenarios marked <em>Hypothesis</em> or <em>Speculation</em> show ideas researchers are still testing. The <em>Blood flow</em> and <em>Pain pathway</em> layers are schematic. Blood flow follows human measurements (a brief rise, then about 25% less for hours). The pain nerves switch on 15 minutes after the wave passes nearby cortex, a delay measured in animals. The nerve branches are drawn to show the idea, not traced from anatomy.</p>
     <div id="gTutor"></div>
   </section>
 
@@ -501,7 +501,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <ol class="chain">
       <li><b>The wave releases irritants.</b> Potassium, glutamate, hydrogen ions, nitric oxide and other substances leak from the cortex toward the meninges.</li>
       <li><b>An inflammation signal forms.</b> In mice, CSD opens pannexin-1 channels in neurons. That triggers release of HMGB1 and an inflammatory cascade (NF-κB) in glial cells near the brain surface (Karatas et al., 2013).</li>
-      <li><b>Pain nerves switch on.</b> Meningeal trigeminal fibres become active. In rats, this starts about 15–20 minutes after CSD and lasts a long time (Zhang, Burstein and colleagues, 2010).</li>
+      <li><b>Pain nerves switch on.</b> Meningeal trigeminal fibres become active. In rats, this starts on average about 15 minutes after CSD (range about 3–30) and lasts a long time (Zhang, Burstein and colleagues, 2010).</li>
       <li><b>CGRP amplifies it.</b> Activated trigeminal nerves release <strong>CGRP</strong> (calcitonin gene-related peptide), which widens vessels and sensitises the pain pathway. Many modern migraine drugs block CGRP or its receptor.</li>
       <li><b>The brainstem and thalamus relay and magnify the pain.</b> Central sensitisation explains why touch, light and sound become painful during an attack.</li>
     </ol>
@@ -516,7 +516,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       <table>
         <thead><tr><th>Variant</th><th>Key features</th><th>What to know</th></tr></thead>
         <tbody>
-          <tr><td><strong>Hemiplegic migraine</strong></td><td>Motor weakness on one side, plus visual, sensory or speech aura. Weakness can last up to 72 h.</td><td>Familial forms are linked to single genes: <span class="mono">CACNA1A</span> (FHM1), <span class="mono">ATP1A2</span> (FHM2), <span class="mono">SCN1A</span> (FHM3); <span class="mono">PRRT2</span> is also reported. All make the cortex easier to tip into CSD.</td></tr>
+          <tr><td><strong>Hemiplegic migraine</strong></td><td>Motor weakness on one side, plus visual, sensory or speech aura. Weakness can last up to 72 h.</td><td>Familial forms are linked to single genes: <span class="mono">CACNA1A</span> (FHM1), <span class="mono">ATP1A2</span> (FHM2), <span class="mono">SCN1A</span> (FHM3); <span class="mono">PRRT2</span> is also reported. Mouse models of the FHM1 and FHM2 mutations are much easier to tip into CSD.</td></tr>
           <tr><td><strong>Migraine with brainstem aura</strong></td><td>At least two of: slurred speech, vertigo, tinnitus, reduced hearing, double vision, unsteadiness, reduced consciousness. No weakness.</td><td>Formerly "basilar migraine". A diagnosis made only after other causes are excluded.</td></tr>
           <tr><td><strong>Retinal migraine</strong></td><td>Repeated flashing, blind spots or blindness in <em>one eye</em>.</td><td>Very rare. Most people who say "one eye" actually have a one-sided <em>visual field</em> aura. Test by covering each eye in turn. Needs eye and stroke workup.</td></tr>
           <tr><td><strong>Aura without headache</strong></td><td>Typical aura, no headache afterwards.</td><td>Common, especially with age. A first-ever aura after about age 50 needs evaluation to exclude a TIA.</td></tr>
@@ -533,7 +533,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <h2>Who gets aura, and why</h2>
     <div class="stats">
       <div class="stat"><b>~1 in 7</b><span>people worldwide have migraine</span></div>
-      <div class="stat"><b>~1 in 3</b><span>people with migraine have aura (estimates 25–30%)</span></div>
+      <div class="stat"><b>1 in 4 to 1 in 3</b><span>people with migraine have aura (estimates about 25–33%)</span></div>
       <div class="stat"><b>~3 : 1</b><span>women to men in migraine overall</span></div>
     </div>
     <h3>A brain with a lower threshold</h3>
@@ -541,7 +541,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <h3>Genes</h3>
     <p>Common migraine is <strong>polygenic</strong>: many genes each nudge the risk slightly. A 2022 genome-wide study (Hautakangas et al.) found 123 risk loci, with some more strongly tied to migraine with aura and others to migraine without aura. The rare familial hemiplegic forms are the exception, caused by single genes.</p>
     <h3>Triggers and hormones</h3>
-    <p>Commonly reported triggers: stress and stress let-down, changes in sleep, skipped meals, dehydration, alcohol, bright or flickering light, strong smells, and weather changes. A falling estrogen level (just before a period) is a well-established trigger for migraine overall. Aura often lessens during pregnancy for some people, but can also appear for the first time.</p>
+    <p>Commonly reported triggers: stress and stress let-down, changes in sleep, skipped meals, dehydration, alcohol, bright or flickering light, strong smells, and weather changes. A falling estrogen level (just before a period) is a well-established trigger for migraine overall. Aura may lessen during pregnancy, though less reliably than migraine without aura, and it can also appear for the first time.</p>
     <p class="note">Some "triggers" may actually be early symptoms. A chocolate craving or light sensitivity in the prodrome can make chocolate or bright light look like the cause, when the attack had already started.</p>
     <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"A loaded spring, not a broken brain."</strong> Genes set how tight the spring is (the threshold). Triggers are the nudges. An attack happens when the nudges add up past the threshold.</p></div>
   </section>
@@ -591,13 +591,13 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
       <li><strong>Gepants</strong> (ubrogepant, rimegepant, zavegepant) block the CGRP receptor. <strong>Lasmiditan</strong> targets 5-HT<sub>1F</sub> and doesn't constrict blood vessels.</li>
     </ul>
     <h3>Treating the aura itself</h3>
-    <p>No drug reliably stops an aura that's already started. Most auras end on their own within an hour. Small studies have tested intranasal ketamine (reduced aura severity in one small trial) and tonabersat (a gap-junction blocker), but neither is an established treatment.</p>
+    <p>No drug reliably stops an aura that's already started. Most auras end on their own within an hour. Small studies have tested intranasal ketamine (reduced aura severity in one small trial) and tonabersat (a gap-junction blocker that, taken daily as a preventive, reduced the number of aura attacks in one small trial), but neither is an established treatment.</p>
     <h3>Prevention</h3>
-    <p>Considered when attacks are frequent or disabling. Options include beta-blockers (propranolol, metoprolol), topiramate, candesartan, amitriptyline, flunarizine (in some countries), valproate (avoided in pregnancy and in people who could become pregnant), lamotrigine (sometimes used specifically for frequent aura), CGRP monoclonal antibodies (erenumab, fremanezumab, galcanezumab, eptinezumab) and daily gepants (atogepant, rimegepant).</p>
+    <p>Considered when attacks are frequent or disabling. Options include beta-blockers (propranolol, metoprolol), topiramate, candesartan, amitriptyline, flunarizine (in some countries), valproate (avoided in pregnancy and in people who could become pregnant), lamotrigine (sometimes used specifically for frequent aura), CGRP monoclonal antibodies (erenumab, fremanezumab, galcanezumab, eptinezumab) and preventive gepants (atogepant daily, rimegepant every other day).</p>
     <p>A notable finding: when animals take several older preventive drugs (topiramate, valproate, propranolol, amitriptyline) daily for weeks, their brains become <strong>harder to tip into CSD</strong> (Ayata et al., 2006). That's a direct link between prevention and the aura mechanism.</p>
     <h3>Devices and lifestyle</h3>
     <ul>
-      <li><strong>Single-pulse transcranial magnetic stimulation (sTMS):</strong> a handheld device held to the back of the head, designed to interrupt CSD. FDA-cleared for migraine with aura.</li>
+      <li><strong>Single-pulse transcranial magnetic stimulation (sTMS):</strong> a handheld device held to the back of the head, designed to interrupt CSD. First FDA-cleared for migraine with aura (2013), now cleared for acute and preventive treatment of migraine generally.</li>
       <li>Other devices: non-invasive vagus nerve stimulation, external trigeminal nerve stimulation, remote electrical neuromodulation.</li>
       <li>Regular sleep, regular meals, hydration, aerobic exercise, stress management. Supplements with some evidence: magnesium, riboflavin (vitamin B2), coenzyme Q10.</li>
       <li>Limit acute painkillers to avoid <strong>medication-overuse headache</strong> (roughly: triptans on 10+ days a month, simple painkillers on 15+ days a month).</li>
@@ -621,7 +621,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <h2>The frontier: what's new (2024–2026)</h2>
     <p>These are the newest developments researchers are discussing. Some rest on only a handful of patients, so each is marked by how solid it is.</p>
     <h3>The wave has finally been recorded directly in a human aura</h3>
-    <p>Until recently, evidence for CSD in human aura was indirect: blood flow, fMRI, magnetic fields. In 2025 McLeod and colleagues reported a woman with epilepsy who had electrodes implanted in her brain for surgical planning and happened to have a migraine aura. The electrodes showed electrical suppression starting in the left occipital cortex and moving forward at about <strong>3 mm/min</strong>. It matched her right-sided scintillating scotoma and was followed by headache on the left. That's the speed Lashley calculated in 1941 from his drawings. A second 2025 study (Gollion et al.) used fMRI in 6 people during <em>sensory</em> auras and saw spreading changes in parietal cortex, sometimes in both hemispheres.</p>
+    <p>Until recently, evidence for CSD in human aura was indirect: blood flow, fMRI, magnetic fields. In 2025 McLeod and colleagues reported a woman with epilepsy who had electrodes implanted in her brain for surgical planning and happened to have a migraine aura. The electrodes showed electrical suppression starting in the left occipital cortex and moving forward at about <strong>3 mm/min</strong>. It matched her right-sided scintillating scotoma and was followed by headache on the left. That's the speed Lashley calculated in 1941 from his drawings. A second 2025 study (Gollion et al.) used fMRI in 6 people during aura attacks. During sensory aura it saw changes spreading front to back across the sensory (parietal) cortex of <em>both</em> hemispheres, even though symptoms were on one side, with no earlier change in visual cortex.</p>
     <p class="note">Strength: a direct electrode recording, but in one patient (plus fMRI in 6 people for sensory aura). A strong confirmation, not yet a large study.</p>
     <h3>Why the aura causes the headache: the "buildup" idea</h3>
     <p>Researchers including Moskowitz, Levy and Dalkara have argued that the wave itself, not the aura you experience, causes the pain (reviewed by Levy &amp; Moskowitz, 2023). On this view, CSD releases irritating chemicals that build up in the tissue and cerebrospinal fluid until they're strong enough to fire the pain nerves of the meninges. That would explain the delay between aura and headache, and suggests CSD in "silent" brain areas might cause migraine without any noticeable aura. A 2025 mouse study (Kaya et al., <em>Brain</em>) added that the inflammatory signal may start in neurons and pass through astrocytes towards the meninges. A 2025 review by leading researchers still calls the aura–headache link "mysterious" (Hougaard, Ayata et al., <em>PLoS Biology</em>).</p>
@@ -631,7 +631,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <h3>The skeptics</h3>
     <p>Not everyone agrees. A 2025 "argument con" paper in the <em>Journal of Headache and Pain</em> (Alpay, Vuralli &amp; Belen) argues that the classic lab version of CSD hasn't been shown across many brain areas during real auras, and that if it spread as widely as in animals, people should report symptoms they don't. This is a healthy, open debate.</p>
     <h3>Beyond CGRP: PACAP</h3>
-    <p><strong>PACAP</strong> is another messenger that can trigger migraine attacks when infused. An antibody against it, bocunebart (Lu AG09222), reduced monthly migraine days compared with placebo in a phase 2 trial (NEJM, 2024) and met its main goal in a larger phase 2b trial reported in 2025–2026. It could become the first non-CGRP antibody for prevention, possibly helping people that CGRP drugs don't. Phase 3 is still needed.</p>
+    <p><strong>PACAP</strong> is another messenger that can trigger migraine attacks when infused. An antibody against it, bocunebart (Lu AG09222), reduced monthly migraine days compared with placebo in a phase 2 trial (NEJM, 2024) and its intravenous form met the main goal in a larger phase 2b trial (PROCEED, 2026); a version injected under the skin was stopped early for lack of effect. It could become the first non-CGRP antibody for prevention, possibly helping people that CGRP drugs don't. Phase 3 is still needed.</p>
     <div class="hook"><span class="eyebrow">Memory hook</span><p><strong>"1941 drawing, 2025 electrode, same 3 mm."</strong> Eighty-four years apart, a man's sketches and an electrode inside a brain gave the same speed.</p></div>
   </section>
 
@@ -820,11 +820,12 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <li>Ayata C et al. Suppression of cortical spreading depression in migraine prophylaxis. Ann Neurol, 2006.</li>
     <li>Schürks M et al. Migraine and cardiovascular disease: systematic review and meta-analysis. BMJ, 2009.</li>
     <li>Schulte LH, May A. The migraine generator revisited. Brain, 2016.</li>
-    <li>Viana M et al. Clinical features of migraine aura: a prospective diary-aided study. Cephalalgia, 2017.</li>
-    <li>Hautakangas H et al. Genome-wide analysis of 102,084 migraine cases identifies 123 risk loci. Nat Genet, 2022.</li>
-    <li>McLeod et al. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
+    <li>Schulte LH, Mehnert J, May A. Longitudinal neuroimaging over 30 days: temporal characteristics of migraine. Ann Neurol, 2020.</li>
+    <li>Viana M et al. Clinical features of migraine aura: results from a prospective diary-aided study. Cephalalgia, 2017.</li>
+    <li>Hautakangas H et al. Genome-wide analysis of 102,084 migraine cases identifies 123 loci and subtype-specific risk alleles. Nat Genet, 2022.</li>
+    <li>McLeod GA, Josephson CB, Engbers JDT, Cooke LJ, Wiebe S. Mapping the migraine: intracranial recording of cortical spreading depression in migraine with aura. Headache, 2025.</li>
     <li>Gollion C et al. Somatosensory migraine auras evoked by bihemispheric cortical spreading depression events in human parietal cortex. J Cereb Blood Flow Metab, 2025.</li>
-    <li>Levy D, Moskowitz MA. Meningeal mechanisms and the migraine connection (review). 2023.</li>
+    <li>Levy D, Moskowitz MA. Meningeal mechanisms and the migraine connection. Annu Rev Neurosci, 2023.</li>
     <li>Kaya Z et al. Spreading depolarization triggers pro- and anti-inflammatory signalling: a potential link to headache. Brain, 2025.</li>
     <li>Hougaard A, Ayata C, Brennan KC, van den Maagdenberg AMJM, Ashina M. The mysterious link between migraine aura and migraine headache. PLoS Biol, 2025.</li>
     <li>Costa C et al. Cortical spreading depression as a target for anti-migraine agents. J Headache Pain, 2013.</li>
@@ -842,6 +843,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
     <li>Kurth T et al. Migraine and risk of cognitive decline in women: population based cohort study. BMJ, 2012.</li>
     <li>Palm-Meinders IH et al. Structural brain changes in migraine (CAMERA-2). JAMA, 2012.</li>
     <li>Dahlem MA, Hadjikhani N. Migraine aura: retracting particle-like waves in weakly susceptible cortex. PLoS One, 2009.</li>
+    <li>Dahlem MA, Isele TM. Transient localized wave patterns and their application to migraine. J Math Neurosci, 2013.</li>
     <li>Dunlosky J et al. Improving students' learning with effective learning techniques. Psychol Sci Public Interest, 2013.</li>
     <li>Roediger HL, Karpicke JD. Test-enhanced learning. Psychol Sci, 2006.</li>
   </ul>
@@ -905,7 +907,7 @@ details.check ol{margin:0;padding:0 1rem 1rem 2.2rem;display:grid;gap:.6rem;font
 
 /* ---------- per-chapter: predict first, recall after ---------- */
 const CHECKS={
- attack:{pre:"Does a migraine attack begin with the aura, or before it?",post:[["Name the four phases in order.","Prodrome, aura, headache, postdrome."],["Which brain region changes its activity up to ~48 hours before the pain?","The hypothalamus."],["How long does an untreated migraine headache last?","4 to 72 hours."]]},
+ attack:{pre:"Does a migraine attack begin with the aura, or before it?",post:[["Name the four phases in order.","Prodrome, aura, headache, postdrome."],["Which brain region changes its activity in the 1–2 days before the pain?","The hypothalamus."],["How long does an untreated migraine headache last?","4 to 72 hours."]]},
  what:{pre:"What share of auras do you think include visual symptoms?",post:[["Name the six aura types.","Visual, sensory, speech/language, motor, brainstem, retinal (V-S-S-M-B-R)."],["Why do multiple aura symptoms usually come one after another?","One wave moves forward from visual cortex at the back toward sensory and language areas further forward."]]},
  criteria:{pre:"How long can one aura symptom last and still count as typical?",post:[["How many of the six characteristics are required?","At least 3 of 6."],["What do the numbers 5 and 60 refer to?","Spread over at least 5 minutes; each symptom lasts up to 60 minutes; headache within 60 minutes."]]},
  visual:{pre:"If you close one eye during an aura, will it disappear?",post:[["Why does the aura show in both eyes?","It comes from visual cortex, which gets input from both eyes for the same half of vision."],["Give the three proofs that aura is a brain wave.","The speed matches (~3 mm/min), it speeds up outward (cortical magnification), and fMRI caught it moving across visual cortex."],["What explains the zigzags, and how sure are we?","Angle-tuned neurons in V1 firing as the wave passes. A plausible hypothesis, not proven."]]},
@@ -914,7 +916,7 @@ const CHECKS={
  variants:{pre:"Can a migraine aura happen in only one eye?",post:[["How do you tell retinal migraine from visual aura?","Cover each eye in turn. Retinal = one eye only; visual aura = the same half of vision in both eyes."],["Name the three classic hemiplegic migraine genes.","CACNA1A, ATP1A2, SCN1A."]]},
  who:{pre:"Roughly what fraction of people with migraine get aura?",post:[["What is the 'loaded spring' idea?","Genes set a threshold for CSD; triggers add up until they push past it."],["Why might chocolate get wrongly blamed?","A craving can be a prodrome symptom of an attack that has already started."]]},
  risk:{pre:"Does migraine with aura raise stroke risk a lot, a little, or not at all?",post:[["How big is the relative stroke risk increase?","About 2× relative risk; the absolute risk stays low."],["Which two factors raise it further?","Smoking and estrogen-containing contraceptives."]]},
- stroke:{pre:"What's the single biggest difference between how an aura and a stroke begin?",post:[["Finish the rule: aura adds and marches, stroke...","Subtracts and strikes."],["Name two red flags that need emergency care.","Sudden weakness or speech loss; first-ever aura after 50; aura over an hour; one-eye vision loss; thunderclap headache."]]},
+ stroke:{pre:"What's the single biggest difference between how an aura and a stroke begin?",post:[["Finish the rule: aura adds and marches, stroke...","Subtracts and strikes."],["Name two red flags that need emergency care.","Sudden weakness or speech loss; a first-ever aura, especially after 50; aura over an hour; one-eye vision loss; thunderclap headache."]]},
  treat:{pre:"When in an attack is a triptan usually taken?",post:[["Why not take a triptan during the aura?","In a trial, sumatriptan during aura didn't prevent the headache."],["What links preventive drugs to aura?","In animals, weeks of topiramate, valproate, propranolol or amitriptyline make the cortex harder to tip into CSD."]]},
  unknown:{post:[["Name two big open questions.","What starts the wave on a given day; whether aura causes headache or both share an earlier cause; silent CSD; why aura raises stroke risk."]]},
  frontier:{pre:"Has CSD ever been recorded with electrodes during a human migraine aura?",post:[["What did the 2025 electrode recording show?","Suppression spreading forward from occipital cortex at ~3 mm/min, matching the patient's scintillating scotoma."],["What is PACAP's significance?","It's a second migraine messenger beyond CGRP; an antibody against it cut migraine days in phase 2 trials."]]},
@@ -955,8 +957,8 @@ const CHECKS={
 
 /* ---------- spaced repetition deck ---------- */
 const DECK=[
- ["Basics","What fraction of people with migraine get aura?","About one third (estimates 25–30%)."],
- ["Basics","Which aura type is most common?","Visual. It's present in more than 90% of auras."],
+ ["Basics","What fraction of people with migraine get aura?","About a quarter to a third (estimates about 25–33%)."],
+ ["Basics","Which aura type is most common?","Visual. Over 90% of people with aura have it in at least some attacks."],
  ["Basics","How long does each aura symptom typically last?","5 to 60 minutes. Motor aura can last up to 72 hours."],
  ["Basics","Name the six ICHD-3 aura types (V-S-S-M-B-R).","Visual, Sensory, Speech/language, Motor, Brainstem, Retinal."],
  ["Basics","What are the four phases of a migraine attack?","Prodrome → Aura → Headache → Postdrome. (\"Warning, Show, Pain, Hangover.\")"],
@@ -970,7 +972,7 @@ const DECK=[
  ["Visual aura","What's the leading explanation for the zigzags?","The wave front excites V1 neurons tuned to line angles, producing angled segments. A hypothesis, not proven."],
  ["Mechanism","What is cortical spreading depression (CSD)?","A slow wave of near-complete depolarisation of neurons and glia: a brief burst of firing, then suppressed activity."],
  ["Mechanism","Who discovered CSD, and when?","Aristides Leão, 1944, in rabbit cortex."],
- ["Mechanism","How fast does CSD travel?","About 2–6 mm per minute (typically ~3)."],
+ ["Mechanism","How fast does CSD travel?","About 2–5 mm per minute (typically ~3)."],
  ["Mechanism","Who drew his own aura and estimated its cortical speed?","Karl Lashley, 1941: about 3 mm/min."],
  ["Mechanism","What did Hadjikhani et al. (2001) show?","fMRI changes spreading across human visual cortex at 3.5 ± 1.1 mm/min, matching the aura in space and time."],
  ["Mechanism","Why sparkles first, then a blind spot?","The wave front fires neurons (positive symptoms). The tissue behind it is depolarised and silent (negative symptoms)."],
@@ -985,9 +987,9 @@ const DECK=[
  ["Risk","How much does migraine with aura raise ischemic stroke risk?","About 2× relative risk. Absolute risk stays low, but it rises with smoking and estrogen-containing contraceptives."],
  ["Risk","Aura vs stroke: the one-line rule?","Aura adds and marches (positive, gradual, sequential). Stroke subtracts and strikes (negative, sudden, simultaneous)."],
  ["Treatment","When are triptans usually taken in migraine with aura?","At headache onset. Taken during aura, sumatriptan didn't prevent the headache in a trial."],
- ["Treatment","Which device was designed to disrupt CSD?","Single-pulse TMS, FDA-cleared for migraine with aura."],
+ ["Treatment","Which device was designed to disrupt CSD?","Single-pulse TMS. First FDA-cleared for migraine with aura, now cleared for migraine generally."],
  ["Treatment","What links preventive drugs to aura?","Weeks of topiramate, valproate, propranolol or amitriptyline make animal cortex harder to tip into CSD (Ayata 2006)."],
- ["Prodrome","Which brain region is active up to ~48 h before the headache?","The hypothalamus (Schulte & May, 2016)."],
+ ["Prodrome","Which brain region changes its activity in the 1–2 days before the headache?","The hypothalamus (Schulte & May 2016; Schulte et al. 2020)."],
  ["Frontier","What did McLeod et al. (2025) record?","Electrodes inside a patient's brain caught suppression spreading forward from occipital cortex at ~3 mm/min during her scintillating scotoma: the first direct human recording during visual aura."],
  ["Frontier","What is the 'buildup hypothesis' of aura and headache?","CSD releases irritants that accumulate in tissue and CSF until they activate meningeal pain nerves. So the wave, not the aura experience, causes the headache."],
  ["Frontier","What is PACAP, and why does it matter?","Another migraine-triggering messenger. The anti-PACAP antibody bocunebart cut migraine days in phase 2 trials and could be the first non-CGRP preventive antibody."],
@@ -1081,7 +1083,7 @@ const CHAINS={
 /* ---------- mixed quiz ---------- */
 const QUIZ=[
  {q:"A visual aura is still there when you close one eye. What does that tell you?",o:["It's coming from the retina","It's coming from the brain's visual cortex","It's a sign of stroke"],a:1,w:"Each half of the visual cortex gets input from both eyes for the opposite half of vision, so a cortical aura shows in both eyes."},
- {q:"Roughly how fast does cortical spreading depression travel?",o:["About 3 mm per second","About 3 mm per minute","About 3 cm per minute"],a:1,w:"About 2–6 mm/min. Lashley (1941) estimated ~3 mm/min from his own aura, fMRI measured 3.5 mm/min, and electrodes recorded ~3 mm/min in 2025."},
+ {q:"Roughly how fast does cortical spreading depression travel?",o:["About 3 mm per second","About 3 mm per minute","About 3 cm per minute"],a:1,w:"About 2–5 mm/min. Lashley (1941) estimated ~3 mm/min from his own aura, fMRI measured 3.5 mm/min, and electrodes recorded ~3 mm/min in 2025."},
  {q:"Why did blood-flow studies overturn the 'vascular' theory of aura?",o:["Blood flow never changed","The reduced-flow zone moved slowly and crossed arterial territories","Blood flow increased for hours"],a:1,w:"A blocked artery stays within its own territory. A slow wave crossing territories points to a neural cause."},
  {q:"Which feature favours stroke/TIA over migraine aura?",o:["Zigzag lights that spread over 15 minutes","Tingling that moves from hand to face","Sudden loss of strength in one arm, all at once"],a:2,w:"Aura adds and marches. Stroke subtracts and strikes: sudden, negative, all at once."},
  {q:"ICHD-3 requires how many of the six aura characteristics?",o:["At least 2","At least 3","All 6"],a:1,w:"At least 3 of 6: Slow, Succession, Sixty, Side, Shiny, Soon."},
@@ -1094,7 +1096,7 @@ const QUIZ=[
  {q:"Why are the zigzags bigger at the edge of vision?",o:["The eye's lens magnifies them","Each zig is a fixed size in cortex, and peripheral vision has less cortex per degree","The wave gets stronger"],a:1,w:"Cortical magnification: the same millimetres of brain cover more of your visual field toward the edge."},
  {q:"What was Lashley's 1941 contribution?",o:["He discovered CSD in rabbits","He drew his own auras and estimated ~3 mm/min","He made the first fMRI of an aura"],a:1,w:"Leão discovered CSD in 1944; fMRI came in 2001."},
  {q:"How do you tell retinal migraine from a visual aura?",o:["Cover each eye in turn","Check blood pressure","Look at a bright light"],a:0,w:"Retinal migraine affects one eye only; visual aura affects the same half of vision in both eyes."},
- {q:"Which phase is linked to early hypothalamus activity?",o:["Prodrome","Postdrome","Aura"],a:0,w:"The hypothalamus changes activity up to ~48 hours before the pain, explaining yawning, cravings and mood changes."},
+ {q:"Which phase is linked to early hypothalamus activity?",o:["Prodrome","Postdrome","Aura"],a:0,w:"The hypothalamus changes activity in the 1–2 days before the pain, which fits the yawning, cravings and mood changes of the prodrome."},
  {q:"Why does an aura stay on one side of the vertical midline?",o:["The eye blocks it","Each hemisphere maps the opposite half of vision, and the wave can't cross hemispheres","It's random"],a:1,w:"The wave travels in one hemisphere's visual cortex, which only maps the opposite hemifield."},
  {q:"A typical sensory aura spreads...",o:["from the hand up the arm to the face and tongue","from the foot to the head in seconds","on both sides at once"],a:0,w:"It marches gradually, often hand → arm → face and tongue (cheiro-oral)."},
  {q:"A first-ever aura at age 60 should...",o:["be ignored if it fades","be evaluated to rule out a TIA","be treated with a triptan"],a:1,w:"A new aura later in life needs checking, because TIA can look similar."},
@@ -1133,16 +1135,16 @@ V1 lies along the calcarine sulcus on the inner face of the occipital lobe. Cent
 Each hemisphere handles the opposite half of vision with input from both eyes, so closing one eye does not remove an aura and the aura stops at the vertical midline.
 Cortical magnification (Horton & Hoyt 1991; k 17.3 mm, a 0.75 deg): central vision gets 6-20 mm of cortex per degree, the edge under 0.5 mm, so a steady wave looks small and slow near the centre and fast with big zigzags further out.
 ICHD-3 aura criteria, the 6 S's, need 3 of 6: Slow (spreads over 5 min or more), Succession (two or more symptoms one after another), Sixty (each 5-60 min), Side (one-sided), Shiny (positive symptoms), Soon pain (headache with or within 60 min).
-Aura types: visual (over 90%), sensory, speech/language, motor (hemiplegic, rare), brainstem, retinal.
-Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw parietal changes during sensory aura, sometimes in both hemispheres.
+Aura types: visual (over 90% of people with aura have it), sensory, speech/language, motor (hemiplegic, rare), brainstem, retinal.
+Sensory aura usually starts in the fingers and spreads up the arm to the face, lips and tongue (cheiro-oral), on the side opposite the affected hemisphere. Whether one wave travels from visual to touch cortex or separate waves start in each area is debated; one wave at 3 mm/min would take about 30–40 minutes to reach the hand area. Gollion et al. 2025 (fMRI, 6 people) saw sensory-aura changes spreading front to back in the parietal cortex of both hemispheres despite one-sided symptoms, with no earlier occipital change.
 Language areas are in the left hemisphere for most people.
 The 3D model is the real FreeSurfer fsaverage brain (average of 40 MRI scans) with histology-based labels for V1, V2, MT, touch (BA3/1/2), motor (BA4) and Broca (BA44/45); about two-thirds of cortex lies inside folds, and 'inflating' the surface reveals it.
-The 3D lab can show blood flow (brief rise then ~25% drop behind the wave, lasting hours) and the pain pathway: trigeminal branches in the dura switch on ~15 min after the wave passes nearby cortex (animal timing, Zhang 2010), then ganglion, brainstem nucleus and thalamus; the model predicts headache onset and side (usually same side as the wave). A five-step chain lists treatments acting at each step with evidence levels (preventives raise CSD threshold in animals; tonabersat small trial; NSAIDs; triptans, gepants, CGRP antibodies; PACAP antibody phase 2; lasmiditan; triptans work better before allodynia). The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (Dahlem & Hadjikhani 2009, hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
+The 3D lab can show blood flow (brief rise then ~25% drop behind the wave, lasting hours) and the pain pathway: trigeminal branches in the dura switch on ~15 min after the wave passes nearby cortex (animal timing, Zhang 2010), then ganglion, brainstem nucleus and thalamus; the model predicts headache onset and side (often the same side as the wave, though many people get headache on both sides or the other side). A five-step chain lists treatments acting at each step with evidence levels (preventives raise CSD threshold in animals; tonabersat small trial; NSAIDs; triptans, gepants, CGRP antibodies; PACAP antibody phase 2; lasmiditan; triptans work better before allodynia). The 3D lab also has a 'Wave physics' mode: a FitzHugh-Nagumo reaction-diffusion model on the real cortical surface (the model family Dahlem uses). With no brake the wave engulfs the whole hemisphere, as in rodents. With an activity-dependent global brake (mean-field inhibition, Dahlem & Isele 2013; hypothesis) it stays limited, sweeps outward through V1 for about 20 minutes and dies; small changes in excitability make it fizzle or spread.
 Pain: CSD activates the trigeminovascular system (meningeal pain nerves) about 15-20 minutes later in animals, via pannexin-1 and inflammatory signalling (Karatas 2013; Zhang 2010; Kaya 2025); CGRP and PACAP are key messengers. Why some auras have no headache is unknown (Hougaard, Ayata et al. 2025 call the link mysterious).
 Silent CSD in areas you would not notice may trigger migraine without aura: a hypothesis, not proven.
 Migraine with aura roughly doubles relative stroke risk; absolute risk stays low; smoking and estrogen-containing contraceptives add to it.
 Aura versus stroke: aura adds and marches (positive symptoms spreading over minutes); stroke subtracts and strikes (sudden loss).
-Warning signs needing urgent care: first-ever aura, sudden onset, weakness, aura over 60 minutes, vision loss in one eye only, worst headache of your life.`;
+Warning signs needing urgent care: a first-ever aura (especially after 50), sudden onset, weakness, aura over 60 minutes, vision loss in one eye only, worst headache of your life.`;
 
 /* ---------- the 3D brain ---------- */
 const host=$('gBrain');
@@ -1183,13 +1185,13 @@ const STEPS=[
  {title:'Blood flow follows the wave',set:{scenario:'visual',t:16,view:'inside',flow:true},
   text:'The Blood flow layer is now on. Just behind the gold front, blood flow rises briefly (red). After that it drops by roughly a quarter (blue) and stays low for hours, long after the aura has gone.',
   q:{p:'Does the drop in blood flow cause the aura, or follow from it?',o:['It causes the aura','It follows from the wave','They are unrelated'],a:1,
-     e:'It follows. In the early 1980s Olesen, Lauritzen and colleagues found that the reduced flow crept forward at the same slow speed as the aura and crossed the boundaries between artery territories. A blocked or narrowed artery couldn\'t do that. So the cause is the nerve-cell wave, and the old "narrowed vessels cause aura" theory was dropped.'}},
+     e:'It follows. In the early 1980s Olesen, Lauritzen and colleagues found that the reduced flow crept forward at about 2 mm per minute, the speed of spreading depression, and crossed the boundaries between artery territories. A blocked or narrowed artery couldn\'t do that. So the cause is the nerve-cell wave, and the old "narrowed vessels cause aura" theory was dropped.'}},
  {title:'Real wave physics',set:{scenario:'visual',model:'physics',beta:0.70,brake:0,t:30,view:'side'},
   text:'Now the wave is simulated instead of drawn. Each patch of cortex follows the same rules: it tips over when its neighbours do, burns out, then recovers. This is a reaction-diffusion model, the kind Dahlem and colleagues use for CSD. Here it runs with no brake. Drag the timeline and watch where the wave goes.',
   q:{p:'With no brake, how far do you think the simulated wave spreads?',o:['It dies out quickly','It stays in visual cortex','It engulfs the whole hemisphere'],a:2,
      e:'It engulfs the whole hemisphere over more than an hour and a half, as CSD does in rodent experiments. Real auras stay small and last under an hour. That mismatch is one of the skeptics\' main arguments, and it suggests something in human cortex holds the wave back.'}},
  {title:'A brake turns it into an aura',set:{scenario:'visual',model:'physics',beta:0.70,brake:0.10,t:10,view:'inside'},
-  text:'This is the same model with a brake added: the more cortex is active, the faster all of it recovers. Dahlem and Hadjikhani (2009) proposed feedback like this for "weakly susceptible" human cortex. Now the wave stays limited. It sweeps outward through V1 for about 20 minutes, then dies out. Try the presets under the timeline.',
+  text:'This is the same model with a brake added: the more cortex is active, the faster all of it recovers. Dahlem and colleagues proposed feedback like this (2013) to explain why human cortex is only "weakly susceptible" to the wave. Now the wave stays limited. It sweeps outward through V1 for about 20 minutes, then dies out. Try the presets under the timeline.',
   q:{p:'What does the model suggest about why your auras differ from one attack to the next?',o:['Nothing: every aura is identical','Small changes in how excitable the cortex is can make an aura fizzle, run its usual course, or spread further','Only the starting point matters'],a:1,
      e:'In the model, small shifts in excitability or in the brake turn the same starting spark into a wave that fizzles, a typical aura, or one that spreads toward touch or language areas. Whether real cortex works this way is a hypothesis, which is why this view is tagged "Hypothesis".'}},
  {title:'Beyond vision: tingling',set:{scenario:'sensory',t:41,view:'side',side:1},
@@ -1199,7 +1201,7 @@ const STEPS=[
  {title:'One wave or two?',set:{scenario:'twowaves',t:13,view:'side'},
   text:'Many people feel tingling within minutes of the visual aura, much sooner than a single wave could travel. This scenario shows one explanation: a second wave starts near the touch map while the first is still in visual cortex. Note the "Hypothesis" tag.',
   q:{p:'What would settle which explanation is right?',o:['Asking more patients','Recording brain activity in both areas during a sensory aura','A larger simulation'],a:1,
-     e:'Direct recordings. A 2025 fMRI study of six people (Gollion et al.) saw changes in parietal cortex during sensory aura, sometimes in both hemispheres. That supports separate waves but is a small study. This is a genuine open question.'}},
+     e:'Direct recordings. A 2025 fMRI study of six people (Gollion et al.) saw sensory-aura changes in the parietal cortex of both hemispheres, even though symptoms were on one side, with no earlier change in visual cortex. That supports separate waves, but it is a small study. This is a genuine open question.'}},
  {title:'When words go wrong',set:{scenario:'language',t:32,view:'side'},
   text:"In this scenario the wave heads down the side of the brain toward Wernicke's area, a language region. For most people language lives in the left hemisphere, so the model uses the left hemisphere here.",
   q:{p:'Speech or word-finding trouble most often comes with an aura on which side of vision?',o:['The left side','The right side','Either side equally'],a:1,
@@ -1209,7 +1211,7 @@ const STEPS=[
   q:{p:'Could a wave like this still matter?',o:['No, it has no effect','Possibly: some researchers think silent waves could trigger migraine without aura','Yes, it always causes a stroke'],a:1,
      e:'Possibly. Silent waves could trigger the headache without any aura you notice. That would link migraine with and without aura, but it is speculation: nobody has recorded it yet.'}},
  {title:'From wave to headache',set:{scenario:'visual',t:26,view:'side',pain:true,flow:true},
-  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15–20 minutes later in animals. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step.',
+  text:'The Pain pathway layer is now on. The wave leaves a trail: potassium, glutamate and inflammatory signals seep into the meninges, the brain\'s lining. There they switch on branches of the trigeminal nerve (red), about 15 minutes later on average in rats. The signal travels to the trigeminal ganglion, then the brainstem, then the thalamus, and the headache begins. Open "From wave to headache" beside the brain to see what acts on each step.',
   q:{p:'Which messenger released by those nerves do several migraine drugs block?',o:['Serotonin','CGRP','Dopamine'],a:1,
      e:'CGRP (calcitonin gene-related peptide). Gepants and CGRP antibodies block it. Why some auras come with no headache at all is still unknown, and a 2025 review calls the link "mysterious".'}},
 ];
@@ -1268,10 +1270,10 @@ AuraBrain.tutor($('gTutor'),brain,{title:'Ask the AI tutor',facts:FACTS,
 const TOPICS={
   wave:{t:'What causes the aura (the wave)',k:['A wave called cortical spreading depression (CSD) moves across the cortex at about 3 mm per minute (2–5).','At its front, nerve cells fire in a burst, which causes the positive symptoms (sparkles, tingling).','Behind the front the cells lose their charge and go silent for minutes, which causes the negative symptoms (blind patch, numbness).','It spreads by leaking potassium and glutamate that tip neighbouring cells over.','The drop in blood flow follows the wave; it is not the cause.']},
   side:{t:'Why an aura stays on one side',k:['Each hemisphere handles the opposite half of vision.','Each hemisphere gets that half from BOTH eyes (fibres cross at the optic chiasm), so closing one eye does not remove the aura.','The wave cannot cross from one hemisphere to the other, so the aura stops at the vertical midline.','If it vanishes when one eye is closed, it is coming from that eye, which needs a doctor.']},
-  mag:{t:'Why the aura speeds up and the zigzags grow',k:['The centre of vision gets far more cortex than the edges (cortical magnification).','About 6–20 mm of cortex per degree near the centre versus under 0.5 mm at the edge.','The wave moves at a steady speed in the brain, so it covers little vision at first and much more further out.','Each zig is about the same size in cortex, so it looks small near the centre and large at the edge.']},
+  mag:{t:'Why the aura speeds up and the zigzags grow',k:['The centre of vision gets far more cortex than the edges (cortical magnification).','About 6–23 mm of cortex per degree near the centre versus under 0.5 mm at the edge.','The wave moves at a steady speed in the brain, so it covers little vision at first and much more further out.','Each zig is about the same size in cortex, so it looks small near the centre and large at the edge.']},
   criteria:{t:'The 6 S\'s (diagnostic criteria)',k:['Need at least 3 of 6.','Slow: at least one symptom spreads over 5 minutes or more.','Succession: two or more symptoms one after another.','Sixty: each symptom lasts 5 to 60 minutes.','Side: at least one symptom is one-sided.','Shiny: at least one positive symptom.','Soon pain: headache with the aura or within 60 minutes.']},
-  pain:{t:'How the wave leads to headache',k:['The wave releases potassium, glutamate and inflammatory signals.','These reach the meninges (the brain\'s lining) and activate trigeminal pain nerves, about 15–20 minutes later in animals.','The nerves release CGRP (and PACAP), which widen vessels and sensitise the pain pathway.','CGRP-blocking drugs (gepants, antibodies) target this step.','Why some auras have no headache is unknown.']},
-  stroke:{t:'Telling aura from stroke',k:['Aura usually adds something (sparkles, tingling) and marches slowly over minutes.','Stroke usually takes something away (sudden loss of vision, strength or speech) and strikes all at once.','Migraine with aura roughly doubles relative stroke risk, but absolute risk stays low; smoking and estrogen-containing contraceptives add to it.','Get urgent care for a first-ever aura, sudden onset, weakness, aura over an hour, or vision loss in one eye.']},
+  pain:{t:'How the wave leads to headache',k:['The wave releases potassium, glutamate and inflammatory signals.','These reach the meninges (the brain\'s lining) and activate trigeminal pain nerves, about 15 minutes later on average in rats.','The nerves release CGRP (and PACAP), which widen vessels and sensitise the pain pathway.','CGRP-blocking drugs (gepants, antibodies) target this step.','Why some auras have no headache is unknown.']},
+  stroke:{t:'Telling aura from stroke',k:['Aura usually adds something (sparkles, tingling) and marches slowly over minutes.','Stroke usually takes something away (sudden loss of vision, strength or speech) and strikes all at once.','Migraine with aura roughly doubles relative stroke risk, but absolute risk stays low; smoking and estrogen-containing contraceptives add to it.','Get urgent care for a first-ever aura (especially after 50), sudden onset, weakness, aura over an hour, or vision loss in one eye.']},
 };
 const sel=$('teachTopic');Object.entries(TOPICS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.t;sel.appendChild(o)});
 const draft=store.get('aura-teach',{});
