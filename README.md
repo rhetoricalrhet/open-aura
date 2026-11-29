@@ -1,6 +1,10 @@
-# Migraine Aura Study Guide
+# Open Aura
 
-A personal, evidence-based guide to migraine aura, built for learning and long-term retention.
+Migraine aura, from the first shimmer to the headache: an evidence-based guide, an interactive simulator with a real 3D brain, and research notes. Built for learning first, and meant to grow into an open project that patients and researchers can use and improve.
+
+- **Guide** (`migraine-aura.html`): learn the science and keep it, with a guided 3D tour and spaced review.
+- **Simulator** (`aura-simulator.html`): watch one aura play out in six scenes, from what you see to where treatments act.
+- **Research** (`research/`): AI-assisted hypotheses, critiqued.
 
 ## Files
 
