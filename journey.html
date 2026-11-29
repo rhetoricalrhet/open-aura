@@ -244,6 +244,42 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 }
 @media (prefers-reduced-motion:reduce){.card,.dot i,.dot span{transition:none}}
 
+/* level stepper inside the card: phones only (the rail does this on wider screens) */
+.cnav{display:none;margin-left:auto;align-items:center;gap:.15rem}
+.cnav button{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cnav button:disabled{opacity:.3;cursor:default}
+.cnav button svg{width:1rem;height:1rem}
+.cnav span{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);min-width:2.6rem;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  /* phones: the card is a compact strip (tap for the full explanation), no rail, a one-row timeline, so the scene gets the screen */
+  .card{padding:.55rem .6rem .55rem .85rem;border-radius:12px;cursor:pointer}
+  .card .meta{margin-bottom:.15rem;flex-wrap:nowrap}
+  .card .num{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .card .tag{display:none}
+  .card.open .tag{display:inline-block}
+  .cnav{display:flex}
+  .card h1{font-size:1.02rem;margin:0;line-height:1.3}
+  .card h1::after{content:" · more";font-weight:500;font-size:.78rem;color:var(--muted)}
+  .card.open h1::after{content:" · less"}
+  .card #cText,.card #cLive,.card .foot,.card #srcList,.card #cRx{display:none}
+  .card.open #cText,.card.open #cLive,.card.open .foot{display:block}
+  .card.open .foot{display:flex}
+  .card.open #cRx:not([hidden]){display:block}
+  .card.open #srcList:not([hidden]){display:grid}
+  .card.open{max-height:62vh;overflow:auto}
+  .card.open #cText{margin-top:.45rem;display:block;-webkit-line-clamp:unset;overflow:visible}
+  .rail{display:none}
+  .tl{grid-template-columns:auto minmax(0,1fr) auto;padding:.4rem .7rem .4rem .45rem;gap:0 .6rem}
+  .tl .now{display:none}
+  .tl .play{grid-row:auto;width:2.5rem;height:2.5rem}
+  .clock{font-size:.92rem;min-width:3rem}
+  .pill{height:2.15rem;font-size:.74rem}.pill.icon,#rxBtn{width:2.15rem}
+  .top{padding-top:calc(var(--top) + .55rem);padding-bottom:.5rem}
+  .card{top:calc(var(--top) + 3.5rem)}
+  .insp{bottom:calc(4.6rem + var(--bot))}
+  .nudge{bottom:calc(4.9rem + var(--bot))}
+  #brain .ab-src{bottom:calc(4.4rem + var(--bot))}
+}
 /* atlas overrides: hierarchy from weight, not italics or colour; chrome is neutral; yellow is kept for the wave and time */
 .brand b{font-weight:600;font-size:1rem;letter-spacing:-.01em}
 .brand small,.sheet .kick,.insp .kick,.splash small{color:var(--muted)}
@@ -296,7 +332,7 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
 </header>
 
 <section class="card glass" id="card" aria-live="polite">
-  <div class="meta"><span class="num" id="cNum"></span><span class="tag" id="cTag"></span></div>
+  <div class="meta"><span class="num" id="cNum"></span><span class="tag" id="cTag"></span><span class="cnav" aria-label="Levels"><button id="cPrev" aria-label="Previous level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span id="cStep"></span><button id="cNext" aria-label="Next level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></span></div>
   <h1 id="cTitle"></h1>
   <p id="cText"></p>
   <div class="live" id="cLive"></div>
@@ -606,9 +642,12 @@ function renderCard(force){
   if(shown<0||reduce||force){put()}else{card.classList.add('swap');setTimeout(put,220)}
   shown=i;
   dots.forEach((d,j)=>d.setAttribute('aria-current',j===i?'step':'false'));
+  $('cStep').textContent=(i+1)+' / '+LV.length;$('cPrev').disabled=i===0;$('cNext').disabled=i===LV.length-1;
   try{history.replaceState(null,'','#'+L.k)}catch(e){}
 }
 $('card').addEventListener('click',e=>{if(e.target.closest('button,a'))return;$('card').classList.toggle('open')});
+$('cPrev').addEventListener('click',()=>goTo(clamp(nearest(),ZMIN,ZMAX)));
+$('cNext').addEventListener('click',()=>goTo(clamp(nearest()+2,ZMIN,ZMAX)));
 $('srcBtn').addEventListener('click',()=>{const o=$('srcList').hidden;$('srcList').hidden=!o;$('srcBtn').setAttribute('aria-expanded',o?'true':'false')});
 $('aboutBtn').addEventListener('click',()=>{$('about').hidden=false;$('aboutClose').focus()});
 $('aboutClose').addEventListener('click',closeSheets);
@@ -864,7 +903,7 @@ if(T)brain.onFrame(()=>{
   if(free)return;
   const {p,t}=poseAt(st.zoom),k=tween?1:0.22,a=cssW/cssH,b=sm(1,2,st.zoom);
   // tall screens see less sideways, so step back further there (not at level 1, where the view must match your eyes)
-  if(a<1){const f=1+(Math.pow(1/a,0.8)-1)*b;p.sub(t).multiplyScalar(f).add(t)}
+  if(a<1){const f=1+(Math.pow(1/a,0.62)-1)*b;p.sub(t).multiplyScalar(f).add(t)}
   T.camera.position.lerp(p,k);T.controls.target.lerp(t,k);T.camera.lookAt(T.controls.target);
   // centre the scene in the space the card and timeline leave free
   const W=cssW,H=cssH,cardR=$('card').getBoundingClientRect(),tlR=document.querySelector('.tl').getBoundingClientRect();
