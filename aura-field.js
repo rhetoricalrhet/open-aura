@@ -14,7 +14,7 @@ const K=17.3, A=0.75, PHI=70*Math.PI/180, LAMBDA=2.2, HZ=0.43*LAMBDA;
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 function f2c(x,y){const u=x+A;return [K*Math.log(Math.hypot(u,y)),K*Math.atan2(y,u)]}
 function c2f(wr,wi){const e=Math.exp(wr/K),a=wi/K;return [e*Math.cos(a)-A,e*Math.sin(a)]}
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');const reduceNow=()=>{const m=document.documentElement.dataset.motion;return m?m==='reduced':RMQ.matches};   // the page's Motion setting wins over the system setting
 const PASSAGE="The first sign was small. Halfway through a sentence, a few letters just to the side of the word I was reading went missing, as if someone had rubbed them out. I looked straight at the gap and it moved with my eyes. A minute later the gap had a bright, flickering edge, and the edge began to curve and grow, drifting outward like a ripple on a pond. Inside it the page was smudged and hard to see. I closed my eyes and the shimmering arc was still there, so I knew it was not in the room but in my head. ";
 
 function create(fc,st){
@@ -93,7 +93,7 @@ function create(fc,st){
     const tsec=now/1000;
     if(r<2.4){
       const [x0,y0]=c2f(w0r,w0i),M0=K/(Math.hypot(x0,y0)+A),rd=Math.max(0.15,r/M0)*ppd;
-      const px=cxp+st.side*x0*ppd,py=cyp-y0*ppd,sh=reduce?1:0.6+0.4*Math.sin(tsec*2*Math.PI*1.2);
+      const px=cxp+st.side*x0*ppd,py=cyp-y0*ppd,sh=reduceNow()?1:0.6+0.4*Math.sin(tsec*2*Math.PI*1.2);
       const g=fx.createRadialGradient(px,py,0,px,py,rd*1.6+2*dpr);
       g.addColorStop(0,'rgba(255,255,255,'+(0.9*sh)+')');g.addColorStop(.5,st.colored?'rgba(255,200,90,'+(0.5*sh)+')':'rgba(255,236,200,'+(0.45*sh)+')');g.addColorStop(1,'rgba(255,255,255,0)');
       fx.fillStyle=g;fx.beginPath();fx.arc(px,py,rd*1.6+2*dpr,0,7);fx.fill();
@@ -109,7 +109,7 @@ function create(fc,st){
         const px=cxp+st.side*x*ppd,py=cyp-y*ppd;
         if(prev&&!(Math.max(px,prev[0])<0||Math.min(px,prev[0])>W||Math.max(py,prev[1])<0||Math.min(py,prev[1])>H)){
           const E=Math.hypot(x,y),M=K/(E+A),lw=Math.max(1.1*dpr,(0.32/M)*ppd);
-          const sh=reduce?0.95:0.62+0.38*Math.sin(tsec*2*Math.PI*1.2+j*1.3+b*2),al=(1-smooth(.7,1,Math.abs(phi)/PHI))*(b?0.65:1)*sh;
+          const sh=reduceNow()?0.95:0.62+0.38*Math.sin(tsec*2*Math.PI*1.2+j*1.3+b*2),al=(1-smooth(.7,1,Math.abs(phi)/PHI))*(b?0.65:1)*sh;
           fx.globalAlpha=al*(light?0.55:0.35);fx.strokeStyle='#0b0b14';fx.lineWidth=lw*2.3;fx.beginPath();fx.moveTo(prev[0],prev[1]);fx.lineTo(px,py);fx.stroke();
           fx.globalAlpha=al;fx.strokeStyle=st.colored?pal[b][j%2]:(j%2?'#ffffff':'#ffefd0');fx.lineWidth=lw;fx.beginPath();fx.moveTo(prev[0],prev[1]);fx.lineTo(px,py);fx.stroke();
         }

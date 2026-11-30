@@ -550,7 +550,7 @@ function create(el,opts){
   injectCSS();
   el.classList.add('ab');
   if(!window.THREE||!THREE.OrbitControls){el.innerHTML='<div class="ab-fallback">The 3D view needs WebGL and could not load here.</div>';return null}
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RMQ=matchMedia('(prefers-reduced-motion: reduce)');const reduceNow=()=>{const m=document.documentElement.dataset.motion;return m?m==='reduced':RMQ.matches};   // the page's Motion setting wins over the system setting
   el.innerHTML=`
   <div class="ab-stage">
     <div class="ab-labels"></div>
@@ -1025,11 +1025,11 @@ function create(el,opts){
     O.uR1.value=O.uR2.value=0;
     U.uDim.value=O.uDim.value=state.dim;
     shared.uFlow.value=state.flow?1:0;shared.uV.value=state.v;
-    shared.uTime.value=reduce?0:now/1000;shared.uRegions.value=state.regions?1:0;shared.uFocus.value=state.focus||0;shared.uInfl.value=state.inflate;
+    shared.uTime.value=reduceNow()?0:now/1000;shared.uRegions.value=state.regions?1:0;shared.uFocus.value=state.focus||0;shared.uInfl.value=state.inflate;
     // in the inside view, hide the other hemisphere so the medial face shows
     other.visible=state.view!=='inside';
     path.visible=state.pathway;
-    if(state.pathway&&!reduce)pulses.forEach(p=>{const u=((now/2600)+p.o)%1;p.s.position.copy(p.c.getPointAt(u))});
+    if(state.pathway&&!reduceNow())pulses.forEach(p=>{const u=((now/2600)+p.o)%1;p.s.position.copy(p.c.getPointAt(u))});
     renderer.render(scene,camera);
     placeLabels();placeRx();drawField();drawBody();drawNow();drawPain();drawChain();
     q('.ab-hclock').textContent=fmt(state.t);

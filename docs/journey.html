@@ -263,6 +263,40 @@ input[type=range].plain{width:100%;accent-color:var(--aura)}
   #brain .ab-src{display:none}
 }
 @media (prefers-reduced-motion:reduce){.card,.dot i,.dot span{transition:none}}
+html[data-motion=reduced] .card,html[data-motion=reduced] .dot i,html[data-motion=reduced] .dot span,html[data-motion=reduced] .insp{transition:none}
+html[data-motion=reduced] .splash .ring{animation:none}html[data-motion=reduced] .tapring{display:none}
+
+/* predict first: a guess before each level's explanation */
+.card{max-height:calc(100vh - var(--top) - 13rem);overflow:auto}
+.pred{margin:.15rem 0 .7rem;padding:.75rem .8rem .8rem;border-radius:12px;background:var(--aura-dim);border:1px solid rgba(240,194,75,.28)}
+.pred .pk{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--aura);display:flex;justify-content:space-between;gap:.5rem}
+.pred .pk span{color:var(--muted);letter-spacing:.08em}
+.pred .q{margin:.3rem 0 .55rem;color:var(--ink);font-size:.95rem;font-weight:500;line-height:1.35;text-wrap:pretty}
+.pred .opts{display:grid;gap:.35rem}
+.pred .opts button{min-height:2.6rem;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line-hi);background:rgba(15,17,19,.55);color:var(--ink);font:inherit;font-size:.86rem;text-align:left;cursor:pointer;line-height:1.3}
+.pred .opts button:hover,.pred .opts button:focus-visible{border-color:var(--aura);outline:none;background:rgba(240,194,75,.08)}
+.pred .verdict{margin:.35rem 0 0;font-size:.86rem;color:var(--soft);line-height:1.45}
+.pred .verdict b{display:block;color:var(--ink);font-weight:600;margin-bottom:.15rem}
+.pred.right{border-color:rgba(240,194,75,.5)}
+.pred.right .verdict b{color:var(--aura-hot)}
+.pred.miss{background:rgba(235,231,223,.04);border-color:var(--line-hi)}
+.pred .yours{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.35rem}
+.pred .tease{display:none}
+.card.predicting #cText,.card.predicting #cRx{display:none}
+.card .foot{flex-wrap:wrap}
+.card .foot .fl{display:flex;gap:1rem;flex-wrap:wrap}
+/* ready-made answers, for everyone (Ask needs Claude) */
+.faq{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line);display:grid;gap:.1rem}
+.faq .fh{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;list-style:none;padding:.55rem 1.4rem .55rem 0;font-size:.86rem;font-weight:600;color:var(--ink);position:relative;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:.2rem;top:.45rem;color:var(--muted);font-weight:400;font-size:1.05rem}
+.faq details[open] summary::after{content:"\2212"}
+.faq summary:focus-visible{outline:2px solid var(--aura);outline-offset:2px;border-radius:4px}
+.faq details p{margin:0 0 .65rem;font-size:.85rem;color:var(--soft);line-height:1.5}
+.faq details.flag summary{color:var(--pain)}
 
 a.brand{text-decoration:none;color:inherit}
 /* film mode */
@@ -310,6 +344,14 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
   .card.open #srcList:not([hidden]){display:grid}
   .card.open{max-height:62vh;overflow:auto}
   .card.open #cText{margin-top:.45rem;display:block;-webkit-line-clamp:unset;overflow:visible}
+  .card.predicting.open #cText,.card.predicting.open #cRx{display:none}
+  .card:not(.open) .pred{display:none}
+  .card.predicting:not(.open) .pred{display:block;margin:.3rem 0 0;padding:.35rem .6rem;background:transparent;border-color:rgba(240,194,75,.35)}
+  .card.predicting:not(.open) .pred>*{display:none}
+  .card.predicting:not(.open) .pred .tease{display:block;font-size:.78rem;color:var(--aura-hot);font-weight:600}
+  .card.open .pred{margin-top:.5rem}
+  .card{max-height:none}
+  .card.open{max-height:62vh}
   .rail{display:none}
   .tl{grid-template-columns:auto minmax(0,1fr) auto;padding:.4rem .7rem .4rem .45rem;gap:0 .6rem}
   .tl .now{display:none}
@@ -382,10 +424,11 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
 <section class="card glass" id="card" aria-live="polite">
   <div class="meta"><span class="num" id="cNum"></span><span class="tag" id="cTag"></span><span class="cnav" aria-label="Levels"><button id="cPrev" aria-label="Previous level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span id="cStep"></span><button id="cNext" aria-label="Next level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></span></div>
   <h1 id="cTitle"></h1>
+  <div class="pred" id="pred" hidden></div>
   <p id="cText"></p>
   <div class="live" id="cLive"></div>
   <div class="rxline" id="cRx" hidden></div>
-  <div class="foot"><button class="linkbtn" id="srcBtn" aria-expanded="false" aria-controls="srcList">How we know<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="hintc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".5"/></svg>Tap anything to inspect it</span></div>
+  <div class="foot"><span class="fl"><button class="linkbtn" id="qBtn" aria-haspopup="dialog">Questions</button><button class="linkbtn" id="srcBtn" aria-expanded="false" aria-controls="srcList">How we know<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></span><span class="hintc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".5"/></svg>Tap anything to inspect it</span></div>
   <ul class="srcs" id="srcList" hidden></ul>
 </section>
 
@@ -394,6 +437,7 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
   <h3 id="iTitle"></h3>
   <p id="iText"></p>
   <div class="acts" id="iActs"></div>
+  <div class="faq" id="faq" hidden></div>
   <div class="ask" id="ask" hidden>
     <form id="askForm"><input id="askIn" type="text" placeholder="Ask about this…" aria-label="Ask a question about what you tapped" autocomplete="off"><button class="send" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
     <div class="sugg" id="askSugg"><button type="button">Why does this matter?</button><button type="button">Is this proven?</button><button type="button">What happens next?</button></div>
@@ -487,7 +531,7 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
     <div class="keyrow"><span class="tag model">Model</span><span>Computed from published measurements: the visual-field map of cortex (Horton &amp; Hoyt 1991) and a wave speed of about 3 mm a minute.</span></div>
     <div class="keyrow"><span class="tag illus">Illustration</span><span>Drawn to explain, based on animal studies or a hypothesis. Nothing at these levels has been recorded in a person during an aura.</span></div>
     <h4>Review</h4>
-    <div class="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>On 29 November 2026, two independent AI fact-checkers reviewed every claim against primary sources. They found no factual errors; their wording corrections were all applied. <b>Not yet reviewed by a clinician or migraine researcher.</b></span></div>
+    <div class="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>On 29 November 2026, two independent AI fact-checkers reviewed every claim against primary sources. They found no factual errors; their wording corrections were all applied. The guesses and common-question answers added in version 0.4 had their own independent AI fact-check, and all seven corrections from it were applied (safety wording, stroke risk, and hedging of animal-only findings). <b>Not yet reviewed by a clinician or migraine researcher.</b></span></div>
     <h4>Limits</h4>
     <ul class="plain">
       <li>One average brain and one typical aura. Real brains and auras vary a lot.</li>
@@ -498,7 +542,7 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
     <h4>Safety</h4>
     <p class="fine">For learning only, not medical advice. A first-ever aura, sudden onset, weakness, trouble speaking, vision loss in one eye, or aura lasting over an hour needs urgent medical care.</p>
     <h4>Credits</h4>
-    <p class="fine">Brain: FreeSurfer fsaverage © The General Hospital Corporation (MGH), modified (downsampled and re-labelled) under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH. Rendering: three.js. Film narration: voice generated with ElevenLabs. Part of Open Aura, an open project on migraine aura: <a href="https://github.com/rhetoricalrhet/open-aura" target="_blank" rel="noopener">source on GitHub</a>. Code under the MIT licence, content under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Version 0.3 · 29 November 2026.</p>
+    <p class="fine">Brain: FreeSurfer fsaverage © The General Hospital Corporation (MGH), modified (downsampled and re-labelled) under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH. Rendering: three.js. Film narration: voice generated with ElevenLabs. Part of Open Aura, an open project on migraine aura: <a href="https://github.com/rhetoricalrhet/open-aura" target="_blank" rel="noopener">source on GitHub</a>. Code under the MIT licence, content under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Version 0.4 · 29 November 2026.</p>
     <p class="fine">Spotted an error? <a href="https://github.com/rhetoricalrhet/open-aura/issues/new?template=accuracy.yml" target="_blank" rel="noopener">Report it with a source</a>, and it will be checked and credited.</p>
     <div class="row"><button class="btn primary" id="aboutClose">Close</button></div>
   </div>
@@ -515,9 +559,11 @@ body.filming .card,body.filming .rail,body.filming .insp,body.filming #rxBtn,bod
       <div><span class="lab">Background</span><div class="chips" data-key="scene"><button class="chip" data-v="text">Reading</button><button class="chip" data-v="dark">Eyes closed</button><button class="chip" data-v="room">Room</button></div></div>
       <div><span class="lab">Shimmer</span><div class="chips" data-key="colored"><button class="chip" data-v="0">Silver</button><button class="chip" data-v="1">Coloured</button></div></div>
       <div><span class="lab">Degree rings</span><div class="chips" data-key="grid"><button class="chip" data-v="1">On</button><button class="chip" data-v="0">Off</button></div></div>
+      <div><span class="lab">Guess before each level</span><div class="chips" data-key="predict"><button class="chip" data-v="1">On</button><button class="chip" data-v="0">Off</button></div></div>
+      <div><span class="lab">Motion</span><div class="chips" data-key="motion"><button class="chip" data-v="full">Full</button><button class="chip" data-v="reduced">Reduced</button></div><p class="fine" style="margin:.35rem 0 0">Reduced: no flicker or pulsing, and the camera jumps between levels instead of flying.</p></div>
     </div>
     <p class="fine" id="calNote"></p>
-    <div class="row"><button class="btn" id="recal">Recalibrate size</button><button class="btn" id="aboutFromSet">About this model</button><button class="btn primary" id="setClose">Done</button></div>
+    <div class="row"><button class="btn" id="recal">Recalibrate size</button><button class="btn" id="resetPred">Clear my guesses</button><button class="btn" id="aboutFromSet">About this model</button><button class="btn primary" id="setClose">Done</button></div>
     <p class="fine">A teaching model built from published research, not a recording of your brain. For learning only, not medical advice. A first aura, sudden weakness, or loss of vision in one eye needs urgent care. Want every control? Open the <a href="aura-simulator.html" target="_blank" rel="noopener">Open Aura Simulator</a>. Brain: FreeSurfer fsaverage © MGH, modified under the <a href="licenses/brain-data-LICENSE.txt" target="_blank" rel="noopener">FreeSurfer licence</a>; not endorsed by MGH.</p>
   </div>
 </div>
@@ -534,19 +580,21 @@ const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;   // updated by the Motion setting
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- one state: everything reads from here ---------- */
 // the aura over a page of text by default: missing words beside the one you're reading are often the first sign
-const st={t:0,playing:false,rate:60,v:3,side:1,E0:2.5,th0:15,scene:'text',sceneChosen:false,colored:0,grid:1,size:'true',zoom:1};
-{const P=store.get('oa-journey-prefs',{});if(!P.sceneChosen)delete P.scene;Object.assign(st,P)}   // keep a background only if the reader picked onest.t=0;st.playing=false;st.zoom=1;
+const st={t:0,playing:false,rate:60,v:3,side:1,E0:2.5,th0:15,scene:'text',sceneChosen:false,colored:0,grid:1,size:'true',zoom:1,predict:1,motion:reduce?'reduced':'full',motionChosen:false};
+{const P=store.get('oa-journey-prefs',{});if(!P.sceneChosen)delete P.scene;if(!P.motionChosen)delete P.motion;Object.assign(st,P)}
+function applyMotion(){reduce=st.motion==='reduced';document.documentElement.dataset.motion=st.motion}
+applyMotion();   // keep a background only if the reader picked onest.t=0;st.playing=false;st.zoom=1;
 const phoneish=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<700;
 let cal=store.get('oa-calib',null);   // {pxPerMm, distCm}
 const approx={pxPerMm:phoneish?6.0:3.78,distCm:phoneish?30:50};
 const C=()=>cal||approx;
 const ppdCss=()=>{const c=C();return c.distCm*10*Math.tan(Math.PI/180)*c.pxPerMm};
-function savePrefs(){store.set('oa-journey-prefs',{side:st.side,scene:st.scene,sceneChosen:st.sceneChosen,colored:st.colored,grid:st.grid,size:st.size})}
+function savePrefs(){store.set('oa-journey-prefs',{side:st.side,scene:st.scene,sceneChosen:st.sceneChosen,colored:st.colored,grid:st.grid,size:st.size,predict:st.predict,motion:st.motion,motionChosen:st.motionChosen})}
 
 /* ---------- levels ---------- */
 const LV=[
@@ -691,13 +739,86 @@ $('play').addEventListener('click',togglePlay);
 $('time').addEventListener('input',e=>{st.t=+e.target.value});
 syncPlay();
 
+/* ---------- predict first: one guess per level, before the explanation ----------
+   People remember what they predicted far better than what they only read. Wrong guesses are fine: they're the point. */
+const PRED=[
+  {q:'Over the next minutes, which way will the shimmering arc move?',o:['Inward, toward where you’re looking','Outward, growing as it goes','It stays in one place'],a:1,
+    why:'It drifts outward and grows, speeding up as it goes. Central vision gets far more brain area than the edges, so a wave moving at a steady pace across the brain sweeps faster and faster across your vision.'},
+  {q:'Your aura is on one side. What happens if you close the eye on that side?',o:['It stays, unchanged','It disappears','It jumps to the other side'],a:0,
+    why:'It stays. Signals from both eyes about the same half of the world meet on the opposite side of the brain, and the aura comes from there, after they have joined. Covering one eye can’t reach it.'},
+  {q:'How fast does the wave move across the brain?',o:['Metres a second, like a nerve signal','About 3 millimetres a minute','Instantly, all at once'],a:1,
+    why:'About 3 mm a minute, many thousands of times slower than a nerve signal. It isn’t a message running along nerves but a chemical change creeping from cell to cell. That slowness is why an aura unfolds over 20 to 30 minutes.'},
+  {q:'The wave front is smooth. So why might you see sharp zigzags?',o:['The wave itself is jagged','Your eyes twitch during an aura','It lights up cells that each respond to edges at one angle'],a:2,
+    why:'The leading idea is that the front lights up patches of cells (columns), each tuned to edges at one angle, and your brain reads them as short bright lines that join into zigzags. It fits how visual cortex is organised, but it hasn’t been proven.'},
+  {q:'As the wave reaches a neuron, what does the neuron do?',o:['Fires in a burst, then falls silent for minutes','Fires faster and keeps going','Dies'],a:0,
+    why:'It fires in a burst, then goes silent for minutes while potassium and glutamate build up around it. The burst probably makes the shimmer, and the silence the blind patch behind it. Then it recovers. The neuron behaviour comes from animal recordings.'},
+  {q:'The brain itself has no pain sensors. So where does the headache start?',o:['In the neurons the wave passed through','In pain nerves in the brain’s lining','In the muscles of the scalp'],a:1,
+    why:'The leading idea is that it starts in pain nerves in the dura, the brain’s lining. In rats, the wave switches these nerves on, often about 15 minutes later. It hasn’t been shown directly in people.'},
+  {q:'When the headache is on one side, which side is it more often on?',o:['The side where you saw the aura','No pattern: it’s random','The side of the wave, opposite where you saw the aura'],a:2,
+    why:'In studies, when both are one-sided, the headache is more often on the side of the wave, which is the opposite side from where you saw the aura. Pain nerves from each side of the brain’s lining run to the same side of the brainstem. It’s a tendency: many people have no fixed pattern.'},
+];
+let guesses=store.get('oa-predict',{});   // {levelKey: option index}
+function renderPred(i){
+  const P=PRED[i],box=$('pred'),card=$('card'),k=LV[i].k,on=!!(st.predict&&P);
+  const g=on?guesses[k]:undefined,open=on&&g===undefined;
+  box.hidden=!on;card.classList.toggle('predicting',open);box.className='pred'+(open?'':(g===P.a?' right':' miss'));
+  if(!on)return;
+  box.innerHTML='';
+  const add=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;box.appendChild(e);return e};
+  add('span','tease','Make a guess first · tap');
+  const pk=add('div','pk');pk.textContent=open?'Predict first':'Your prediction';
+  const done=PRED.filter((p,j)=>guesses[LV[j].k]!==undefined).length;
+  const ct=document.createElement('span');ct.textContent=`${done} of ${PRED.length} guessed`;pk.appendChild(ct);
+  add('p','q',P.q);
+  if(open){
+    const o=add('div','opts');o.setAttribute('role','group');o.setAttribute('aria-label','Your guess');
+    P.o.forEach((t,j)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();guesses[k]=j;store.set('oa-predict',guesses);renderPred(i);const v=box.querySelector('.verdict');if(v){v.setAttribute('tabindex','-1');v.focus({preventScroll:true})}});o.appendChild(b)});
+  }else{
+    if(g!==P.a)add('span','yours','You guessed: '+P.o[g]);
+    const v=add('p','verdict');const b=document.createElement('b');b.textContent=g===P.a?'You predicted it.':'Not quite. Here’s what happens:';v.appendChild(b);v.appendChild(document.createTextNode(P.why));
+    if(done===PRED.length&&i===PRED.length-1){const right=PRED.filter((p,j)=>guesses[LV[j].k]===p.a).length;
+      add('p','verdict',`That’s all seven: you predicted ${right} of ${PRED.length}. The ones that surprised you are the ones most likely to stick.`)}
+  }
+}
+
+/* ---------- ready-made answers: reviewed, for every visitor (Ask only works inside Claude) ---------- */
+const FAQ=[
+  {lv:'*',flag:1,q:'Could this be a stroke?',a:'An aura usually builds gradually over several minutes, spreads, and fades within an hour, often with a shimmer. Stroke symptoms usually start suddenly, all at once, and are more often a loss, like darkness, numbness or weakness. They can be hard to tell apart, so get urgent care for a first-ever aura, sudden onset, weakness, trouble speaking, loss of vision in one eye, an aura lasting over an hour, symptoms that don’t fully go away, or a sudden, severe headache. If in doubt, call emergency services.'},
+  {lv:'*',q:'Does an aura damage the brain?',a:'There’s no clear evidence that a typical aura harms the brain: the cells recover after the wave passes. Migraine with aura does come with a small rise in stroke risk, highest in younger women and higher still with smoking or contraceptive pills containing oestrogen. The overall risk stays low, but it’s worth discussing with a doctor.'},
+  {lv:'*',q:'Can you have an aura without a headache?',a:'Yes. Some people have auras with little or no headache, and this becomes more common with age. In this model, if the wave doesn’t switch on the pain nerves in the lining, no headache follows. A new pattern like this is still worth checking with a doctor, especially later in life.'},
+  {lv:[0],q:'Why does it move when I move my eyes?',a:'Because it isn’t out in the world. It comes from visual cortex, which maps positions relative to where you’re looking. Wherever your eyes go, the same patch of cortex still means the same spot in your vision, so the aura goes with them. It’s still there with your eyes closed.'},
+  {lv:[0],q:'Why does the arc grow and speed up?',a:'Central vision gets far more brain area than the edges: the middle few degrees take up a large share of visual cortex. The wave crosses cortex at a steady pace, so near the centre each millimetre covers a tiny patch of vision, and further out each millimetre covers much more. So the arc seems to grow and accelerate.'},
+  {lv:[0,2],q:'How long does an aura last?',a:'Each aura symptom usually lasts between 5 and 60 minutes; visual auras often take about 20 to 30. That matches a wave crossing visual cortex at about 3 mm a minute. An aura lasting longer than an hour needs a doctor’s assessment.'},
+  {lv:[1],q:'Why doesn’t closing one eye help?',a:'Signals from your two eyes join before they reach visual cortex: each side of the brain gets input from both eyes about the opposite half of the world. The wave is in the cortex, after that joining point, so covering either eye leaves it unchanged. A problem in one eye itself behaves differently, which is why sudden vision loss in one eye needs urgent care.'},
+  {lv:[1],q:'Can the aura switch sides?',a:'Within one aura it usually stays on one side, because the wave stays in one hemisphere. Between attacks the side can change, since a wave can start in either hemisphere. If yours is always on the same side, mention it to a doctor. It’s often harmless, but they may want to rule out other causes.'},
+  {lv:[2],q:'How do we know the wave happens in people?',a:'In 2001, brain scans (fMRI) during people’s auras showed a slow change creeping across visual cortex at about 3.5 mm a minute, matching what they saw. In 2025, electrodes placed in one person’s brain for epilepsy surgery recorded what looks like the same wave during an aura: a single case, but direct evidence.'},
+  {lv:[2],q:'Why is the wave so slow?',a:'It isn’t a nerve signal running along a wire, which travels metres a second. It’s a wave of cells losing their electrical balance one after another, as potassium and glutamate spill out and set off their neighbours. That chemical spread moves only a few millimetres a minute.'},
+  {lv:[2],q:'What starts the wave?',a:'Nobody knows exactly. The cortex in people with migraine seems easier to tip into the wave, and rare inherited forms show that changes in ion channels can lower that threshold. Triggers people report, like poor sleep or stress, might nudge the brain closer to it, but how isn’t understood.'},
+  {lv:[3],q:'Is the zigzag explanation proven?',a:'No. It was proposed in 1971 and fits what’s known about visual cortex, which is organised into columns tuned to edge angles; columns for the same angle repeat about every 1.4 to 1.8 mm (measured in two people). But nobody has recorded columns lighting up during a human aura. Treat it as the leading idea.'},
+  {lv:[3],q:'Is the column map shown here mine?',a:'No. It’s generated to look like real column maps, which differ from person to person. Its spacing, about 1.5 mm, comes from high-resolution scans of human cortex.'},
+  {lv:[4],q:'Why is there a blind patch behind the shimmer?',a:'After their burst, neurons fall silent for minutes. Silent cells send no signal, so that part of your vision goes missing or smudged. As the wave moves on, the silent band trails behind the bright front, and vision returns as the cells recover.'},
+  {lv:[4],q:'Is this really real speed?',a:'Yes. At this level the timeline runs at real speed, so the burst and the silence unfold as fast as they would in tissue. The other levels speed time up so you can follow a whole aura.'},
+  {lv:[5],q:'Why does the headache come after the aura?',a:'In rats, pain nerves in the brain’s lining often switch on about 15 minutes after the wave. Once they’re on, the signal reaches the thalamus almost instantly. That fits the common pattern of the headache starting during the aura or within an hour after it. In people, this timing hasn’t been measured directly.'},
+  {lv:[5,6],q:'What is CGRP?',a:'A messenger released by the trigeminal nerve endings. It widens blood vessels in the lining and makes nearby nerves more sensitive. Many studies have found its levels rise during attacks, and several newer treatments work against it: antibodies against CGRP or its receptor, and gepants, which block the receptor.'},
+  {lv:[5],q:'Has this been shown in people?',a:'Not directly. The steps at this level come from animal studies, mostly in rats. What’s known in people fits: CGRP rises during attacks, and drugs that block it prevent or ease migraines. That supports the idea without proving each step.'},
+  {lv:[6],q:'Why can touch or light hurt during a migraine?',a:'The brainstem relay can become sensitised, so ordinary input, like brushing your hair, is felt as pain. This is called allodynia. Light sensitivity probably involves pathways that link light signals with the pain relay in the thalamus.'},
+  {lv:[6],q:'Where do treatments act?',a:'Tap Treatment at the top. Each treatment is shown at every level: a few act on the wave itself, and most act on the lining or the pain relay. It’s a teaching model, not advice about your own treatment.'},
+];
+function renderFaq(i){
+  const box=$('faq');box.innerHTML='';
+  const items=FAQ.filter(f=>f.lv!=='*'&&f.lv.includes(i)).concat(FAQ.filter(f=>f.lv==='*'));
+  const h=document.createElement('span');h.className='fh';h.textContent='Common questions';box.appendChild(h);
+  items.forEach(f=>{const d=document.createElement('details');if(f.flag)d.className='flag';const s=document.createElement('summary');s.textContent=f.q;const p=document.createElement('p');p.textContent=f.a;d.append(s,p);box.appendChild(d)});
+  box.hidden=false;
+}
+
 /* ---------- card ---------- */
 let shown=-1;
 function nearest(){return clamp(Math.round(st.zoom)-1,0,LV.length-1)}
 function renderCard(force){
   const i=nearest();if(i===shown&&!force)return;
   const card=$('card'),L=LV[i];
-  const put=()=>{$('cNum').textContent=`Level ${i+1} · ${L.name}`;const tg=$('cTag');tg.textContent=L.tag[0];tg.className='tag '+L.tag[1];$('cTitle').innerHTML=L.title();$('cText').textContent=L.text();
+  const put=()=>{$('cNum').textContent=`Level ${i+1} · ${L.name}`;const tg=$('cTag');tg.textContent=L.tag[0];tg.className='tag '+L.tag[1];$('cTitle').innerHTML=L.title();$('cText').textContent=L.text();renderPred(i);
     const r=typeof rxNote==='function'?rxNote(i):null,el=$('cRx');el.hidden=!r;if(r){el.innerHTML='';const b=document.createElement('b');b.textContent=rxNow().short;el.appendChild(b);if(r.here){const t=document.createElement('i');t.textContent='acts here';el.appendChild(t)}el.appendChild(document.createTextNode(' '+r.t));el.classList.toggle('here',!!r.here)}
     const sl=$('srcList');sl.innerHTML='';const why=document.createElement('li');why.className='why';why.textContent=TAGWHY[L.tag[1]]||'';sl.appendChild(why);SRC[i].forEach(r=>{const li=document.createElement('li');li.textContent=r;sl.appendChild(li)});
     $('cTag').title=TAGWHY[L.tag[1]]||'';
@@ -711,6 +832,7 @@ function renderCard(force){
 $('card').addEventListener('click',e=>{if(e.target.closest('button,a'))return;$('card').classList.toggle('open')});
 $('cPrev').addEventListener('click',()=>goTo(clamp(nearest(),ZMIN,ZMAX)));
 $('cNext').addEventListener('click',()=>goTo(clamp(nearest()+2,ZMIN,ZMAX)));
+$('qBtn').addEventListener('click',()=>{const i=nearest();showInsp('Questions about this level',LV[i].name,'',[],`the common questions for level ${i+1}, ${LV[i].name}`);$('faq').querySelector('summary').focus()});
 $('srcBtn').addEventListener('click',()=>{const o=$('srcList').hidden;$('srcList').hidden=!o;$('srcBtn').setAttribute('aria-expanded',o?'true':'false')});
 $('aboutBtn').addEventListener('click',()=>{$('about').hidden=false;$('aboutClose').focus()});
 $('aboutClose').addEventListener('click',closeSheets);
@@ -744,10 +866,11 @@ function syncSettings(){
   $('calNote').textContent=cal?`Calibrated: ${cal.pxPerMm.toFixed(2)} px/mm, eyes ${cal.distCm} cm away.`:'Not calibrated: true size is approximate.';
   const nar=innerWidth<=640;$('sizeBtn').textContent=st.size==='true'?(nar?'True':'True size'):(nar?'Whole':'Whole aura');
 }
-document.querySelectorAll('#settings .chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=g.dataset.key,raw=c.dataset.v;st[k]=isNaN(+raw)?raw:+raw;if(k==='scene')st.sceneChosen=true;savePrefs();syncSettings();layout();renderCard(true)}));
+document.querySelectorAll('#settings .chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=g.dataset.key,raw=c.dataset.v;st[k]=isNaN(+raw)?raw:+raw;if(k==='scene')st.sceneChosen=true;if(k==='motion'){st.motionChosen=true;applyMotion()}savePrefs();syncSettings();layout();renderCard(true)}));
 $('setBtn').addEventListener('click',()=>{syncSettings();$('settings').hidden=false;$('setClose').focus()});
 $('setClose').addEventListener('click',closeSheets);
 $('recal').addEventListener('click',()=>{$('settings').hidden=true;openCal()});
+$('resetPred').addEventListener('click',()=>{guesses={};store.set('oa-predict',guesses);$('resetPred').textContent='Guesses cleared';renderCard(true)});
 $('sizeBtn').addEventListener('click',()=>{st.size=st.size==='true'?'fit':'true';savePrefs();syncSettings();layout();renderCard(true)});
 [$('cal'),$('settings')].forEach(s=>s.addEventListener('click',e=>{if(e.target===s&&s.id==='settings')closeSheets()}));
 
@@ -821,7 +944,7 @@ const PAIN_TXT={G:['The trigeminal ganglion',"The cell bodies of the trigeminal 
 function showInsp(kick,title,text,acts,ctx){
   $('iKick').textContent=kick;$('iTitle').textContent=title;$('iText').textContent=text;inspCtx=ctx||title+'. '+text;
   const box=$('iActs');box.innerHTML='';(acts||[]).forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.addEventListener('click',f);box.appendChild(b)});
-  box.hidden=!(acts&&acts.length);$('askAns').hidden=true;$('askIn').value='';$('insp').hidden=false;
+  box.hidden=!(acts&&acts.length);$('askAns').hidden=true;$('askIn').value='';$('insp').hidden=false;renderFaq(nearest());$('iText').hidden=!text;
 }
 function closeInsp(){$('insp').hidden=true;if(askAbort)askAbort.abort()}
 $('iClose').addEventListener('click',closeInsp);
