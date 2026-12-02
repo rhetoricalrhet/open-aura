@@ -35,7 +35,18 @@ p{font-size:16px;line-height:1.5;color:#c3bfb6;max-width:22em}
 <div class="url">rhetoricalrhet.github.io/open-aura</div>
 <p class="fine">Free and open source. Built on published research; every view says whether it's anatomy, a model or an illustration. A teaching model, not medical advice.</p>'''
 
+# the full film's end: just the name and the address, no pitch
+SIGN_OFF = BASE + '''<style>
+body{background:#0f1113;color:#ebe7df;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:80px}
+svg{width:64px;height:64px}
+.n{font-weight:500;font-size:30px;letter-spacing:-.01em}
+.u{font-family:"IBM Plex Mono",Menlo,monospace;font-size:15px;color:#c3bfb6}
+</style>
+<svg viewBox="0 0 64 64"><path d="M18 44a18 18 0 0 1 28-26" fill="none" stroke="#f0c24b" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#f7d98a"/></svg>
+<div class="n">Open Aura</div><div class="u">rhetoricalrhet.github.io/open-aura</div>'''
+
 CARDS = {
+    'end-sign-off.png': (SIGN_OFF, False),
     'title.png': (TITLE, True),
     'end-film.png': (end('Explore it yourself', 'See your own aura at its real size, zoom from your eyes to the pain relay, and see where each treatment acts.'), False),
     'end-teaser.png': (end('Watch the full journey', 'A two-minute narrated film, then explore it yourself: from the first shimmer to the headache, and where treatments act.'), False),

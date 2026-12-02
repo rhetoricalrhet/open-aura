@@ -19,16 +19,16 @@ FADE = 0.35
 def run(args):
     subprocess.check_call(['ffmpeg', '-y', '-v', 'error'] + args)
 
-def finish(video_in, end_png, out, extra_in=None):
+def finish(video_in, end_png, out, end_s=END_S):
     """Title overlay over the opening, then the end card (fading in), silence under it."""
     a, b = TITLE
     fc = (f"[1:v]format=rgba,fade=t=in:st={a}:d={FADE}:alpha=1,fade=t=out:st={b}:d={FADE}:alpha=1[t];"
           f"[0:v][t]overlay=0:0:shortest=0:eof_action=pass,format=yuv420p,setsar=1[v0];"
           f"[2:v]scale=1080:1920,format=yuv420p,setsar=1,fps=30,fade=t=in:st=0:d=0.5[v1];"
-          f"[0:a]aresample=44100[a0];anullsrc=r=44100:cl=stereo,atrim=0:{END_S}[a1];"
+          f"[0:a]aresample=44100[a0];anullsrc=r=44100:cl=stereo,atrim=0:{end_s}[a1];"
           f"[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]")
     run(['-i', video_in, '-loop', '1', '-t', f'{b + 1}', '-i', os.path.join(CARDS, 'title.png'),
-         '-loop', '1', '-t', str(END_S), '-i', end_png, '-filter_complex', fc, '-map', '[v]', '-map', '[a]',
+         '-loop', '1', '-t', str(end_s), '-i', end_png, '-filter_complex', fc, '-map', '[v]', '-map', '[a]',
          '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30',
          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out])
 
@@ -41,7 +41,7 @@ def main():
     total = meta['seconds']
 
     full = os.path.join(EX, 'open-aura-film-vertical.mp4')
-    finish(RAW, os.path.join(CARDS, 'end-film.png'), full)
+    finish(RAW, os.path.join(CARDS, 'end-sign-off.png'), full, end_s=3)
 
     # teaser: each chosen scene from shortly before its narration starts to just before the next scene's
     segs = []
