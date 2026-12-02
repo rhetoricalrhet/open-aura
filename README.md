@@ -38,6 +38,8 @@ To publish with GitHub Pages: in the repository's Settings → Pages, set the so
 
 `audio/film-01.mp3` to `film-09.mp3` are the Journey's film narration, generated with ElevenLabs (voice "Hartley", model eleven_v4) from the captions in `journey.html`. If a clip can't play, the page falls back to the browser's own speech. If you change a caption, regenerate its clip so the words still match.
 
+**Social videos.** `tools/record-film.py` records the film frame by frame in a hidden browser (vertical, 1080×1920, with the narration laid back in), `tools/make-video-cards.py` renders the title and end cards, and `tools/make-social-videos.py` cuts the full film and a teaser into `exports/` (not committed). The videos open with `audio/video/film-01-video.mp3`, because the site's first line promises true size, which a video can't.
+
 ## Licence
 
 - **Code:** MIT (`LICENSE`).
